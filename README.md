@@ -15,6 +15,19 @@ bekommt nur seine eigenen Karten zu sehen. Die Geräte verbinden sich direkt (We
 Verliert ein Mitspieler die Verbindung, spielt der Computer für ihn weiter. Öffnet er den Link erneut
 und gibt denselben Namen ein, sitzt er wieder auf seinem Platz.
 
+## Hausregeln Schnauz
+
+- Jeder startet mit drei Bierdeckeln. Wer die wenigsten Punkte hat, gibt einen ab.
+- Drei Gleiche zählen immer 30½, auch drei Asse. Schnauz (31) beendet die Runde sofort.
+- Nur der Erste, der seinen letzten Bierdeckel verliert, darf schwimmen, und nur einmal pro Spiel.
+  Wer danach seinen letzten Deckel verliert, ist sofort raus. Verlieren zwei gleichzeitig ihren letzten Deckel, schwimmt keiner.
+
+## Online: Chat, Kurzrufe und Ton
+
+- „Chat“ öffnet das Chatfenster. Getippte Nachrichten werden nicht vorgelesen.
+- „Rufen“ öffnet die Kurzrufe (Schneller!, A geh weida!, Gruzefix!, Danksche!). Sie werden bei allen am Tisch laut vorgelesen.
+- Über das Zahnrad (Einstellungen) schaltet jeder auf seinem Gerät den Ton ein oder aus: Mischen, Kartengeräusche, Klopfen und Kurzrufe.
+
 ## Dateien
 
 - `index.html` – die ganze App (Spiellogik, Darstellung, Online-Teil)
