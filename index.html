@@ -237,7 +237,7 @@ function newGame(roster=localRoster(S.n),mode=(S.net?S.net.smode:S.smode)||'sieg
 }
 function startRound(){
   const g=G();g.round++;
-  Object.assign(g,{deck:shuffle([...Array(36).keys()]),hands:g.pl.map(()=>[]),table:[],discard:[],knocker:null,passes:0,turns:0,st:{},res:null,cur:null});
+  Object.assign(g,{deck:shuffle([...Array(36).keys()]),hands:g.pl.map(()=>[]),table:[],discard:[],knocker:null,passes:0,turns:0,st:{},pushed:{},res:null,cur:null});
   log(`Runde ${g.round}: ${nm(g.dealer)} gibt.`);
   for(const i of alive())if(i!==g.dealer)g.hands[i]=g.deck.splice(0,3);
   g.stacks=[g.deck.splice(0,3),g.deck.splice(0,3)];
@@ -271,7 +271,7 @@ function after(p){
   adv();
 }
 function pass(p){
-  const g=G();g.st[p]='schiebt';g.turns++;log(`${nm(p)} schiebt.`);
+  const g=G();if(g.pushed[p])return;g.pushed[p]=1;g.st[p]='schiebt';g.turns++;log(`${nm(p)} schiebt.`);
   if(g.knocker===null&&++g.passes>=alive().length)refresh();
   adv();
 }
@@ -328,7 +328,12 @@ function aiMove(){
   for(let i=0;i<3;i++)for(let j=0;j<3;j++){const t=h.slice();t[i]=g.table[j];const v=f(t);if(v>best+.01){best=v;mv=[i,j]}}
   if(f(g.table)>best+.01)return swapAll(p);
   if(mv)return swap(p,mv[0],mv[1]);
-  pass(p);
+  if(!g.pushed[p])return pass(p);
+  // Schon einmal geschoben: Der Computer muss tauschen, also den am wenigsten schlechten Tausch.
+  best=-1;mv=null;
+  for(let i=0;i<3;i++)for(let j=0;j<3;j++){const t=h.slice();t[i]=g.table[j];const v=f(t);if(v>best){best=v;mv=[i,j]}}
+  if(f(g.table)>best)return swapAll(p);
+  swap(p,mv[0],mv[1]);
 }
 function aiChoose(){const s=score(G().stacks[0]);choose(s>=20||(s>=17&&Math.random()<.5))}
 function tick(){
@@ -365,7 +370,7 @@ function menu(){
   </section>
   <details class="rules"><summary>Spielregeln Schnauz</summary>
    <h3>Karten und Geben</h3><p>36 Karten im bayerischen Blatt (6er bis Ass), 2 bis 9 Spieler, jeder startet mit drei Bierdeckeln. Jeder bekommt drei Karten, der Geber zwei Stapel. Er schaut einen Stapel an und behält ihn, oder er legt ihn offen in die Mitte und muss den zweiten nehmen.</p>
-   <h3>Ein Zug</h3><ul><li>Eine Karte mit einer Karte aus der Mitte tauschen, oder</li><li>alle drei Karten mit der Mitte tauschen, oder</li><li>schieben (nichts tun), oder</li><li>klopfen: Danach darf jeder andere noch einmal, dann werden die Karten aufgedeckt.</li></ul>
+   <h3>Ein Zug</h3><ul><li>Eine Karte mit einer Karte aus der Mitte tauschen, oder</li><li>alle drei Karten mit der Mitte tauschen, oder</li><li>schieben (nichts tun, aber nur einmal pro Runde), oder</li><li>klopfen: Danach darf jeder andere noch einmal, dann werden die Karten aufgedeckt.</li></ul>
    <p>Schieben alle hintereinander, kommen drei neue Karten vom Talon in die Mitte.</p>
    <h3>Punkte</h3><p>Ass 11, König, Ober, Unter und 10er je 10, die übrigen nach Augen. Es zählen nur die Karten der besten Farbe. Drei Gleiche zählen 30½, egal ob drei 6er oder drei Asse. Schnauz (Ass, 10er und König, Ober oder Unter einer Farbe) zählt 31 und beendet die Runde sofort.</p>
    <h3>Zahlen und Schwimmen</h3><p>Wer die wenigsten Punkte hat, gibt einen Bierdeckel ab, bei Gleichstand alle Betroffenen. Nur der Erste, der seinen letzten Bierdeckel verliert, darf schwimmen, und beim nächsten Verlust ist er abgesoffen. Wer danach seinen letzten Bierdeckel verliert, ist sofort raus. Verlieren zwei gleichzeitig ihren letzten Deckel, schwimmt keiner, und beide sind raus. Im Modus „Bis zum Sieger“ gewinnt, wer als Letzter übrig ist. Im Modus „Bis zum ersten Verlierer“ endet das Spiel, sobald der Erste ganz raus ist.</p>
@@ -424,7 +429,7 @@ function game(){
     if(me.out&&!(show&&r&&r.los.includes(M)))meArea=`<p class="pts">Du bist ausgeschieden.</p><p class="hint">Schau zu, wer gewinnt.</p>`;
     else{
       meArea=`<div class="hand row">${h.map((c,i)=>card(c,mine?{act:'h',i,sel:SEL.h===i}:{})).join('')}</div><p class="pts">${h.length?fmt(score(h))+' Punkte <small>'+kind(h)+'</small>':''}${show&&r.msg[M]?` · <span style="color:var(--red)">${du('Du '+r.msg[M])}</span>`:''}</p>`;
-      if(mine)meArea+=`<p class="hint">${g.knocker!==null?'Letzte Chance: noch einmal tauschen oder schieben.':'Tippe eine deiner Karten und eine Karte in der Mitte an, um sie zu tauschen.'}</p><div class="row"><button class="btn alt" data-act="all">Alle drei tauschen</button><button class="btn alt" data-act="pass">Schieben</button>${g.knocker===null?'<button class="btn" data-act="knock">Klopfen</button>':''}</div>`;
+      if(mine)meArea+=`<p class="hint">${g.knocker!==null?'Letzte Chance: noch einmal tauschen oder schieben.':'Tippe eine deiner Karten und eine Karte in der Mitte an, um sie zu tauschen.'}</p><div class="row"><button class="btn alt" data-act="all">Alle drei tauschen</button>${g.pushed&&g.pushed[M]?'<button class="btn alt" disabled title="Du hast in dieser Runde schon geschoben">Schon geschoben</button>':'<button class="btn alt" data-act="pass">Schieben</button>'}${g.knocker===null?'<button class="btn" data-act="knock">Klopfen</button>':''}</div>`;
     }
   }
   const meBox=`<div class="me${mine||(g.phase==='choose'&&g.dealer===M)?' on':''}">${bub(me.n)}<div><b>${esc(me.n)}</b>${g.dealer===M?'<span class="tag">Geber</span>':''}</div><div class="coins" style="justify-content:center">${coins(me)}</div>${meArea}</div>`;
