@@ -138,7 +138,7 @@ body.chatting #app{padding-bottom:90px}
 .tr{display:flex;align-items:center;gap:8px;color:var(--muted);font-size:15px}
 .icon{min-width:44px;min-height:44px;display:grid;place-items:center;border-radius:10px;border:2px solid #ffffff44;background:transparent;color:var(--ink);cursor:pointer}
 .icon:hover{background:#ffffff14}
-.mtop{display:flex;justify-content:flex-end;margin-bottom:-44px}
+.mtop{display:flex;justify-content:flex-end;margin-bottom:-44px;position:relative;z-index:2}
 .fbtns{display:flex;gap:8px}
 #rbtn{background:#0b2340;box-shadow:0 6px 18px #0007}
 #rmenu{display:flex;flex-direction:column;align-items:stretch;gap:6px;background:#0b2340;border:2px solid #ffffff33;border-radius:16px;padding:10px;box-shadow:0 10px 30px #000a;margin:0}
@@ -147,7 +147,7 @@ body.chatting #app{padding-bottom:90px}
 #cmsgs li.ruf{font-style:italic}
 #settings{position:fixed;inset:0;z-index:40;background:#000a;display:grid;place-items:center;padding:16px}
 #settings[hidden]{display:none}
-.sbox{background:var(--felt);border-radius:18px;padding:22px;max-width:440px;width:100%;display:flex;flex-direction:column;gap:16px;box-shadow:0 20px 50px #000c}
+.sbox{background:var(--felt);border-radius:18px;padding:22px;max-width:480px;width:100%;max-height:calc(100vh - 32px);overflow-y:auto;display:flex;flex-direction:column;gap:16px;box-shadow:0 20px 50px #000c}
 .sbox h2{font-size:30px}
 .switch{display:flex;gap:14px;align-items:flex-start;cursor:pointer;font-weight:400}
 .switch small{color:var(--muted);font-size:15px}
@@ -157,6 +157,13 @@ body.chatting #app{padding-bottom:90px}
 .switch input:checked+.knob{background:var(--gold)}
 .switch input:checked+.knob::after{transform:translateX(22px)}
 .switch input:focus-visible+.knob{outline:3px solid #fff;outline-offset:2px}
+.rec h3{margin:0}.rec .sub{margin:4px 0 10px;text-align:left}
+.rrow{display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding:8px 0;border-top:1px solid #ffffff22}
+.rrow b{flex:1 1 130px}
+.rrow .btn{min-height:40px;padding:0 12px;font-size:15px}
+.rrow .rec-on{background:var(--red);color:#fff;animation:blink 1s infinite}
+.rrow .ok{color:#8fd694;font-size:14px}
+@keyframes blink{50%{opacity:.6}}
 @media(prefers-reduced-motion:reduce){#toast div{animation:fade 2.8s forwards}@keyframes fade{0%,85%{opacity:1}100%{opacity:0}}}
 @media(prefers-reduced-motion:reduce){.card{transition:none}}
 </style>
@@ -167,7 +174,8 @@ body.chatting #app{padding-bottom:90px}
 <div id="settings" hidden role="dialog" aria-modal="true" aria-labelledby="sth">
  <div class="sbox">
   <h2 id="sth">Einstellungen</h2>
-  <label class="switch"><input type="checkbox" id="snd"><span class="knob" aria-hidden="true"></span><span><b>Ton</b><br><small>Mischen, Kartengeräusche, Klopfen und laut vorgelesene Kurzrufe. Normale Chat-Nachrichten werden nie vorgelesen.</small></span></label>
+  <label class="switch"><input type="checkbox" id="snd"><span class="knob" aria-hidden="true"></span><span><b>Ton</b><br><small>Mischen, Kartengeräusche, Klopfen und laut abgespielte Kurzrufe. Normale Chat-Nachrichten werden nie vorgelesen.</small></span></label>
+  <div class="rec"><h3>Deine Kurzrufe</h3><p class="sub">Sprich die Rufe mit deiner Stimme ein. Am Tisch hören dann alle deine Aufnahme. Ohne Aufnahme liest die Computerstimme vor.</p><div id="rlist"></div><p class="err" id="rerr" hidden></p></div>
   <div class="row" style="justify-content:flex-start"><button class="btn alt" data-act="stest">Probehören</button><button class="btn" data-act="sclose">Fertig</button></div>
  </div>
 </div>
@@ -610,6 +618,7 @@ function hostTable(game){
   S.net={host:true,code,game,seat:0,hostName:n,myName:n,lobby:[{n,id:'host'}],ai:game==='gras'?3:1,status:'opening',started:false};
   S.scr='lobby';render();
   peer=new Peer(NETP+code,peerOpts());
+  S.net.voices={[n]:myVoices()};
   peer.on('open',()=>{if(!S.net)return;S.net.status='open';render()});
   peer.on('error',e=>{
     if(!S.net)return;
@@ -632,7 +641,13 @@ function hostMsg(c,d){
   if(d.t==='chat'){
     const n=senderName(c),q=Number.isInteger(d.q)&&QUICK[d.q],x=q||cleanText(d.x),now=Date.now();
     if(!n||!x||now-(c._chat||0)<(q?1500:700))return;
-    c._chat=now;hostChat(n,x,!!q);return;
+    c._chat=now;hostChat(n,x,!!q,q?d.q:null);return;
+  }
+  if(d.t==='voices'){
+    const n=senderName(c),v=cleanVoices(d.v);if(!n||!v)return;
+    (S.net.voices=S.net.voices||{})[n]=v;
+    for(const o of conns)if(o!==c)try{o.send({t:'voices',n,v})}catch(e){}
+    return;
   }
   if(d.t==='join'){
     const name=String(d.n||'').replace(/\s+/g,' ').trim().slice(0,16)||'Gast';
@@ -640,12 +655,12 @@ function hostMsg(c,d){
       if(S.net.lobby.length>=MAXP[S.net.game]){c.send({t:'full'});return}
       if(!S.net.lobby.some(p=>p.id===c.peer))S.net.lobby.push({n:uniqueName(name),id:c.peer});
       if(!conns.includes(c))conns.push(c);
-      fitAi();sendLobby();render();
+      fitAi();sendLobby();sendAllVoices(c);render();
     }else{
       const pl=curPl(),i=pl.findIndex(p=>p.dropped&&p.n.toLowerCase()===name.toLowerCase());
       if(i<0){c.send({t:'running'});return}
       Object.assign(pl[i],{ai:false,dropped:false,id:c.peer});
-      if(!conns.includes(c))conns.push(c);
+      if(!conns.includes(c))conns.push(c);sendAllVoices(c);
       (S.net.game==='schnauz'?log:glog)(`${pl[i].n} ist wieder da.`);
       render();
     }
@@ -717,13 +732,15 @@ function clientMsg(d){
   lastHost=Date.now();
   if(d.t==='ping'){try{hostConn.send({t:'pong'})}catch(e){}return}
   clearTimeout(joinTimer);
+  if((d.t==='lobby'||d.t==='view')&&!S.net.voicesSent){S.net.voicesSent=true;setTimeout(sendMyVoices,50)}
   if(d.t==='lobby'){if(d.you)S.net.myName=String(d.you);Object.assign(S.net,{status:'lobby',game:d.game,hostName:String(d.hostName||''),lobby:(d.players||[]).map(String),ai:d.ai|0});S.scr='lobby';render()}
   else if(d.t==='view'){
     Object.assign(S.net,{status:'game',started:true,seat:d.seat|0,game:d.game,hostName:String(d.hostName||'')});
     if(d.game==='schnauz'){S.g=d.v;S.scr='game'}else{S.gg=d.v;S.scr='gras'}
     keepAwake();render();
   }
-  else if(d.t==='chat'){addChat(String(d.n||'').slice(0,20),cleanText(d.x),!!d.q)}
+  else if(d.t==='chat'){addChat(String(d.n||'').slice(0,20),cleanText(d.x),!!d.q,Number.isInteger(d.qi)?d.qi:null)}
+  else if(d.t==='voices'){const v=cleanVoices(d.v);if(v&&d.n)(S.net.voices=S.net.voices||{})[String(d.n).slice(0,20)]=v}
   else if(d.t==='full'){S.net.status='error';S.net.err='Der Tisch ist schon voll.';render()}
   else if(d.t==='running'){S.net.status='error';S.net.err='An diesem Tisch läuft schon ein Spiel. Neu einsteigen kann nur, wer vorher mitgespielt hat (mit demselben Namen).';render()}
 }
@@ -786,11 +803,98 @@ function playFx(){
   fxSeen.n=g.sfxN||0;
 }
 let lastFocus=null;
-function openSettings(){const d=document.getElementById('settings');lastFocus=document.activeElement;document.getElementById('snd').checked=soundOn();d.hidden=false;document.getElementById('snd').focus()}
-function closeSettings(){document.getElementById('settings').hidden=true;try{lastFocus&&lastFocus.focus()}catch(e){}}
+function openSettings(){recErr('');renderRec();const d=document.getElementById('settings');lastFocus=document.activeElement;document.getElementById('snd').checked=soundOn();d.hidden=false;document.getElementById('snd').focus()}
+function closeSettings(){if(recState.rec)try{recState.rec.stop()}catch(e){}document.getElementById('settings').hidden=true;try{lastFocus&&lastFocus.focus()}catch(e){}}
 document.getElementById('snd').addEventListener('change',e=>{setSound(e.target.checked);if(e.target.checked){ac();play('karte')}});
 document.getElementById('settings').addEventListener('click',e=>{if(e.target.id==='settings')closeSettings()});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!document.getElementById('settings').hidden)closeSettings()});
+
+
+/* Eigene Kurzrufe: Aufnahme, Speichern, Abspielen */
+const RKEY=i=>'kr-ruf-'+i;
+function myVoices(){return QUICK.map((_,i)=>{try{return localStorage.getItem(RKEY(i))}catch(e){return null}})}
+const okVoice=v=>typeof v==='string'&&v.startsWith('data:audio/wav;base64,')&&v.length<240000;
+let recState={i:null,rec:null,stream:null,timer:null};
+function recErr(t){const e=document.getElementById('rerr');if(!e)return;e.hidden=!t;e.textContent=t||''}
+function renderRec(){
+  const l=document.getElementById('rlist');if(!l)return;
+  const v=myVoices(),can=!!(navigator.mediaDevices&&navigator.mediaDevices.getUserMedia&&window.MediaRecorder);
+  l.innerHTML=QUICK.map((q,i)=>{
+    const on=recState.i===i;
+    return `<div class="rrow"><b>${esc(q)}</b>${v[i]?'<span class="ok">aufgenommen</span>':''}
+      <button class="btn ${on?'rec-on':'alt'}" data-act="rrec" data-i="${i}"${can&&(recState.i===null||on)?'':' disabled'}>${on?'Stopp':'Aufnehmen'}</button>
+      ${v[i]?`<button class="btn alt" data-act="rplay" data-i="${i}">Anhören</button><button class="btn alt" data-act="rdel" data-i="${i}">Löschen</button>`:''}</div>`;
+  }).join('');
+  if(!can)recErr('Dieser Browser kann nicht aufnehmen.');
+}
+function pickMime(){for(const m of ['audio/webm;codecs=opus','audio/webm','audio/mp4','audio/ogg;codecs=opus'])try{if(MediaRecorder.isTypeSupported(m))return m}catch(e){}return ''}
+async function startRec(i){
+  recErr('');
+  let stream;
+  try{stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true}})}
+  catch(e){recErr(e&&e.name==='NotAllowedError'?'Das Mikrofon ist nicht erlaubt. Erlaube es in den Einstellungen deines Browsers für diese Seite.':'Kein Mikrofon gefunden.');return}
+  const m=pickMime(),rec=m?new MediaRecorder(stream,{mimeType:m}):new MediaRecorder(stream),chunks=[];
+  rec.ondataavailable=e=>{if(e.data&&e.data.size)chunks.push(e.data)};
+  rec.onstop=async()=>{
+    stream.getTracks().forEach(t=>t.stop());clearTimeout(recState.timer);
+    recState={i:null,rec:null,stream:null,timer:null};
+    try{
+      const buf=await new Blob(chunks,{type:rec.mimeType||m||'audio/webm'}).arrayBuffer();
+      const wav=await toWav(buf);
+      if(!wav){recErr('Da war nichts zu hören. Probier es nochmal etwas lauter.');renderRec();return}
+      try{localStorage.setItem(RKEY(i),wav)}catch(e){recErr('Speichern ging nicht (Speicher voll oder privates Surfen).');renderRec();return}
+      VCACHE.clear();sendMyVoices();playData(wav);
+    }catch(e){recErr('Die Aufnahme konnte nicht verarbeitet werden.')}
+    renderRec();
+  };
+  recState={i,rec,stream,timer:setTimeout(()=>{try{rec.state!=='inactive'&&rec.stop()}catch(e){}},3000)};
+  rec.start();renderRec();
+}
+function decode(buf){const c=ac();return new Promise((ok,no)=>{if(!c)return no();try{const r=c.decodeAudioData(buf,ok,no);if(r&&r.then)r.then(ok,no)}catch(e){no(e)}})}
+async function toWav(buf){
+  const ab=await decode(buf),sr=ab.sampleRate,n=ab.length,ch=ab.numberOfChannels;
+  const mono=new Float32Array(n);
+  for(let c=0;c<ch;c++){const d=ab.getChannelData(c);for(let k=0;k<n;k++)mono[k]+=d[k]/ch}
+  let peak=0;for(let k=0;k<n;k++)peak=Math.max(peak,Math.abs(mono[k]));
+  if(peak<0.02)return null;
+  const th=peak*0.1,pad=Math.round(sr*0.06);
+  let a=0,b=n-1;while(a<n&&Math.abs(mono[a])<th)a++;while(b>a&&Math.abs(mono[b])<th)b--;
+  a=Math.max(0,a-pad);b=Math.min(n-1,b+pad);
+  const OUT=16000,len=Math.min(Math.floor((b-a)*OUT/sr),OUT*3),g=0.9/peak,pcm=new Int16Array(len);
+  for(let k=0;k<len;k++){
+    const x=a+k*sr/OUT,j=Math.floor(x),f=x-j,v=(mono[j]*(1-f)+(mono[Math.min(j+1,n-1)]||0)*f)*g;
+    const fade=Math.min(1,k/160,(len-k)/160);
+    pcm[k]=Math.max(-1,Math.min(1,v*fade))*32767;
+  }
+  const hd=new DataView(new ArrayBuffer(44)),w=(o,t)=>{for(let k=0;k<t.length;k++)hd.setUint8(o+k,t.charCodeAt(k))};
+  w(0,'RIFF');hd.setUint32(4,36+len*2,true);w(8,'WAVE');w(12,'fmt ');hd.setUint32(16,16,true);hd.setUint16(20,1,true);hd.setUint16(22,1,true);
+  hd.setUint32(24,OUT,true);hd.setUint32(28,OUT*2,true);hd.setUint16(32,2,true);hd.setUint16(34,16,true);w(36,'data');hd.setUint32(40,len*2,true);
+  const bytes=new Uint8Array(44+len*2);bytes.set(new Uint8Array(hd.buffer),0);bytes.set(new Uint8Array(pcm.buffer),44);
+  let bin='';for(let k=0;k<bytes.length;k+=0x8000)bin+=String.fromCharCode.apply(null,bytes.subarray(k,k+0x8000));
+  return 'data:audio/wav;base64,'+btoa(bin);
+}
+const VCACHE=new Map();
+async function playData(d){
+  if(!soundOn())return;const c=ac();if(!c)return;
+  try{
+    let ab=VCACHE.get(d);
+    if(!ab){const bin=atob(d.split(',')[1]),u=new Uint8Array(bin.length);for(let k=0;k<bin.length;k++)u[k]=bin.charCodeAt(k);ab=await decode(u.buffer);VCACHE.set(d,ab)}
+    const s=c.createBufferSource();s.buffer=ab;s.connect(c.destination);s.start();
+  }catch(e){}
+}
+function voiceOf(n,i){
+  const N=S.net;if(!N)return null;
+  if(n===N.myName)return myVoices()[i];
+  const v=N.voices&&N.voices[n];return v&&okVoice(v[i])?v[i]:null;
+}
+function playShout(n,i,x){if(!soundOn())return;const d=Number.isInteger(i)?voiceOf(n,i):null;if(d)playData(d);else speak(x)}
+function cleanVoices(v){return Array.isArray(v)?QUICK.map((_,i)=>okVoice(v[i])?v[i]:null):null}
+function sendMyVoices(){
+  const N=S.net;if(!N)return;const v=myVoices();
+  if(N.host){(N.voices=N.voices||{})[N.myName]=v;for(const c of conns)try{c.send({t:'voices',n:N.myName,v})}catch(e){}}
+  else try{hostConn&&hostConn.open&&hostConn.send({t:'voices',v})}catch(e){}
+}
+function sendAllVoices(c){const V=S.net.voices||{};for(const n in V)if(V[n].some(Boolean))try{c.send({t:'voices',n,v:V[n]})}catch(e){}}
 
 /* Bayerische Einblendungen */
 let toastKey='',toastT=null;
@@ -822,9 +926,9 @@ const chatOn=()=>!!(S.net&&(S.net.host?S.net.status==='open':['lobby','game'].in
 function bub(n){const b=S.net&&S.net.bub&&S.net.bub[n];const age=b?Date.now()-b.ts:1e9;return age<5000?`<div class="bubble${age<300?' new':''}" role="status">${esc(b.x)}</div>`:''}
 function quickBar(){return ''}
 function cleanText(x){return String(x||'').replace(/[\u0000-\u001f\u007f]/g,' ').replace(/\s+/g,' ').trim().slice(0,200)}
-function addChat(n,x,q){
+function addChat(n,x,q,qi){
   const N=S.net;if(!N)return;
-  if(q)speak(x);
+  if(q)playShout(n,qi,x);
   N.chat=(N.chat||[]).concat({n,x,q:!!q}).slice(-60);
   N.bub=N.bub||{};N.bub[n]={x,ts:Date.now()};
   const mine=n===(N.myName||'');
@@ -839,12 +943,12 @@ function say(x){
 }
 function shout(i){
   if(!S.net||!QUICK[i])return;
-  if(S.net.host)hostChat(S.net.hostName,QUICK[i],true);
+  if(S.net.host)hostChat(S.net.hostName,QUICK[i],true,i);
   else{try{hostConn&&hostConn.open&&hostConn.send({t:'chat',q:i})}catch(e){}}
 }
-function hostChat(n,x,q){
-  addChat(n,x,q);
-  for(const c of conns)try{c.send({t:'chat',n,x,q:q?1:0})}catch(e){}
+function hostChat(n,x,q,qi){
+  addChat(n,x,q,qi);
+  for(const c of conns)try{c.send({t:'chat',n,x,q:q?1:0,qi:q?qi:null})}catch(e){}
 }
 function senderName(c){
   const p=S.net.started?curPl().find(q=>q.id===c.peer):S.net.lobby.find(q=>q.id===c.peer);
@@ -967,6 +1071,9 @@ document.addEventListener('click',async e=>{
   else if(a==='shout'&&S.net){S.net.shoutOpen=!S.net.shoutOpen;renderChat()}
   else if(a==='settings'){openSettings()}
   else if(a==='sclose'){closeSettings()}
+  else if(a==='rrec'&&QUICK[i]){if(recState.i===i){try{recState.rec.stop()}catch(e){}}else if(recState.i===null){ac();startRec(i)}}
+  else if(a==='rplay'){const v=myVoices()[i];if(v){ac();if(!soundOn())recErr('Der Ton ist aus. Schalte ihn oben ein, um die Aufnahme zu hören.');else playData(v)}}
+  else if(a==='rdel'){try{localStorage.removeItem(RKEY(i))}catch(e){}sendMyVoices();renderRec()}
   else if(a==='stest'){play('mischen');setTimeout(()=>play('karte'),1600);setTimeout(()=>speak('A geh weida!'),2100)}
   else if(a==='chat'&&S.net){S.net.chatOpen=!S.net.chatOpen;if(S.net.chatOpen)S.net.unread=0;renderChat();if(S.net.chatOpen)document.getElementById('cin').focus()}
   else if(a==='copy'||a==='share'){
@@ -982,7 +1089,7 @@ document.addEventListener('input',e=>{if(e.target.id==='nm'||e.target.classList.
 window.addEventListener('hashchange',()=>{const m=/^#tisch-([a-z0-9]{6})$/.exec(location.hash);if(m&&!S.net){S.joinCode=m[1];S.scr='join';render()}});
 
 for(let c=0;c<36;c++)new Image().src=`karten/c${c}.webp`;
-if(/[?&]debug\b/.test(location.search))window.__kr={S:()=>S,score};
+if(/[?&]debug\b/.test(location.search))window.__kr={S:()=>S,score,myVoices};
 function start(d){if(d&&d.scr)S=d;const m=/^#tisch-([a-z0-9]{6})$/.exec(location.hash);if(m){S.joinCode=m[1];S.scr='join'}render()}
 const hot=window.claude?.hot;
 hot?.snapshot?.(()=>S.net?{...S,net:null,scr:'menu'}:S);
