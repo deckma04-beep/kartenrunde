@@ -177,7 +177,10 @@ body.chatting #app{padding-bottom:90px}
  <div class="sbox">
   <h2 id="sth">Einstellungen</h2>
   <label class="switch"><input type="checkbox" id="snd"><span class="knob" aria-hidden="true"></span><span><b>Ton</b><br><small>Mischen, Kartengeräusche, Klopfen und laut abgespielte Kurzrufe. Normale Chat-Nachrichten werden nie vorgelesen.</small></span></label>
-  <div class="rec"><h3>Deine Kurzrufe</h3><p class="sub">Sprich die Rufe mit deiner Stimme ein. Am Tisch hören dann alle deine Aufnahme. Ohne Aufnahme liest die Computerstimme vor.</p><div id="rlist"></div><p class="err" id="rerr" hidden></p></div>
+  <div class="rec"><h3>Deine Kurzrufe</h3><p class="sub">Sprich die Rufe mit deiner Stimme ein. Wenn du den Tisch eröffnest, hören alle bei jedem Ruf deine Aufnahme. Ohne Aufnahme liest die Computerstimme vor.</p><div id="rlist"></div><p class="err" id="rerr" hidden></p>
+   <div class="bak"><h3>Sicherung</h3><p class="sub">Deine Aufnahmen sind nur in diesem Browser gespeichert. Sichere sie als Datei, dann kannst du sie in einem anderen Browser oder auf einem neuen Handy wieder laden.</p>
+   <div class="row" style="justify-content:flex-start"><button class="btn alt" data-act="rexp">Aufnahmen sichern</button><button class="btn alt" data-act="rimp">Aufnahmen laden</button><input type="file" id="rfile" accept=".json,application/json,text/plain" hidden></div>
+   <p class="sub" id="rmsg" aria-live="polite"></p></div></div>
   <div class="row" style="justify-content:flex-start"><button class="btn alt" data-act="stest">Probehören</button><button class="btn" data-act="sclose">Fertig</button></div>
  </div>
 </div>
@@ -917,6 +920,30 @@ function voiceOf(n,i){
 }
 function playShout(n,i,x){if(!soundOn())return;const d=Number.isInteger(i)?voiceOf(n,i):null;if(d)playData(d);else speak(x)}
 function cleanVoices(v){return Array.isArray(v)?QUICK.map((_,i)=>okVoice(v[i])?v[i]:null):null}
+/* Sicherung der Aufnahmen als Datei */
+function rMsg(t){const e=document.getElementById('rmsg');if(e)e.textContent=t||''}
+async function exportVoices(){
+  const v=myVoices(),rufe={};QUICK.forEach((q,i)=>{if(okVoice(v[i]))rufe[q]=v[i]});
+  const n=Object.keys(rufe).length;if(!n){rMsg('Du hast noch nichts aufgenommen.');return}
+  const txt=JSON.stringify({app:'kartenrunde',art:'kurzrufe',version:1,rufe}),name='kartenrunde-kurzrufe.json';
+  const f=typeof File==='function'?new File([txt],name,{type:'application/json'}):null;
+  if(f&&navigator.canShare&&/Android|iPhone|iPad|iPod/i.test(navigator.userAgent)){
+    try{if(navigator.canShare({files:[f]})){await navigator.share({files:[f],title:'Kartenrunde Kurzrufe'});rMsg(`${n} Aufnahmen gesichert.`);return}}
+    catch(e){if(e&&e.name==='AbortError')return}
+  }
+  const u=URL.createObjectURL(new Blob([txt],{type:'application/json'})),a=document.createElement('a');
+  a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),10000);
+  rMsg(`${n} Aufnahmen gesichert: Datei „${name}“ (im Ordner Downloads).`);
+}
+async function importVoices(file){
+  let d;try{d=JSON.parse(await file.text())}catch(e){d=null}
+  if(!d||d.app!=='kartenrunde'||!d.rufe||typeof d.rufe!=='object'){rMsg('Das ist keine Sicherung der Kartenrunde-Kurzrufe.');return}
+  let n=0,bad=false;
+  QUICK.forEach((q,i)=>{const w=d.rufe[q];if(!okVoice(w))return;try{localStorage.setItem(RKEY(i),w);n++}catch(e){bad=true}});
+  renderRec();sendMyVoices();
+  rMsg(bad?`${n} Aufnahmen geladen, einige passten nicht mehr in den Speicher.`:n?`${n} Aufnahmen geladen.`:'In der Datei waren keine passenden Aufnahmen.');
+}
+document.addEventListener('change',e=>{if(e.target.id==='rfile'&&e.target.files[0]){importVoices(e.target.files[0]);e.target.value=''}});
 function sendMyVoices(){
   const N=S.net;if(!N)return;const v=myVoices();
   if(N.host){(N.voices=N.voices||{})[N.myName]=v;for(const c of conns)try{c.send({t:'voices',n:N.myName,v})}catch(e){}}
@@ -1112,6 +1139,8 @@ document.addEventListener('click',async e=>{
   else if(a==='sclose'){closeSettings()}
   else if(a==='rrec'&&QUICK[i]){if(recState.i===i){try{recState.rec.stop()}catch(e){}}else if(recState.i===null){ac();startRec(i)}}
   else if(a==='rplay'){const v=myVoices()[i];if(v){ac();if(!soundOn())recErr('Der Ton ist aus. Schalte ihn oben ein, um die Aufnahme zu hören.');else playData(v)}}
+  else if(a==='rexp')exportVoices();
+  else if(a==='rimp'){rMsg('');document.getElementById('rfile').click()}
   else if(a==='rdel'){try{localStorage.removeItem(RKEY(i))}catch(e){}sendMyVoices();renderRec()}
   else if(a==='stest'){play('mischen');setTimeout(()=>play('karte'),1600);setTimeout(()=>speak('A geh weida!'),2100)}
   else if(a==='chat'&&S.net){S.net.chatOpen=!S.net.chatOpen;if(S.net.chatOpen)S.net.unread=0;renderChat();if(S.net.chatOpen)document.getElementById('cin').focus()}
