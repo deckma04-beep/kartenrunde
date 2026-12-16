@@ -910,8 +910,10 @@ async function playData(d){
 }
 function voiceOf(n,i){
   const N=S.net;if(!N)return null;
-  if(n===N.myName)return myVoices()[i];
-  const v=N.voices&&N.voices[n];return v&&okVoice(v[i])?v[i]:null;
+  const v=n===N.myName?myVoices():N.voices&&N.voices[n];if(v&&okVoice(v[i]))return v[i];
+  // Hat der Rufer diesen Ruf nicht eingesprochen: Aufnahme des Gastgebers, sonst die eines anderen am Tisch
+  const of=k=>{if(k===N.myName)return myVoices()[i];const w=N.voices&&N.voices[k];return w&&okVoice(w[i])?w[i]:null};
+  return of(N.hostName)||[N.myName,...Object.keys(N.voices||{})].map(of).find(Boolean)||null;
 }
 function playShout(n,i,x){if(!soundOn())return;const d=Number.isInteger(i)?voiceOf(n,i):null;if(d)playData(d);else speak(x)}
 function cleanVoices(v){return Array.isArray(v)?QUICK.map((_,i)=>okVoice(v[i])?v[i]:null):null}

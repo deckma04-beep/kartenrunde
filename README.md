@@ -31,7 +31,7 @@ und gibt denselben Namen ein, sitzt er wieder auf seinem Platz.
 
 - „Chat“ öffnet das Chatfenster. Getippte Nachrichten werden nicht vorgelesen.
 - „Rufen“ öffnet die Kurzrufe (Schneller!, A geh weida!, Gruzefix!, Danksche!, I hab ned bastard gsagt du bastard!, Hosn obi, bippi aussa!, Papi Pap Cruised!, Gabelstapler Wwwwww!, Bist du hässlich!). Sie werden bei allen am Tisch laut abgespielt.
-- Unter Einstellungen → „Deine Kurzrufe“ nimmt jeder seine Rufe mit der eigenen Stimme auf. Am Tisch hören dann alle diese Aufnahme. Ohne Aufnahme liest die Computerstimme vor.
+- Unter Einstellungen → „Deine Kurzrufe“ nimmt jeder seine Rufe mit der eigenen Stimme auf. Am Tisch hören dann alle diese Aufnahme. Hat jemand einen Ruf nicht eingesprochen, hören alle dafür die Aufnahme des Gastgebers (oder eines anderen am Tisch). Gibt es gar keine Aufnahme, liest die Computerstimme vor.
 - Über das Zahnrad (Einstellungen) schaltet jeder auf seinem Gerät den Ton ein oder aus: Mischen, Kartengeräusche, Klopfen und Kurzrufe.
 
 ## Dateien
