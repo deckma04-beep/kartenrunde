@@ -767,13 +767,23 @@ function setSound(v){S.sound=v;try{localStorage.setItem('kr-sound',v?'1':'0')}ca
 let AC=null,primed=false;
 function ac(){
   if(!AC){const C=window.AudioContext||window.webkitAudioContext;if(!C)return null;try{AC=new C()}catch(e){return null}}
-  if(AC.state==='suspended')AC.resume().catch(()=>{});
+  if(AC.state!=='running'&&AC.state!=='closed')AC.resume().catch(()=>{});
   return AC;
 }
-document.addEventListener('pointerdown',()=>{
-  if(!soundOn())return;ac();
+/* Handys (vor allem iPhone) geben Ton nur nach einem echten Antippen frei – und das zählt erst beim Loslassen
+   (touchend/pointerup/click), nicht bei pointerdown. Ton, der später von Mitspielern kommt, braucht diese Freigabe. */
+const SILENT='data:audio/wav;base64,UklGRiYAAABXQVZFZm10IBAAAAABAAEAQB8AAIA+AAACABAAZGF0YQIAAAAAAA==';
+const VOICE=typeof Audio==='function'?new Audio():null;let voiceOk=false;
+try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(e){} // iPhone: auch bei Lautlos-Schalter hörbar
+function unlockAudio(){
+  if(!soundOn())return;
+  const c=ac();
+  if(c)try{const b=c.createBuffer(1,1,22050),s=c.createBufferSource();s.buffer=b;s.connect(c.destination);s.start(0)}catch(e){}
   if(!primed&&'speechSynthesis' in window){primed=true;try{const u=new SpeechSynthesisUtterance(' ');u.volume=0;speechSynthesis.speak(u)}catch(e){}}
-},true);
+  if(VOICE&&!voiceOk&&VOICE.paused){try{VOICE.src=SILENT;const r=VOICE.play();if(r&&r.then)r.then(()=>{voiceOk=true},()=>{})}catch(e){}}
+}
+for(const ev of ['pointerdown','pointerup','touchend','click','keydown'])document.addEventListener(ev,unlockAudio,true);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&AC&&AC.state!=='running')AC.resume().catch(()=>{})});
 function noise(c,t,dur,freq,q,gain){
   const n=Math.ceil(c.sampleRate*dur),b=c.createBuffer(1,n,c.sampleRate),d=b.getChannelData(0);
   for(let i=0;i<n;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/n,3);
@@ -888,7 +898,10 @@ async function toWav(buf){
 }
 const VCACHE=new Map();
 async function playData(d){
-  if(!soundOn())return;const c=ac();if(!c)return;
+  if(!soundOn())return;
+  // Erst über das freigeschaltete Audio-Element (klappt auf dem iPhone auch ohne Antippen), sonst über WebAudio
+  if(VOICE&&voiceOk){try{VOICE.pause();VOICE.src=d;VOICE.currentTime=0;await VOICE.play();return}catch(e){}}
+  const c=ac();if(!c)return;
   try{
     let ab=VCACHE.get(d);
     if(!ab){const bin=atob(d.split(',')[1]),u=new Uint8Array(bin.length);for(let k=0;k<bin.length;k++)u[k]=bin.charCodeAt(k);ab=await decode(u.buffer);VCACHE.set(d,ab)}
