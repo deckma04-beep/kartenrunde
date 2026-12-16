@@ -141,7 +141,7 @@ body.chatting #app{padding-bottom:90px}
 .mtop{display:flex;justify-content:flex-end;margin-bottom:-44px;position:relative;z-index:2}
 .fbtns{display:flex;gap:8px}
 #rbtn{background:#0b2340;box-shadow:0 6px 18px #0007}
-#rmenu{display:flex;flex-direction:column;align-items:stretch;gap:6px;background:#0b2340;border:2px solid #ffffff33;border-radius:16px;padding:10px;box-shadow:0 10px 30px #000a;margin:0}
+#rmenu{display:flex;flex-direction:column;align-items:stretch;gap:6px;background:#0b2340;border:2px solid #ffffff33;border-radius:16px;padding:10px;box-shadow:0 10px 30px #000a;margin:0;max-height:60vh;overflow-y:auto}
 #rmenu[hidden]{display:none}
 #rmenu button{min-height:44px;font-size:17px}
 #cmsgs li.ruf{font-style:italic}
@@ -928,7 +928,7 @@ function checkToast(){
 }
 
 /* Chat und Kurzrufe */
-const QUICK=['Schneller!','A geh weida!','Gruzefix!','Danksche!'];
+const QUICK=['Schneller!','A geh weida!','Gruzefix!','Danksche!','I hab ned bastard gsagt du bastard!','Hosn obi, bippi aussa!','Papi Pap Cruised!','Gabelstapler Wwwwww!','Bist du hässlich!'];
 const chatOn=()=>!!(S.net&&(S.net.host?S.net.status==='open':['lobby','game'].includes(S.net.status)));
 function bub(n){const b=S.net&&S.net.bub&&S.net.bub[n];const age=b?Date.now()-b.ts:1e9;return age<5000?`<div class="bubble${age<300?' new':''}" role="status">${esc(b.x)}</div>`:''}
 function quickBar(){return ''}
