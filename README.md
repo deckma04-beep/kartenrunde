@@ -21,6 +21,9 @@ und gibt denselben Namen ein, sitzt er wieder auf seinem Platz.
 - Drei Gleiche zählen immer 30½, auch drei Asse. Schnauz (31) beendet die Runde sofort.
 - Nur der Erste, der seinen letzten Bierdeckel verliert, darf schwimmen, und nur einmal pro Spiel.
   Wer danach seinen letzten Deckel verliert, ist sofort raus. Verlieren zwei gleichzeitig ihren letzten Deckel, schwimmt keiner.
+- Spielmodus (auf der Schnauz-Kachel, online wählt ihn der Gastgeber):
+  - **Bis zum Sieger**: Gespielt wird, bis nur noch einer übrig ist. Der gewinnt.
+  - **Bis zum ersten Verlierer**: Das Spiel endet, sobald der Erste ganz raus ist. Der hat verloren, alle anderen gewinnen.
 
 ## Online: Chat, Kurzrufe und Ton
 

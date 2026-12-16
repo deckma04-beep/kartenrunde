@@ -225,11 +225,14 @@ function nxt(i){const g=G();let j=i;do{j=(j+1)%g.pl.length}while(g.pl[j].out&&j!
 function log(t){const g=G();g.log.unshift(du(t));g.log.length=Math.min(g.log.length,7)}
 const nm=i=>G().pl[i].n;
 
+const SMODE={sieger:'Bis zum Sieger',verlierer:'Bis zum ersten Verlierer'};
+const SMODE_TXT={sieger:'Gespielt wird, bis nur noch einer übrig ist.',verlierer:'Das Spiel endet, sobald der Erste ganz raus ist.'};
+function modeSeg(cur,act){return `<label id="ml_${act}">Spielmodus</label><div class="seg" role="group" aria-labelledby="ml_${act}">${Object.keys(SMODE).map(k=>`<button data-act="${act}" data-m="${k}" aria-pressed="${cur===k}" style="padding:0 14px">${SMODE[k]}</button>`).join('')}</div><p class="sub" style="margin:0">${SMODE_TXT[cur]}</p>`}
 function localRoster(k){return [{n:S.name.trim()||'Du',ai:false},...AIN.slice(0,k).map(n=>({n,ai:true}))]}
 const rosterOf=pl=>pl.map(p=>({n:p.n,ai:p.ai,id:p.id,dropped:p.dropped}));
-function newGame(roster=localRoster(S.n)){
+function newGame(roster=localRoster(S.n),mode=(S.net?S.net.smode:S.smode)||'sieger'){
   const pl=roster.map(r=>({n:r.n,ai:r.ai,id:r.id,dropped:r.dropped,chips:3,out:false,mut:Math.random()*2-1}));
-  S.g={pl,dealer:Math.random()*pl.length|0,round:0,log:[],gid:Math.random().toString(36).slice(2)};
+  S.g={pl,dealer:Math.random()*pl.length|0,round:0,log:[],gid:Math.random().toString(36).slice(2),mode:mode==='verlierer'?'verlierer':'sieger'};
   S.scr='game';startRound();
 }
 function startRound(){
@@ -300,7 +303,9 @@ function endRound(k,p){
   fx(g,'karten');
   g.res={k,p,sc,los,msg,min};g.phase='reveal';g.cur=null;
   log(los.length?los.map(i=>`${nm(i)} ${msg[i]}`).join(', ')+` (${fmt(min)} Punkte).`:'Alle gleich – niemand zahlt.');
-  if(alive().length===1){g.phase='over';g.winner=alive()[0];log(`${nm(g.winner)} gewinnt das Spiel!`)}
+  const gone=los.filter(i=>g.pl[i].out);
+  if(g.mode==='verlierer'&&gone.length){g.phase='over';g.losers=gone;g.winner=null;log(`${gone.map(nm).join(' und ')} ${gone.length>1?'haben':'hat'} verloren. Spielende!`)}
+  else if(alive().length===1){g.phase='over';g.winner=alive()[0];log(`${nm(g.winner)} gewinnt das Spiel!`)}
   render();
 }
 function nextRound(){const g=G();g.dealer=nxt(g.dealer);startRound()}
@@ -351,6 +356,7 @@ function menu(){
    <article class="tile"><h2>Schnauz</h2><p>Drei Karten, drei Bierdeckel, ein Tisch. Tausche, klopf und sammle Punkte in einer Farbe. Wer am Ende die wenigsten Punkte hat, zahlt.</p>
     <label for="nm">Dein Name</label><input id="nm" maxlength="16" value="${esc(S.name)}" autocomplete="off">
     <label id="gl">Computer-Gegner</label><div class="seg" role="group" aria-labelledby="gl">${[1,2,3,4,5,6,7,8].map(n=>`<button data-act="n" data-i="${n}" aria-pressed="${S.n===n}">${n}</button>`).join('')}</div>
+    ${modeSeg(S.smode||'sieger','smode')}
     <div class="row" style="justify-content:flex-start">${going?'<button class="btn" data-act="resume">Weiterspielen</button><button class="btn alt" data-act="start">Neues Spiel</button>':'<button class="btn" data-act="start">Spiel starten</button>'}</div>
    </article>
    <article class="tile"><h2>Grasobern</h2><p>Stichspiel zu viert mit 32 Karten, du gegen drei Computer. Meide den Stich mit dem Gras-Ober und den letzten Stich, oder sag Bettel oder Mord an.</p>
@@ -362,7 +368,7 @@ function menu(){
    <h3>Ein Zug</h3><ul><li>Eine Karte mit einer Karte aus der Mitte tauschen, oder</li><li>alle drei Karten mit der Mitte tauschen, oder</li><li>schieben (nichts tun), oder</li><li>klopfen: Danach darf jeder andere noch einmal, dann werden die Karten aufgedeckt.</li></ul>
    <p>Schieben alle hintereinander, kommen drei neue Karten vom Talon in die Mitte.</p>
    <h3>Punkte</h3><p>Ass 11, König, Ober, Unter und 10er je 10, die übrigen nach Augen. Es zählen nur die Karten der besten Farbe. Drei Gleiche zählen 30½, egal ob drei 6er oder drei Asse. Schnauz (Ass, 10er und König, Ober oder Unter einer Farbe) zählt 31 und beendet die Runde sofort.</p>
-   <h3>Zahlen und Schwimmen</h3><p>Wer die wenigsten Punkte hat, gibt einen Bierdeckel ab, bei Gleichstand alle Betroffenen. Nur der Erste, der seinen letzten Bierdeckel verliert, darf schwimmen, und beim nächsten Verlust ist er abgesoffen. Wer danach seinen letzten Bierdeckel verliert, ist sofort raus. Verlieren zwei gleichzeitig ihren letzten Deckel, schwimmt keiner, und beide sind raus. Wer als Letzter übrig ist, gewinnt.</p>
+   <h3>Zahlen und Schwimmen</h3><p>Wer die wenigsten Punkte hat, gibt einen Bierdeckel ab, bei Gleichstand alle Betroffenen. Nur der Erste, der seinen letzten Bierdeckel verliert, darf schwimmen, und beim nächsten Verlust ist er abgesoffen. Wer danach seinen letzten Bierdeckel verliert, ist sofort raus. Verlieren zwei gleichzeitig ihren letzten Deckel, schwimmt keiner, und beide sind raus. Im Modus „Bis zum Sieger“ gewinnt, wer als Letzter übrig ist. Im Modus „Bis zum ersten Verlierer“ endet das Spiel, sobald der Erste ganz raus ist.</p>
   </details>
   <details class="rules"><summary>Spielregeln Grasobern</summary>
    <h3>Karten</h3><p>32 Karten im bayerischen Blatt, 4 Spieler, je 8 Karten. Rangfolge von hoch nach niedrig: Ass, König, Ober, Unter, 10, 9, 8, 7. Es gibt keinen Trumpf.</p>
@@ -393,7 +399,7 @@ const waitHost=()=>`<p class="sub">Warte auf ${esc(S.net&&S.net.hostName||'den G
 function game(){
   const g=G(),M=M_(),me=g.pl[M],mine=g.phase==='play'&&g.cur===M,n=g.pl.length;
   if(!mine)SEL.h=SEL.t=null;
-  const top=topBar('Schnauz','Runde '+g.round);
+  const top=topBar('Schnauz','Runde '+g.round+(g.mode==='verlierer'?' · bis zum Verlierer':''));
   const opps=`<div class="opps${n>5?' many':''}">${[...Array(n-1)].map((_,k)=>oppBox((M+1+k)%n)).join('')}</div>`;
   let center='',meArea='';
   const talon=`<div class="talon">${g.deck.length?card(0,{back:1}):card(null)}<span>Talon ${g.deck.length}</span></div>`;
@@ -411,7 +417,7 @@ function game(){
     const r=g.res,who=esc(nm(r.p));
     const head={Schnauz:`Schnauz! ${who} hat 31.`,Klopfen:`${who} hat geklopft. Karten auf den Tisch!`}[r.k];
     const pay=r.los.length?r.los.map(i=>`${esc(nm(i))} ${r.msg[i]}`).join(', ')+` mit ${fmt(r.min)} Punkten.`:'Gleichstand bei allen, niemand zahlt.';
-    center=`<div class="banner"><h2>${du(g.phase==='over'?esc(nm(g.winner))+' gewinnt!':head)}</h2><p>${du(g.phase==='over'?head+' '+pay:pay)}</p>${!isHost()?waitHost():`<div class="row">${g.phase==='over'?'<button class="btn" data-act="start">Neues Spiel</button>'+(S.net?'':'<button class="btn alt" data-act="menu">Menü</button>'):'<button class="btn" data-act="next">Nächste Runde</button>'}</div>`}</div><div class="row">${g.table.map(c=>card(c)).join('')}</div>`;
+    center=`<div class="banner"><h2>${du(g.phase==='over'?(g.losers?g.losers.includes(M)?'Du hast verloren!':esc(g.losers.map(nm).join(' und '))+(g.losers.length>1?' haben':' hat')+' verloren!':esc(nm(g.winner))+' gewinnt!'):head)}</h2><p>${du(g.phase==='over'?head+' '+pay:pay)}</p>${!isHost()?waitHost():`<div class="row">${g.phase==='over'?'<button class="btn" data-act="start">Neues Spiel</button>'+(S.net?'':'<button class="btn alt" data-act="menu">Menü</button>'):'<button class="btn" data-act="next">Nächste Runde</button>'}</div>`}</div><div class="row">${g.table.map(c=>card(c)).join('')}</div>`;
   }
   if(!meArea){
     const h=g.hands[M]||[],r=g.res,show=g.phase==='reveal'||g.phase==='over';
@@ -615,7 +621,7 @@ function hostTable(game){
   if(!netOk()){S.netErr='Das Online-Spiel funktioniert nur auf der Website-Version der Kartenrunde.';render();return}
   closeNet();
   const code=Math.random().toString(36).slice(2,8).padEnd(6,'x');
-  S.net={host:true,code,game,seat:0,hostName:n,myName:n,lobby:[{n,id:'host'}],ai:game==='gras'?3:1,status:'opening',started:false};
+  S.net={host:true,code,game,seat:0,hostName:n,myName:n,smode:S.smode||'sieger',lobby:[{n,id:'host'}],ai:game==='gras'?3:1,status:'opening',started:false};
   S.scr='lobby';render();
   peer=new Peer(NETP+code,peerOpts());
   S.net.voices={[n]:myVoices()};
@@ -681,7 +687,7 @@ function hostDrop(c){
 }
 function fitAi(){const n=S.net;if(n.game==='gras')n.ai=4-n.lobby.length;else n.ai=Math.max(n.lobby.length<2?1:0,Math.min(n.ai,9-n.lobby.length))}
 function sendLobby(){
-  const m={t:'lobby',game:S.net.game,hostName:S.net.hostName,players:S.net.lobby.map(p=>p.n),ai:S.net.ai};
+  const m={t:'lobby',game:S.net.game,hostName:S.net.hostName,players:S.net.lobby.map(p=>p.n),ai:S.net.ai,smode:S.net.smode||'sieger'};
   for(const c of conns)try{const me=S.net.lobby.find(p=>p.id===c.peer);c.send({...m,you:me&&me.n})}catch(e){}
 }
 function hostStart(){
@@ -733,7 +739,7 @@ function clientMsg(d){
   if(d.t==='ping'){try{hostConn.send({t:'pong'})}catch(e){}return}
   clearTimeout(joinTimer);
   if((d.t==='lobby'||d.t==='view')&&!S.net.voicesSent){S.net.voicesSent=true;setTimeout(sendMyVoices,50)}
-  if(d.t==='lobby'){if(d.you)S.net.myName=String(d.you);Object.assign(S.net,{status:'lobby',game:d.game,hostName:String(d.hostName||''),lobby:(d.players||[]).map(String),ai:d.ai|0});S.scr='lobby';render()}
+  if(d.t==='lobby'){if(d.you)S.net.myName=String(d.you);Object.assign(S.net,{status:'lobby',game:d.game,hostName:String(d.hostName||''),lobby:(d.players||[]).map(String),ai:d.ai|0,smode:d.smode==='verlierer'?'verlierer':'sieger'});S.scr='lobby';render()}
   else if(d.t==='view'){
     Object.assign(S.net,{status:'game',started:true,seat:d.seat|0,game:d.game,hostName:String(d.hostName||'')});
     if(d.game==='schnauz'){S.g=d.v;S.scr='game'}else{S.gg=d.v;S.scr='gras'}
@@ -906,8 +912,9 @@ function toast(txt,cls,sub=''){
 function checkToast(){
   let key='',msg=null;
   if(S.scr==='game'&&S.g&&S.g.res&&(S.g.phase==='reveal'||S.g.phase==='over')){
-    const g=S.g,r=g.res,M=M_();key='S'+g.round+g.phase+(g.winner??'');
-    if(g.phase==='over')msg=g.winner===M?['Du hast gwunna!','win','Des Spiel ghört dir.']:['Du hast valoan, du Pfeife!','lose',`${g.pl[g.winner].n} hat gwunna.`];
+    const g=S.g,r=g.res,M=M_();key='S'+g.gid+g.round+g.phase;
+    if(g.phase==='over'&&g.losers)msg=g.losers.includes(M)?['Du hast valoan, du Pfeife!','lose','Du bist da Verlierer.']:['Du hast gwunna!','win',`${g.losers.map(i=>g.pl[i].n).join(' und ')} hat valoan.`];
+    else if(g.phase==='over')msg=g.winner===M?['Du hast gwunna!','win','Des Spiel ghört dir.']:['Du hast valoan, du Pfeife!','lose',`${g.pl[g.winner].n} hat gwunna.`];
     else if(r.los.includes(M))msg=r.msg[M]==='abgesoffen'?['Abgsoffa!','lose','Du hast valoan, du Pfeife!']:r.msg[M]==='ist raus'?['Du bist raus, du Pfeife!','lose','Da letzte Bierdeckel is weg.']:r.msg[M].includes('schwimmt')?['Jetzt schwimmst!','lose','Pass auf, du Pfeife!']:['Du hast valoan, du Pfeife!','lose','Oa Bierdeckel is weg.'];
     else if(r.k==='Schnauz'&&r.p===M)msg=['Schnauz!','win','Oanadreißge. Du hast gwunna!'];
     else if(!g.pl[M].out&&r.sc[M]!=null&&r.sc[M]===Math.max(...Object.values(r.sc)))msg=['Du hast gwunna!','win','De Rundn ghört dir.'];
@@ -1000,7 +1007,7 @@ function lobby(){
     const players=n.lobby.map((p,i)=>`<li>${esc(p.n)}${i===0?' <span class="tag">Gastgeber</span>':''}</li>`).join('');
     const max=9-n.lobby.length,minAi=n.lobby.length<2?1:0;
     const aiCtl=n.game==='schnauz'
-      ?`<label id="al">Computer-Spieler dazu</label><div class="seg" role="group" aria-labelledby="al">${[...Array(max+1).keys()].filter(k=>k>=minAi).map(k=>`<button data-act="ai" data-i="${k}" aria-pressed="${n.ai===k}">${k}</button>`).join('')}</div>`
+      ?modeSeg(n.smode||'sieger','nmode')+`<label id="al">Computer-Spieler dazu</label><div class="seg" role="group" aria-labelledby="al">${[...Array(max+1).keys()].filter(k=>k>=minAi).map(k=>`<button data-act="ai" data-i="${k}" aria-pressed="${n.ai===k}">${k}</button>`).join('')}</div>`
       :`<p class="sub">${n.ai?`Freie Plätze: ${n.ai}. Die übernimmt der Computer.`:'Der Tisch ist voll.'}</p>`;
     body=n.status==='opening'?'<p class="msg">Tisch wird eröffnet …</p>':`
       <p>Schick diesen Link an deine Freunde:</p>
@@ -1013,6 +1020,7 @@ function lobby(){
   }else{
     body=n.status==='connecting'?'<p class="msg">Verbinde mit dem Tisch …</p>':`
       <h3>Am Tisch</h3><ul class="plist">${n.lobby.map((p,i)=>`<li>${esc(p)}${i===0?' <span class="tag">Gastgeber</span>':''}</li>`).join('')}</ul>
+      ${n.game==='schnauz'?`<p class="sub" style="text-align:left">Spielmodus: <b>${SMODE[n.smode||'sieger']}</b>. ${SMODE_TXT[n.smode||'sieger']}</p>`:''}
       <p class="msg">Warte, bis ${esc(n.hostName||'der Gastgeber')} das Spiel startet …</p>
       <div class="row" style="justify-content:flex-start"><button class="btn alt" data-act="leave">Tisch verlassen</button></div>`;
   }
@@ -1040,7 +1048,7 @@ function apply(s,a,i){
       else if(a==='knock'&&g.knocker===null)knock(s);
     }
     else if(a==='next'&&host&&g.phase==='reveal')nextRound();
-    else if(a==='start'&&host&&g.phase==='over')newGame(S.net?S.net.roster:undefined);
+    else if(a==='start'&&host&&g.phase==='over')newGame(S.net?rosterOf(G().pl):undefined);
   }else if(S.scr==='gras'&&q){
     if(a==='say'&&q.phase==='announce'&&q.at===s&&[0,1,2].includes(i)&&!(i===1&&q.best))gSay(s,[null,'bettel','mord'][i]);
     else if(a==='g'&&q.phase==='play'&&!q.full&&q.cur===s&&legal(s).includes(i))gPlay(s,i);
@@ -1054,6 +1062,8 @@ document.addEventListener('click',async e=>{
   const b=e.target.closest('[data-act]');if(!b||b.disabled)return;
   const a=b.dataset.act,i=+b.dataset.i;
   if(a==='n'){S.n=i;render()}
+  else if(a==='smode'){S.smode=b.dataset.m==='verlierer'?'verlierer':'sieger';render()}
+  else if(a==='nmode'&&S.net&&S.net.host&&!S.net.started){S.net.smode=b.dataset.m==='verlierer'?'verlierer':'sieger';S.smode=S.net.smode;sendLobby();render()}
   else if(a==='start'&&!S.net){S.scr='game';newGame()}
   else if(a==='gstart'&&!S.net)gStart();
   else if(a==='resume'){S.scr='game';render()}
