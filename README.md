@@ -7,6 +7,7 @@ Man spielt allein gegen Computer-Gegner oder online mit Freunden.
 
 1. Seite öffnen, Namen eingeben und „Schnauz-Tisch eröffnen“ oder „Grasobern-Tisch eröffnen“ tippen.
 2. Den angezeigten Link an die Freunde schicken. Sie brauchen keine Anmeldung.
+   Oder ihnen den Tisch-Code sagen (6 Zeichen). Wer die App schon offen hat, tippt ihn unter „Online mit Freunden“ bei „Einem Tisch beitreten“ ein.
 3. Wenn alle sitzen, „Spiel starten“ tippen. Freie Plätze übernimmt der Computer.
 
 Das Gerät des Gastgebers ist der Tisch: Es mischt, teilt aus und prüft die Regeln. Jeder Mitspieler

@@ -101,6 +101,8 @@ input{font:inherit;font-size:16px;min-height:44px;border-radius:10px;border:2px 
 .tile.online{grid-column:1/-1;background:#1f5a8f}
 .err{color:#ffb3bf;font-weight:700;margin:0}
 .lobby{max-width:640px;margin:0 auto}.lobby h3{margin:10px 0 0}.lobby p{margin:0}
+.tcode{font:700 34px/1.2 ui-monospace,Menlo,Consolas,monospace;letter-spacing:.25em;color:var(--gold);background:#0b2340;border:2px solid #ffffff33;border-radius:10px;padding:8px 14px;display:inline-block;user-select:all}
+.cdin{font:700 20px ui-monospace,Menlo,Consolas,monospace;letter-spacing:.15em;text-transform:uppercase;max-width:200px}
 .link{background:#0b2340;border:2px solid #ffffff33;border-radius:10px;padding:10px 12px}.link code{overflow-wrap:anywhere;font-size:15px;color:var(--gold)}
 .plist{margin:4px 0;padding-left:20px}.plist li{margin:2px 0}
 .opp,.me{position:relative}
@@ -599,7 +601,7 @@ const netOk=()=>typeof Peer==='function';
 const tableLink=()=>location.origin+location.pathname+location.search+'#tisch-'+S.net.code;
 function errText(e){
   const t=e&&e.type;
-  if(t==='peer-unavailable')return 'Diesen Tisch gibt es nicht mehr. Vielleicht hat der Gastgeber die Seite geschlossen.';
+  if(t==='peer-unavailable')return 'Diesen Tisch gibt es nicht (mehr). Prüf den Code, oder der Gastgeber hat die Seite geschlossen.';
   if(t==='network'||t==='server-error'||t==='socket-error'||t==='socket-closed')return 'Keine Verbindung zum Vermittlungsdienst. Prüfe deine Internetverbindung.';
   if(t==='browser-incompatible')return 'Dieser Browser unterstützt kein Online-Spiel.';
   return 'Verbindungsfehler ('+(t||'unbekannt')+').';
@@ -625,7 +627,7 @@ function hostTable(game){
   const n=needName();if(!n)return;
   if(!netOk()){S.netErr='Das Online-Spiel funktioniert nur auf der Website-Version der Kartenrunde.';render();return}
   closeNet();
-  const code=Math.random().toString(36).slice(2,8).padEnd(6,'x');
+  const CA='abcdefghjkmnpqrstuvwxyz23456789',code=[...crypto.getRandomValues(new Uint8Array(6))].map(x=>CA[x%CA.length]).join('');
   S.net={host:true,code,game,seat:0,hostName:n,myName:n,smode:S.smode||'sieger',lobby:[{n,id:'host'}],ai:game==='gras'?3:1,status:'opening',started:false};
   S.scr='lobby';render();
   peer=new Peer(NETP+code,peerOpts());
@@ -991,7 +993,11 @@ function onlineTile(){
     <label for="nm2">Dein Name</label><input id="nm2" class="nmin" maxlength="16" value="${esc(S.name==='Du'?'':S.name)}" placeholder="z. B. Toni" autocomplete="off">
     ${S.nameErr?'<p class="err">Gib zuerst deinen Namen ein, damit die anderen wissen, wer du bist.</p>':''}
     ${S.netErr?`<p class="err">${esc(S.netErr)}</p>`:''}
-    <div class="row" style="justify-content:flex-start"><button class="btn" data-act="host" data-i="0">Schnauz-Tisch eröffnen</button><button class="btn" data-act="host" data-i="1">Grasobern-Tisch eröffnen</button></div></article>`;
+    <div class="row" style="justify-content:flex-start"><button class="btn" data-act="host" data-i="0">Schnauz-Tisch eröffnen</button><button class="btn" data-act="host" data-i="1">Grasobern-Tisch eröffnen</button></div>
+    <h3 style="margin-top:18px">Einem Tisch beitreten</h3>
+    <label for="cd">Tisch-Code vom Gastgeber</label>
+    <div class="row" style="justify-content:flex-start;flex-wrap:nowrap"><input id="cd" class="cdin" maxlength="8" value="${esc(S.codeIn||'')}" placeholder="z. B. K7MP4R" autocomplete="off" autocapitalize="characters" spellcheck="false"><button class="btn" data-act="joincode">Beitreten</button></div>
+    ${S.codeErr?'<p class="err">Der Code hat 6 Zeichen, Buchstaben und Zahlen. Schau noch mal nach.</p>':''}</article>`;
 }
 function joinScreen(){
   return `<section class="hero"><div><h1>Kartenrunde</h1><p>Du wurdest an einen Kartentisch eingeladen. Gib deinen Namen ein und setz dich dazu.</p></div><div class="fan">${[35,17,7,26].map((c,i)=>card(c,{style:`transform:translateX(-50%) rotate(${(i-1.5)*14}deg)`})).join('')}</div></section>
@@ -1018,6 +1024,8 @@ function lobby(){
       <p>Schick diesen Link an deine Freunde:</p>
       <div class="link"><code id="tl">${esc(tableLink())}</code></div>
       <div class="row" style="justify-content:flex-start">${navigator.share?'<button class="btn" data-act="share">Link teilen</button>':''}<button class="btn ${navigator.share?'alt':''}" data-act="copy">Link kopieren</button><span class="sub" id="cp" aria-live="polite"></span></div>
+      <p style="margin:14px 0 4px">Oder sag ihnen den Tisch-Code. Sie tippen ihn in der App unter „Online mit Freunden“ ein:</p>
+      <div class="tcode" id="tc" aria-label="Tisch-Code ${n.code.toUpperCase().split('').join(' ')}">${n.code.toUpperCase()}</div>
       <h3>Am Tisch (${n.lobby.length} von ${MAXP[n.game]})</h3><ul class="plist">${players}</ul>
       ${aiCtl}
       <div class="row" style="justify-content:flex-start;margin-top:8px"><button class="btn" data-act="hstart"${n.lobby.length+n.ai<2?' disabled':''}>Spiel starten</button><button class="btn alt" data-act="leave">Tisch schließen</button></div>
@@ -1078,6 +1086,7 @@ document.addEventListener('click',async e=>{
   else if(a==='t'&&myTurn())pick('t',i);
   else if(a==='host'){S.netErr='';hostTable(i?'gras':'schnauz')}
   else if(a==='join'){S.netErr='';joinTable()}
+  else if(a==='joincode'){const c=(S.codeIn||'').toLowerCase().replace(/[^a-z0-9]/g,'');S.netErr='';if(c.length!==6){S.codeErr=true;render();return}S.codeErr=false;S.joinCode=c;joinTable()}
   else if(a==='rejoin')joinTable();
   else if(a==='leave'){const wasGame=S.net&&S.net.started;closeNet();if(wasGame){S.g=null;S.gg=null}S.scr='menu';render()}
   else if(a==='ai'&&S.net&&S.net.host){S.net.ai=i;sendLobby();render()}
@@ -1100,7 +1109,8 @@ document.addEventListener('click',async e=>{
   }
   else act(a,i);
 });
-document.addEventListener('input',e=>{if(e.target.id==='nm'||e.target.classList.contains('nmin')){S.name=e.target.value;if(S.nameErr&&S.name.trim()){S.nameErr=false}}});
+document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='cd'){e.preventDefault();document.querySelector('[data-act=joincode]').click()}});
+document.addEventListener('input',e=>{if(e.target.id==='cd'){S.codeIn=e.target.value;S.codeErr=false;return}if(e.target.id==='nm'||e.target.classList.contains('nmin')){S.name=e.target.value;if(S.nameErr&&S.name.trim()){S.nameErr=false}}});
 window.addEventListener('hashchange',()=>{const m=/^#tisch-([a-z0-9]{6})$/.exec(location.hash);if(m&&!S.net){S.joinCode=m[1];S.scr='join';render()}});
 
 for(let c=0;c<36;c++)new Image().src=`karten/c${c}.webp`;
