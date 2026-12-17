@@ -419,7 +419,7 @@ function menu(){
    <li><b>Hochzeit:</b> Wer genau einen Trumpf hat, bietet ihn an. Wer annimmt, bekommt ihn, gibt eine Karte zurück und spielt mit.</li>
    <li><b>Tout:</b> Wer ein Solo Tout ansagt, muss alle Stiche machen.</li>
    <li><b>Spielt keiner:</b> je nach Einstellung Ramsch (wer die meisten Augen hat, verliert), neu mischen (der Nächste gibt) oder Kreuzspiel (die Spieler, die sich diagonal gegenübersitzen, spielen zusammen, Trumpf wie beim Sauspiel, zählt wie ein Sauspiel).</li></ul>
-   <h3>Turnier</h3><p>Nach den Regeln vom Schafkopfrennen: 32 Spiele oder 2 Runden zu 32, lange Karte, Rufspiel, Solo und Wenz, Farbwenz und Geier zuschaltbar. Gereizt wird Rufspiel – Farbwenz – Wenz – Solo, ein angesagtes Spiel kann nicht erhöht werden. Kein Kontra, kein Tout, keine Hochzeit. Spielt keiner, wird über Kreuz gespielt. Der Spieler ist mit 31 schneiderfrei, die Gegenspieler mit 30. Es werden Plus- und Minuspunkte geschrieben: Rufspiel je ±1, Schneider ±2, Schwarz ±3. Solo, Wenz, Farbwenz und Geier: Spieler ±6, jeder Gegner ∓2, Schneider 9/3, Schwarz 12/4. Sieger ist, wer am Ende die meisten Punkte hat, bei Gleichstand zählen die Punkte aus Runde 1, dann das Los.</p>
+   <h3>Turnier</h3><p>Nach den Regeln vom Schafkopfrennen: 32 Spiele oder 2 Runden zu 32, lange Karte, Rufspiel, Solo und Wenz, Farbwenz und Geier zuschaltbar. Gereizt wird Rufspiel – Farbwenz – Geier – Wenz – Solo, ein angesagtes Spiel kann nicht erhöht werden. Kein Kontra, kein Tout, keine Hochzeit. Spielt keiner, wird über Kreuz gespielt. Der Spieler ist mit 31 schneiderfrei, die Gegenspieler mit 30. Es werden Plus- und Minuspunkte geschrieben: Rufspiel je ±1, Schneider ±2, Schwarz ±3. Solo, Wenz, Farbwenz und Geier: Spieler ±6, jeder Gegner ∓2, Schneider 9/3, Schwarz 12/4. Sieger ist, wer am Ende die meisten Punkte hat, bei Gleichstand zählen die Punkte aus Runde 1, dann das Los.</p>
    <h3>Kontra und Re</h3><p>Die Gegenspieler dürfen bis zur ersten ausgespielten Karte Kontra geben. Die Spieler dürfen danach noch auf die erste oder zweite Karte Re geben. Beides verdoppelt.</p>
    <h3>Tarif</h3><p>Sauspiel 5, Solo (alle Arten) 10, Hochzeit 20. Schneider (Verlierer höchstens 30 Augen) +5, Schwarz (Verlierer ohne Stich) +10 statt Schneider, jeder Laufende +5 (ab 3, bei Wenz und Geier ab 2). Tout, Kontra und Re je ×2. Beim Sauspiel und bei der Hochzeit zahlt jeder Verlierer einem Gewinner, beim Solo zahlen bzw. bekommen alle drei Gegner. Ramsch: Der Verlierer zahlt jedem anderen 5, jede Jungfrau verdoppelt. Wer alle Stiche macht (Durchmarsch), gewinnt.</p>
   </details>`;
@@ -668,7 +668,7 @@ const kHS=g=>g.cfg.karte==='kurz'?6:8;
 function ksort(h,G=SAUG){return h.sort((a,b)=>{const k=c=>ktr(c,G)?1000+kpow(c,G):(3-cs(c))*20+kpow(c,G);return k(b)-k(a)})}
 const kpos=(g,p)=>(p-g.dealer+3)%4;
 const kdec=code=>({t:KT[Math.floor(code%100/10)],s:code%10,tout:code>=100});
-function krank(G,cfg){if(cfg.t)return {sau:1,fwenz:2,wenz:3,geier:3,solo:4}[G.t]||1;return G.t==='sau'?1:G.t==='hochzeit'?2:3+(G.tout&&cfg.bid==='steigern'?.5:0)}
+function krank(G,cfg){if(cfg.t)return {sau:1,fwenz:2,geier:3,wenz:4,solo:5}[G.t]||1;return G.t==='sau'?1:G.t==='hochzeit'?2:3+(G.tout&&cfg.bid==='steigern'?.5:0)}
 function kCalls(h,cfg){
   const ok=[0,1,3].filter(s=>!h.includes(s*9+8)&&h.some(c=>cs(c)===s&&cr(c)!==5&&cr(c)!==6));
   if(ok.length||!cfg.unbek)return ok;
@@ -924,8 +924,8 @@ function aiKCard(){
 
 /* Darstellung Schafkopf */
 function kCfgUI(cfg,edit){
-  const T=cfg.t,games=[['sau','Rufspiel'],...(cfg.fwenz?[['fw','Farbwenz']]:[]),['w','Wenz'],...(cfg.geier?[['g','Geier']]:[]),['s','Solo']];
-  const turnTxt=`Turnier mit ${T===64?'2 Runden zu 32':'32'} Spielen nach den Regeln vom Schafkopfrennen: lange Karte, gereizt ${games.map(x=>x[1]).join(' – ')}${cfg.geier?' (Geier wie Wenz)':''}, angesagt ist angesagt. Kein Kontra, kein Tout. Spielt keiner, wird über Kreuz gespielt. Alle starten bei 0, gezählt wird automatisch.`;
+  const T=cfg.t,games=[['sau','Rufspiel'],...(cfg.fwenz?[['fw','Farbwenz']]:[]),...(cfg.geier?[['g','Geier']]:[]),['w','Wenz'],['s','Solo']];
+  const turnTxt=`Turnier mit ${T===64?'2 Runden zu 32':'32'} Spielen nach den Regeln vom Schafkopfrennen: lange Karte, gereizt ${games.map(x=>x[1]).join(' – ')}, angesagt ist angesagt. Kein Kontra, kein Tout. Spielt keiner, wird über Kreuz gespielt. Alle starten bei 0, gezählt wird automatisch.`;
   if(!edit)return `<p class="sub" style="text-align:left">${T?esc(turnTxt):`${cfg.karte==='kurz'?'Kurze Karte (24)':'Lange Karte (32)'} · ${cfg.bid==='erster'?'1. ist 1. (ohne Steigern)':'Mit Steigern'} · Sauspiel, Solo, Wenz${Object.keys(KOPT).filter(k=>cfg[k]).map(k=>', '+KOPT[k]).join('')} · Spielt keiner: ${KNOG[cfg.nogame]}`}</p>`;
   const seg=(k,l,o)=>`<label>${l}</label><div class="seg">${o.map(([v,t])=>`<button data-act="kcfg" data-k="${k}" data-v="${v}" aria-pressed="${String(cfg[k])===String(v)}" style="padding:0 12px">${t}</button>`).join('')}</div>`;
   const tog=ks=>`<div class="seg">${ks.map(k=>`<button data-act="kcfg" data-k="${k}" aria-pressed="${!!cfg[k]}" style="padding:0 12px">${KOPT[k]}</button>`).join('')}</div>`;

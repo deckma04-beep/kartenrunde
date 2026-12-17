@@ -35,7 +35,7 @@ Einstellungen (auf der Schafkopf-Kachel, online wählt sie der Gastgeber):
 - Ansagen „Mit Steigern“ oder „1. ist 1.“ (jeder sagt einmal an, kein Erhöhen, wer zuerst ein Solo ansagt, spielt).
 - Immer dabei: Sauspiel, Solo, Wenz. Zuschaltbar: Geier, Farbwenz, Hochzeit, unbekanntes Sauspiel.
 - Wenn keiner spielt: Ramsch, neu mischen (der Nächste gibt) oder Kreuzspiel (diagonal gegenüber zusammen, zählt wie ein Sauspiel).
-- Turniermodus nach den Regeln vom Schafkopfrennen: 32 Spiele oder 2 × 32, Rufspiel – Farbwenz – Wenz – Solo ohne Erhöhen, Kreuzspiel wenn keiner spielt, Plus-Minus-Wertung (Rufspiel ±1/2/3, Solo +6/−2, Schneider 9/3, Schwarz 12/4). Farbwenz und Geier zuschaltbar. Die Liste wird automatisch geführt.
+- Turniermodus nach den Regeln vom Schafkopfrennen: 32 Spiele oder 2 × 32, Rufspiel – Farbwenz – Geier – Wenz – Solo ohne Erhöhen, Kreuzspiel wenn keiner spielt, Plus-Minus-Wertung (Rufspiel ±1/2/3, Solo +6/−2, Schneider 9/3, Schwarz 12/4). Farbwenz und Geier zuschaltbar. Die Liste wird automatisch geführt.
 
 Rangfolge: Sauspiel < Hochzeit < Solo (alle Soli gleich). Kontra bis zur ersten Karte, Re auf die erste oder zweite Karte danach.
 
