@@ -46,6 +46,7 @@ label{font-weight:700;font-size:15px}
 input{font:inherit;font-size:16px;min-height:44px;border-radius:10px;border:2px solid #ffffff44;background:#0b2340;color:var(--ink);padding:0 12px;width:100%}
 .seg{display:flex;gap:6px;flex-wrap:wrap}
 .seg button{min-width:44px;min-height:44px;border-radius:10px;border:2px solid #ffffff44;background:transparent;color:var(--ink);font-weight:700;cursor:pointer}
+.vrow .seg button{padding:0 14px}
 .seg button[aria-pressed=true]{background:var(--gold);color:#1d1606;border-color:var(--gold)}
 .rules{margin-top:20px;background:var(--felt2);border-radius:18px;padding:6px 22px}
 .rules summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:center;font-size:19px}
@@ -298,6 +299,8 @@ button.die{cursor:pointer}
 <div id="settings" hidden role="dialog" aria-modal="true" aria-labelledby="sth">
  <div class="sbox">
   <h2 id="sth">Einstellungen</h2>
+  <div class="sndrow vrow"><b>Ansicht der Mitspieler</b><br><small>Gilt für Schnauz, Chic, Luing und Busfahrer.</small>
+   <div class="seg" style="margin-top:8px"><button data-act="view" data-v="tisch" id="view-tisch">Tischansicht</button><button data-act="view" data-v="klassisch" id="view-klassisch">Klassisch</button></div></div>
   <div class="snds">
    <div class="sndrow"><label class="switch"><input type="checkbox" id="snd-ruf"><span class="knob" aria-hidden="true"></span><span><b>Zwischenrufe</b><br><small>Kurzrufe am Tisch und Ansagen wie „107 is gspiem!“. Normale Chat-Nachrichten werden nie vorgelesen.</small></span></label>
     <label class="vol"><span>Lautstärke</span><input type="range" id="vol-ruf" min="0" max="100" step="5" aria-label="Lautstärke Zwischenrufe"></label></div>
@@ -572,7 +575,12 @@ function menu(){
   ${Object.keys(RULES).map(k=>`<details class="rules"><summary>Spielregeln ${RULES[k][0]}</summary>
 ${RULES[k][1]}</details>`).join('\n')}`;
 }
+let VIEW=(()=>{try{return localStorage.getItem('kr-view')==='klassisch'?'klassisch':'tisch'}catch(e){return 'tisch'}})();
+function viewUI(){for(const v of ['tisch','klassisch']){const b=document.getElementById('view-'+v);if(b)b.setAttribute('aria-pressed',VIEW===v)}}
 function ring(n,M,box,o={}){ // Spieler im Uhrzeigersinn rund um den Tisch, du unten
+  if(VIEW==='klassisch'){ // wie früher: Kästchen im Raster
+    const ids=o.rot?[...Array(n-1)].map((_,k)=>(M+1+k)%n):[...Array(n).keys()].filter(i=>o.full||i!==M);
+    return `<div class="opps${o.rot&&n>5?' many':''}">${ids.map(box).join('')}</div>`}
   const rx=n<=3?33:n<=5?34:37,ry=n<=3?34:n<=5?36:38,H=n<=2?230:n<=3?290:n<=5?310:n<=7?370:420;let h='';
   for(let j=0;j<n;j++){const i=(M+j)%n,a=Math.PI/2+j*2*Math.PI/n,x=50+rx*Math.cos(a),y=50+ry*Math.sin(a),me=j===0&&!o.full;
     h+=`<div class="rseat${me?' rme':''}" style="left:${x.toFixed(1)}%;top:${y.toFixed(1)}%">${me?'':`<span class="rnum">${j+1}</span>`}${me?o.me:box(i)}</div>`}
@@ -657,7 +665,7 @@ function game(){
   const g=G(),M=M_(),me=g.pl[M],mine=g.phase==='play'&&g.cur===M,n=g.pl.length;
   if(!mine)SEL.h=SEL.t=null;
   const top=topBar('Schnauz','Runde '+g.round+(g.mode==='verlierer'?' · bis zum Verlierer':''));
-  const opps=ring(n,M,oppBox,{me:meSeat(me.n,g.phase==='play'&&g.cur===M||g.phase==='choose'&&g.dealer===M,`<div class="coins">${coins(me)}</div>`),cur:g.phase==='play'?g.cur:g.phase==='choose'?g.dealer:null,nm:nm});
+  const opps=ring(n,M,oppBox,{rot:1,me:meSeat(me.n,g.phase==='play'&&g.cur===M||g.phase==='choose'&&g.dealer===M,`<div class="coins">${coins(me)}</div>`),cur:g.phase==='play'?g.cur:g.phase==='choose'?g.dealer:null,nm:nm});
   let center='',meArea='';
   const talon=`<div class="talon">${g.deck.length?card(0,{back:1}):card(null)}<span>Talon ${g.deck.length}</span></div>`;
   if(g.phase==='choose'){
@@ -2378,7 +2386,7 @@ function playFx(){
   fxSeen.n=g.sfxN||0;
 }
 let lastFocus=null;
-function openSettings(){recErr('');renderRec();const d=document.getElementById('settings');lastFocus=document.activeElement;sndUI();d.hidden=false;document.getElementById('snd-ruf').focus()}
+function openSettings(){recErr('');renderRec();viewUI();const d=document.getElementById('settings');lastFocus=document.activeElement;sndUI();d.hidden=false;document.getElementById('snd-ruf').focus()}
 function sndUI(){for(const k in SND){const c=document.getElementById('snd-'+k),v=document.getElementById('vol-'+k);if(c)c.checked=SND[k].on;if(v){v.value=Math.round(SND[k].vol*100);v.disabled=!SND[k].on}}
   const i=document.getElementById('mus-info'),nb=document.getElementById('mus-next');
   if(i)i.textContent=MUS&&!MUS.paused&&MUSIK[musI]?'Läuft: '+MUSIK[musI].t:'Blasmusik, leise im Hintergrund.';
@@ -2797,6 +2805,7 @@ document.addEventListener('click',async e=>{
   else if(a==='qc'&&QUICK[i]&&qShow(i)){shout(i);if(S.net){S.net.shoutOpen=false;renderChat()}}
   else if(a==='shout'&&S.net){S.net.shoutOpen=!S.net.shoutOpen;renderChat()}
   else if(a==='settings'){openSettings()}
+  else if(a==='view'){VIEW=b.dataset.v==='klassisch'?'klassisch':'tisch';try{localStorage.setItem('kr-view',VIEW)}catch(e){}viewUI();render()}
   else if(a==='regeln'){openRules(b.dataset.g)}
   else if(a==='sclose'){closeSettings()}
   else if(a==='rrec'&&QUICK[i]){if(recState.i===i){try{recState.rec.stop()}catch(e){}}else if(recState.i===null){ac();startRec(i)}}

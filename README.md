@@ -98,6 +98,7 @@ Verliert jemand die Verbindung, spielt der Computer für ihn weiter, bis er wied
 
 ## Tisch und Regeln
 - Bei Schnauz, Chic, Luing und Busfahrer sitzen alle rund um einen Tisch, du unten. Gespielt wird im Uhrzeigersinn: Wer links neben dir sitzt, kommt nach dir dran. Die kleinen Nummern zeigen die Reihenfolge ab dir, in der Tischmitte steht, wer gerade dran ist.
+- Wer die alte Ansicht lieber mag: Im Zahnrad (Einstellungen) unter „Ansicht der Mitspieler“ zwischen **Tischansicht** und **Klassisch** wählen. Die Wahl bleibt auf dem Gerät gespeichert.
 - Das „?“ oben im Spiel öffnet die Spielregeln, ohne das Spiel zu verlassen.
 
 ## Online: Chat, Kurzrufe und Ton
