@@ -1,6 +1,6 @@
 # Kartenrunde
 
-Bayerische Karten- und Würfelspiele im Browser: **Schnauz** (2 bis 9 Spieler), **Grasobern** (4 Spieler), **Schafkopf** (4 Spieler) die Würfelspiele **Chic** und **Luing** (je 2 bis 9 Spieler) und das Trinkspiel **Busfahrer** (2 bis 9 Spieler).
+Bayerische Karten- und Würfelspiele im Browser: **Schnauz** (2 bis 9 Spieler), **Grasobern** (4 Spieler), **Schafkopf** (4 Spieler), die Würfelspiele **Chic** und **Luing** (je 2 bis 9 Spieler) und das Trinkspiel **Busfahrer** (2 bis 9 Spieler).
 Man spielt allein gegen Computer-Gegner oder online mit Freunden.
 
 ## Online spielen
