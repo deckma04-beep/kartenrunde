@@ -809,7 +809,7 @@ function kPlay(p,c){
   const g=KG(),G=g.game;g.hands[p].splice(g.hands[p].indexOf(c),1);g.trick.push({p,c});g.cards++;fx(g,'karte');
   if(G.t==='sau'){
     if(g.trick.length===1&&!G.gesucht&&cs(c)===G.s&&!ktr(c,G))G.gesucht=true;
-    if(c===G.s*9+8&&!G.known){G.known=true;klog(`${kn(p)} hat die ${SN[G.s]}-Sau: ${kn(p)} spielt mit ${kn(G.p)}.`)}
+    if(c===G.s*9+8&&!G.known)G.known=true; // nur intern (Computer-Spieler), angezeigt wird es nicht
   }
   if(g.trick.length===4)g.full=true;else g.cur=(p+1)%4;
   render();
@@ -1009,7 +1009,8 @@ function kopf(){
   const g=KG(),M=M_(),my=g.phase==='play'&&!g.full&&g.cur===M,G=g.game;
   const T=g.cfg.t,top=topBar('Schafkopf',T?`Turnier ${Math.min(g.hist.length+(g.phase==='done'||g.phase==='final'?0:1),T)}/${T}`:'Spiel '+g.round);
   const kv=S.net&&!S.net.host?(g.kv||{}):{k:kCanK(M),r:kCanRe(M)};
-  const tags=i=>`${i===g.dealer?'<span class="tag">Geber</span>':''}${G&&G.t!=='ramsch'&&G.p===i?`<span class="tag">${esc(kshort(G))}</span>`:''}${G&&G.known&&G.partner===i?'<span class="tag">Partner</span>':''}${g.kontra===i?'<span class="tag">Kontra</span>':''}${g.re===i?'<span class="tag">Re</span>':''}`;
+  const open=G&&(G.t==='hochzeit'||g.phase==='done'||g.phase==='final');
+  const tags=i=>`${i===g.dealer?'<span class="tag">Geber</span>':''}${G&&G.t!=='ramsch'&&G.p===i?`<span class="tag">${esc(kshort(G))}</span>`:''}${open&&G.partner===i?'<span class="tag">Partner</span>':''}${g.kontra===i?'<span class="tag">Kontra</span>':''}${g.re===i?'<span class="tag">Re</span>':''}`;
   const on=i=>(g.phase==='bid'&&g.at===i)||(g.phase==='hz'&&g.hzAt===i)||(g.phase==='hzgive'&&g.hzAcc===i)||(g.phase==='play'&&!g.full&&g.cur===i);
   const box=i=>{const q=g.pl[i];return `<div class="opp badge${on(i)?' on':''}">${bub(q.n)}<div><b>${esc(q.n)}</b>${tags(i)}</div><div class="st"><b>${q.pts}</b> Pkt · ${g.tricks[i]} St.</div>${g.said[i]?`<div class="st said">${esc(g.said[i])}</div>`:''}</div>`};
   let center='',give=[];
@@ -1030,7 +1031,7 @@ function kopf(){
     const kbtn=kv.k?'<button class="btn" data-act="kk">Kontra!</button>':kv.r?'<button class="btn" data-act="kr">Re!</button>':'';
     center=`<p class="msg">${g.phase==='final'?'Turnier beendet.':g.phase==='done'?esc(g.res.title):my?'Du bist dran.':g.full?esc(kn(w))+' macht den Stich.':esc(kn(g.cur))+' ist dran …'}</p>
       ${pile(show,M,g.full||done?w:null,'K'+g.gid+g.round+'-'+(g.trick.length?g.no:g.no-1))}<p class="tcount">Stich ${Math.min(g.no+(done?0:1),kHS(g))}/${kHS(g)} ${lastBtn(g)}</p>
-      <p class="sub">${du(G.t==='ramsch'?'Ramsch: Wer die meisten Augen hat, verliert.':G.t==='kreuz'?`Kreuzspiel: ${esc(kn(0))} und ${esc(kn(2))} gegen ${esc(kn(1))} und ${esc(kn(3))}.`:esc(kn(G.p))+' spielt '+esc(kname(G))+(G.known&&G.partner!=null?' mit '+(G.partner===M?'dir':esc(kn(G.partner))):'')+'.')}${g.kontra!=null?' Kontra'+(g.re!=null?' und Re':'')+'.':''}</p>
+      <p class="sub">${du(G.t==='ramsch'?'Ramsch: Wer die meisten Augen hat, verliert.':G.t==='kreuz'?`Kreuzspiel: ${esc(kn(0))} und ${esc(kn(2))} gegen ${esc(kn(1))} und ${esc(kn(3))}.`:esc(kn(G.p))+' spielt '+esc(kname(G))+(open&&G.partner!=null?' mit '+(G.partner===M?'dir':esc(kn(G.partner))):'')+'.')}${g.kontra!=null?' Kontra'+(g.re!=null?' und Re':'')+'.':''}</p>
       ${kbtn?`<div class="row">${kbtn}</div>`:''}
       ${g.phase==='done'?`<div class="row">${isHost()?`<button class="btn" data-act="knext">${g.over?'Endwertung':'Nächstes Spiel'}</button>`:''}<button class="btn alt" data-act="kpopo">Abrechnung</button></div>`:''}
       ${g.phase==='final'?`<div class="row">${isHost()?'<button class="btn" data-act="kagain">Neues Turnier</button>':''}<button class="btn alt" data-act="kfino">Endwertung</button></div>`:''}
@@ -1178,7 +1179,7 @@ function viewFor(seat){
   if(S.net.game==='kopf'){
     g.hands=g.hands.map((h,i)=>i===seat?h:hide(h));
     delete g.orig;delete g.won;
-    if(g.game&&g.game.t==='sau'&&!g.game.known)delete g.game.partner;
+    if(g.game&&g.game.t==='sau'&&g.phase!=='done'&&g.phase!=='final'){delete g.game.partner;delete g.game.known}
     g.kv={k:kCanK(seat),r:kCanRe(seat)};
   }else if(sch){
     const show=g.phase==='reveal'||g.phase==='over';
