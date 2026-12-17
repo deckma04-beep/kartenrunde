@@ -1516,7 +1516,7 @@ function chicToast(){
   if(key&&key!==chicSeen){chicSeen=key;const wait=Math.max(0,animEnd-Date.now());
     setTimeout(()=>{const t=document.getElementById('toast');if(!t)return;
     t.innerHTML=`<div class="${m[1]}">${m[3]?`<span class="fish">${m[3]}</span>`:''}${esc(m[0])}${m[2]?`<small>${esc(m[2])}</small>`:''}</div>`;clearTimeout(toastT);toastT=setTimeout(()=>{t.innerHTML=''},2900);
-    if(m[0].startsWith('10'))speak(m[0].replace(' is gspiem',' is gschbiem'));},wait)}
+    const sk={v107:'v107',v108:'v108',mit:'mit',fischer:'fischerrunde'}[B.k];if(sk)sayPop(sk);},wait)}
 }
 
 /* ===== Online-Spiel (PeerJS) ===== */
@@ -1723,6 +1723,7 @@ function busNext(){
   if(S.scr!=='bus'||!S.bf)busQ=[];
   const e=busQ.shift();if(!e){busT=null;return}
   const g=S.bf,word=e.id%2?'Prost!':'Sauf!';
+  sayPop(e.id%2?'prost':'sauf');
   const sub=e.k==='verteilt'?`${g.pl[e.from].n} verteilt ${sl(e.n)} an dich.`:e.k==='falsch'?`Falsch geraten: ${sl(e.n)}.`:e.k==='bei'?`Du fährst mit: ${sl(e.n)}.`:`Falsch: ${sl(e.n)}.`;
   toast(word,e.k==='verteilt'?'win':'lose',g.hot?`${g.pl[e.to].n}: ${sub}`:sub);
   busT=setTimeout(busNext,3000);
@@ -1880,10 +1881,10 @@ function luToast(){
   const g=S.lu;if(S.scr!=='lu'||!g||!g.pop)return;
   const key=g.gid+':'+g.pop.id;if(key===luSeen)return;luSeen=key;
   const P=g.pop;
-  if(P.k==='maex'){setTimeout(()=>toast('Moia!','info',du(isMe(P.p)?'Du sagst Moia an.':lnm(P.p)+' sagt Moia an.')),200);return}
+  if(P.k==='maex'){setTimeout(()=>{sayPop('moia');toast('Moia!','info',du(isMe(P.p)?'Du sagst Moia an.':lnm(P.p)+' sagt Moia an.'))},200);return}
   const R=g.res;if(!R)return;const me=isMe(R.los),nm=lnm(R.los);
   const sub=`${lName(R.real)}. ${me?'Du kriegst':nm+' kriegt'} ${R.n===2?'zwei Bierdeckel (Moia!)':'einen Bierdeckel'}.${R.st==='swim'?' '+(me?'Du schwimmst!':nm+' schwimmt!'):R.st==='tot'?' '+(me?'Du bist tot!':nm+' ist tot!'):''}`;
-  setTimeout(()=>toast(R.wrongName?'Falsch gemerkt!':R.lie?'Gelogen!':'Stimmt!',me?'lose':'info',R.wrongName?`${me?'Du kriegst':nm+' kriegt'} ${R.n===2?'zwei Bierdeckel':'einen Bierdeckel'}. Angesagt war ${lName(R.ann)}.`:sub),200);
+  setTimeout(()=>{if(R.lie&&!R.wrongName)sayPop('gelogen');toast(R.wrongName?'Falsch gemerkt!':R.lie?'Gelogen!':'Stimmt!',me?'lose':'info',R.wrongName?`${me?'Du kriegst':nm+' kriegt'} ${R.n===2?'zwei Bierdeckel':'einen Bierdeckel'}. Angesagt war ${lName(R.ann)}.`:sub)},200);
 }
 
 const NETP='kartenrunde-v1-',MAXP={schnauz:9,gras:4,kopf:4,chic:9,bus:9,luing:9},GNAME={schnauz:'Schnauz',gras:'Grasobern',kopf:'Schafkopf',chic:'Chic',bus:'Busfahrer',luing:'Luing'};
@@ -2340,7 +2341,7 @@ function openSettings(){recErr('');renderRec();const d=document.getElementById('
 function sndUI(){for(const k in SND){const c=document.getElementById('snd-'+k),v=document.getElementById('vol-'+k);if(c)c.checked=SND[k].on;if(v){v.value=Math.round(SND[k].vol*100);v.disabled=!SND[k].on}}
 }
 function closeSettings(){if(recState.rec)try{recState.rec.stop()}catch(e){}document.getElementById('settings').hidden=true;try{lastFocus&&lastFocus.focus()}catch(e){}}
-const SNDTEST={ruf:()=>playShout(S.name,null,'A geh weida!'),sfx:()=>play('karte')};
+const SNDTEST={ruf:()=>playData(QSND[1]),sfx:()=>play('karte')};
 for(const k of ['ruf','sfx']){
   document.getElementById('snd-'+k).addEventListener('change',e=>{SND[k].on=e.target.checked;sndSave();if(k==='ruf'&&!SND.ruf.on)try{speechSynthesis.cancel()}catch(_){}ac();sndApply();sndUI();if(SND[k].on)SNDTEST[k]()});
   const v=document.getElementById('vol-'+k);
@@ -2500,7 +2501,8 @@ function checkToast(){
 /* Chat und Kurzrufe */
 const QUICK=['Schneller!','A geh weida!','Gruzefix!','Danksche!','I hab ned bastard gsagt du bastard!','Hosn obi, bippi aussa!','Papi Pap Cruised!','Gabelstapler Wwwwww!','Bist du hässlich!','Chic ihr fotzen!','Wer hat denn dir as würfln glernt!','Lo steh!','Fischyyyy!','Lääämmiii!','Deckeeeeeeeer!','Das war weniger wie nix!','Des is zweng!'];
 const QONLY={9:'chic',10:'chic',11:'chic',12:'chic',16:'chic'}; // Kurzrufe nur für ein Spiel
-const QSND={14:'sounds/rufe/decker.mp3'}; // fest eingebaute Aufnahmen (Standard, solange der Gastgeber den Ruf nicht selbst eingesprochen hat)
+const QSND=['schneller','ageh','gruzefix','danksche','bastard','hosnobi','papi','gabelstapler','haesslich','chicfotzen','wuerfln','losteh','fischy','laemmi','decker','wenigerwienix','zweng'].map(n=>'sounds/rufe/'+n+'.mp3');
+const sayPop=k=>playData('sounds/rufe/'+k+'.mp3'); // eingesprochene Pop-ups // fest eingebaute Aufnahmen (Standard, solange der Gastgeber den Ruf nicht selbst eingesprochen hat)
 const qShow=i=>!QONLY[i]||(S.net&&S.net.game===QONLY[i]);
 const chatOn=()=>!!(S.net&&(S.net.host?S.net.status==='open':['lobby','game'].includes(S.net.status)));
 function bub(n){const b=S.net&&S.net.bub&&S.net.bub[n];const age=b?Date.now()-b.ts:1e9;return age<5000?`<div class="bubble${age<300?' new':''}" role="status">${esc(b.x)}</div>`:''}

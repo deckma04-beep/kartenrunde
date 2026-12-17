@@ -103,7 +103,8 @@ Verliert jemand die Verbindung, spielt der Computer für ihn weiter, bis er wied
 - Unter Einstellungen → „Deine Kurzrufe“ nimmt jeder seine Rufe mit der eigenen Stimme auf. Am Tisch kommt immer die Stimme des Gastgebers, egal wer den Ruf drückt. Hat der Gastgeber einen Ruf nicht eingesprochen, kommt die Aufnahme des Rufers (oder eines anderen am Tisch). Gibt es gar keine Aufnahme, liest die Computerstimme vor.
 - Die Aufnahmen liegen nur im Browser, in dem sie eingesprochen wurden. Mit „Aufnahmen sichern“ speichert man sie als Datei, mit „Aufnahmen laden“ holt man sie in einem anderen Browser oder auf einem neuen Handy zurück.
 - Über das Zahnrad (Einstellungen) stellt jeder auf seinem Gerät zwei Bereiche getrennt ein, jeweils mit Schalter und Lautstärkeregler: **Zwischenrufe** (Kurzrufe und Ansagen) und **Spielsounds** (Karten, Mischen, Klopfen, Würfeln).
-- „Deckeeeeeeeer!“ hat eine feste Aufnahme (`sounds/rufe/decker.mp3`). Sie läuft, solange der Gastgeber den Ruf nicht selbst eingesprochen hat.
+- Alle Kurzrufe haben eine feste Aufnahme in `sounds/rufe/`. Sie läuft, solange der Gastgeber den Ruf nicht selbst eingesprochen hat.
+- Auch einige Pop-ups werden vorgelesen: bei Chic „107 is gspiem!“, „108 die lacht!“, „Mit is schid!“ und „Fischerrunde!“, bei Luing „Moia!“ und „Gelogen!“, beim Busfahrer „Prost!“ und „Sauf!“. Sie hängen an Schalter und Lautstärke der Zwischenrufe.
 
 ## Geräusche
 
