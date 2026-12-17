@@ -307,7 +307,7 @@ button.die{cursor:pointer}
    <div class="sndrow"><label class="switch"><input type="checkbox" id="snd-sfx"><span class="knob" aria-hidden="true"></span><span><b>Spielsounds</b><br><small>Karten legen, mischen, klopfen und würfeln.</small></span></label>
     <label class="vol"><span>Lautstärke</span><input type="range" id="vol-sfx" min="0" max="100" step="5" aria-label="Lautstärke Spielsounds"></label></div>
    <div class="sndrow"><label class="switch"><input type="checkbox" id="snd-mus"><span class="knob" aria-hidden="true"></span><span><b>Musik</b><br><small id="mus-info">Blasmusik, leise im Hintergrund.</small></span></label>
-    <label class="vol"><span>Lautstärke</span><input type="range" id="vol-mus" min="0" max="100" step="5" aria-label="Lautstärke Musik"></label>
+    <label class="vol"><span>Lautstärke</span><input type="range" id="vol-mus" min="0" max="100" step="1" aria-label="Lautstärke Musik"></label>
     <div class="row" style="justify-content:flex-start;margin:4px 0 0"><button class="btn alt" data-act="mnext" id="mus-next">Nächstes Stück</button></div></div>
   </div>
   <div class="rec"><h3>Deine Kurzrufe</h3><p class="sub">Sprich die Rufe mit deiner Stimme ein. Wenn du den Tisch eröffnest, hören alle bei jedem Ruf deine Aufnahme. Ohne Aufnahme liest die Computerstimme vor.</p><div id="rlist"></div><p class="err" id="rerr" hidden></p>
@@ -2291,7 +2291,9 @@ function clientMsg(d){
 
 /* Ton: Geräusche und Vorlesen */
 /* Ton: drei Bereiche mit eigenem Schalter und eigener Lautstärke */
-const SNDDEF={ruf:{on:true,vol:1},sfx:{on:true,vol:.8},mus:{on:true,vol:.3}};
+const SNDDEF={ruf:{on:true,vol:1},sfx:{on:true,vol:.8},mus:{on:true,vol:.1}};
+// Musik-Regler: feine Abstufung im leisen Bereich (Regler hoch 3 = Lautstärke)
+const volOf=(k,x)=>k==='mus'?Math.pow(x/100,3):x/100,posOf=(k,v)=>Math.round((k==='mus'?Math.cbrt(v):v)*100);
 const SND=(()=>{let o={};try{o=JSON.parse(localStorage.getItem('kr-snd')||'{}')||{}}catch(e){}
   let old=null;try{old=localStorage.getItem('kr-sound')}catch(e){}
   const r={};for(const k in SNDDEF){const v=o[k]||{};r[k]={on:typeof v.on==='boolean'?v.on:old==='0'?false:SNDDEF[k].on,vol:typeof v.vol==='number'?Math.max(0,Math.min(1,v.vol)):SNDDEF[k].vol}}return r})();
@@ -2387,7 +2389,7 @@ function playFx(){
 }
 let lastFocus=null;
 function openSettings(){recErr('');renderRec();viewUI();const d=document.getElementById('settings');lastFocus=document.activeElement;sndUI();d.hidden=false;document.getElementById('snd-ruf').focus()}
-function sndUI(){for(const k in SND){const c=document.getElementById('snd-'+k),v=document.getElementById('vol-'+k);if(c)c.checked=SND[k].on;if(v){v.value=Math.round(SND[k].vol*100);v.disabled=!SND[k].on}}
+function sndUI(){for(const k in SND){const c=document.getElementById('snd-'+k),v=document.getElementById('vol-'+k);if(c)c.checked=SND[k].on;if(v){v.value=posOf(k,SND[k].vol);v.disabled=!SND[k].on}}
   const i=document.getElementById('mus-info'),nb=document.getElementById('mus-next');
   if(i)i.textContent=MUS&&!MUS.paused&&MUSIK[musI]?'Läuft: '+MUSIK[musI].t:'Blasmusik, leise im Hintergrund.';
   if(nb)nb.disabled=!MUSIK.length||!SND.mus.on}
@@ -2396,8 +2398,8 @@ const SNDTEST={ruf:()=>playData(QSND[1]),sfx:()=>play('karte'),mus:()=>musStart(
 for(const k of ['ruf','sfx','mus']){
   document.getElementById('snd-'+k).addEventListener('change',e=>{SND[k].on=e.target.checked;sndSave();if(k==='ruf'&&!SND.ruf.on)try{speechSynthesis.cancel()}catch(_){}ac();sndApply();sndUI();if(SND[k].on)SNDTEST[k]()});
   const v=document.getElementById('vol-'+k);
-  v.addEventListener('input',e=>{SND[k].vol=+e.target.value/100;sndApply()});
-  v.addEventListener('change',e=>{SND[k].vol=+e.target.value/100;sndSave();ac();sndApply();sndUI();SNDTEST[k]()});
+  v.addEventListener('input',e=>{SND[k].vol=volOf(k,+e.target.value);sndApply()});
+  v.addEventListener('change',e=>{SND[k].vol=volOf(k,+e.target.value);sndSave();ac();sndApply();sndUI();SNDTEST[k]()});
 }
 document.getElementById('settings').addEventListener('click',e=>{if(e.target.id==='settings')closeSettings()});
 document.getElementById('regeln').addEventListener('click',e=>{if(e.target.id==='regeln'||e.target.id==='rgx')closeRules()});

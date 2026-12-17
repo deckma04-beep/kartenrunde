@@ -118,7 +118,7 @@ Fehlen sie oder laden sie nicht, erzeugt die App die Geräusche wie bisher selbs
 
 ## Musik
 
-In `sounds/musik/` liegen sechs Blasmusik-Stücke, eigens für das Spiel mit KI erstellt. Sie laufen nach dem ersten Antippen leise im Hintergrund, gemischt nacheinander. In den Einstellungen gibt es Schalter, Lautstärke (Standard 30 %) und „Nächstes Stück“. Ist das Handy gesperrt oder die Seite im Hintergrund, pausiert die Musik.
+In `sounds/musik/` liegen sechs Blasmusik-Stücke, eigens für das Spiel mit KI erstellt. Sie laufen nach dem ersten Antippen leise im Hintergrund, gemischt nacheinander. In den Einstellungen gibt es Schalter, einen fein einstellbaren Lautstärkeregler (im leisen Bereich besonders fein, Standard sehr leise) und „Nächstes Stück“. Ist das Handy gesperrt oder die Seite im Hintergrund, pausiert die Musik.
 
 ## Dateien
 
