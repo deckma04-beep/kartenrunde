@@ -560,7 +560,7 @@ function menu(){
    <ul><li><b>Aufdecken:</b> Ist der Wurf niedriger als angesagt, hat der Ansager gelogen und kriegt einen Bierdeckel. Stimmt er oder ist er sogar höher, kriegt der Aufdecker einen.</li>
    <li><b>Glauben und neu würfeln:</b> Er würfelt, schaut und sagt mehr an.</li>
    <li><b>Glauben und ungesehen weitergeben:</b> Er schaut nicht nach und muss trotzdem mehr ansagen.</li></ul>
-   <p><b>Mindestens mit:</b> Statt mehr anzusagen, darf man nach dem Anschauen „mindestens mit“ sagen, also mindestens so viel wie zuletzt angesagt. Man kann die Würfel dann so lassen oder blind neu würfeln und weitergeben. „Mit“ darf beliebig oft hintereinander kommen. Wer danach aufdeckt, muss den ursprünglichen Wert nennen. Liegt er dabei falsch, kriegt er den Bierdeckel. Gleich viel zählt bei Luing als richtig, anders als bei Chic.</p>
+   <p><b>Mindestens mit:</b> Statt mehr anzusagen, darf man „mindestens mit“ sagen, aber nur, wenn man selbst gewürfelt und unter den Becher geschaut hat. Wer ungesehen weitergibt, muss eine Zahl ansagen. „Mit“ heißt: mindestens so viel wie zuletzt angesagt. Man kann die Würfel dann so lassen oder blind neu würfeln und weitergeben. „Mit“ darf beliebig oft hintereinander kommen. Wer danach aufdeckt, muss den ursprünglichen Wert nennen. Liegt er dabei falsch, kriegt er den Bierdeckel. Gleich viel zählt bei Luing als richtig, anders als bei Chic.</p>
    <p>Nach dem Moia geht nur noch Moia (oder „mit“). Wird beim Moia aufgedeckt, kriegt der Verlierer zwei Bierdeckel. Wer verloren hat, fängt die nächste Runde an.</p>
    <h3>Bierdeckel</h3><p>Wer die Grenze erreicht (3, 5 oder 7, vorher einstellbar), schwimmt. Beim nächsten Verlieren ist er tot. Je nach Spielmodus geht es weiter, bis nur noch einer lebt, oder das Spiel endet beim ersten Toten, und der zahlt.</p>
   </details>
@@ -1762,12 +1762,11 @@ function lAnn(p,v){
   g.cur=lNextAlive(p);g.phase='decide';g.tn++;render();
 }
 function lMit(p,blind){
-  const g=LQ();if(g.phase!=='announce'||g.cur!==p||g.ann==null)return;
-  if(blind&&g.seen!==p)return;
+  const g=LQ();if(g.phase!=='announce'||g.cur!==p||g.ann==null||g.seen!==p)return; // „mit“ nur, wenn man selbst geschaut hat
   const kind=blind?'blind':g.seen===p?'roll':'pass';
   if(blind){g.dice=[1+Math.random()*6|0,1+Math.random()*6|0];g.seen=null;g.rollN++;g.blindRoll=g.rollN;fx(g,'wuerfel')}
   g.hist.push({p,v:g.ann,kind,mit:true});g.annBy=p;g.mit=true;g.justRolled=false;
-  llog(`${lnm(p)} sagt mindestens mit${blind?' und würfelt blind neu':kind==='pass'?' (ungesehen)':''}.`);
+  llog(`${lnm(p)} sagt mindestens mit${blind?' und würfelt blind neu':''}.`);
   g.cur=lNextAlive(p);g.phase='decide';g.tn++;render();
 }
 function lReveal(p,named){
@@ -1806,7 +1805,7 @@ function aiLu(){
     if(a!=null){const t=g.seen===p?lVal(g.dice):null;
       if(t!=null&&t>=a&&Math.random()<.35)return lMit(p,false);
       if(t!=null&&t<a&&Math.random()<.25)return lMit(p,true);
-      if(t==null&&Math.random()<.3)return lMit(p,false)}
+}
     if(a===LMAX)v=LMAX;
     else if(g.seen===p){const t=lVal(g.dice);v=(a==null||t>a)?(Math.random()<.85?t:Math.min(LMAX,t+1)):Math.min(LMAX,a+1+(Math.random()<.3?1:0))}
     else v=Math.min(LMAX,a+1);
@@ -1864,7 +1863,7 @@ function luScr(){
       else if(mine){
         const opts=[...Array(LMAX+1).keys()].filter(v=>A==null||v>A||(A===LMAX&&v===LMAX)),real=g.seen===M?lVal(g.dice):null;
         msg=`<p class="msg">${real!=null?`${H?who+', du':'Du'} hast <b>${esc(lName(real))}</b>.`:'Du hast die Würfel nicht gesehen.'} Was sagst du an?</p>`;
-        const mitB=A!=null?`<div class="row lopts"><button class="btn${real!=null&&real>=A?'':' alt'}" data-act="lm">Mindestens mit</button>${real!=null?'<button class="btn alt" data-act="lmb">Mit sagen, blind neu würfeln</button>':''}</div>`:'';
+        const mitB=A!=null&&real!=null?`<div class="row lopts"><button class="btn${real!=null&&real>=A?'':' alt'}" data-act="lm">Mindestens mit</button>${real!=null?'<button class="btn alt" data-act="lmb">Mit sagen, blind neu würfeln</button>':''}</div>`:'';
         ctl=mitB+`<div class="lann">${opts.map(v=>`<button class="btn${v===real?'':' alt'}${v===LMAX?' lmax':''}" data-act="la" data-i="${v}">${esc(lName(v))}</button>`).join('')}</div>${A!=null?`<p class="hint">${g.mit?'Mehr ansagen oder wieder „mindestens mit“':'Mehr als '+esc(lName(A))+(A===LMAX?' geht nicht, also wieder Moia':'')+' oder „mindestens mit“'}. Lügen ist erlaubt.</p>`:'<p class="hint">Lügen ist erlaubt.</p>'}`;
       }else msg=`<p class="msg">${g.seen===cp?who+' schaut unter den Becher …':who+' gibt ungesehen weiter …'}</p>`;
     }

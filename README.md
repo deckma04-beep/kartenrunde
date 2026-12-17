@@ -78,7 +78,7 @@ Online, gegen Computer oder auf einem Gerät, ab 2 Spielern.
 - Werte von unten: 31, 32, 41 … 65, dann die Pasche 1-1 bis 6-6, ganz oben der Moia (2-1).
 - Wer dran ist, würfelt, schaut heimlich unter den Becher und sagt mehr an als der Vorgänger. Lügen ist erlaubt.
 - Der Nächste deckt auf, oder er glaubt es und würfelt neu oder gibt ungesehen weiter. Dann muss er mehr ansagen. Nach dem Moia geht nur noch Moia.
-- **Mindestens mit:** Statt mehr anzusagen, darf man nach dem Anschauen „mindestens mit“ sagen, die Würfel so lassen oder blind neu würfeln und weitergeben. „Mit“ darf öfter hintereinander kommen. Wer danach aufdeckt, muss den ursprünglichen Wert nennen, sonst kriegt er den Bierdeckel. Bis dahin sind die Zahlen der Runde in der Anzeige versteckt.
+- **Mindestens mit:** Statt mehr anzusagen, darf man nach dem eigenen Wurf und Anschauen „mindestens mit“ sagen (ungesehen weitergeben geht nur mit einer Zahl), die Würfel so lassen oder blind neu würfeln und weitergeben. „Mit“ darf öfter hintereinander kommen. Wer danach aufdeckt, muss den ursprünglichen Wert nennen, sonst kriegt er den Bierdeckel. Bis dahin sind die Zahlen der Runde in der Anzeige versteckt.
 - Beim Aufdecken: Ist der Wurf niedriger als angesagt, kriegt der Ansager einen Bierdeckel, sonst der Aufdecker. Beim Moia sind es zwei. Gleich viel zählt hier als richtig. Der Verlierer fängt die nächste Runde an.
 - Bierdeckel werden gesammelt. Mit der Grenze (3, 5 oder 7, vorher einstellbar) schwimmt man, beim nächsten Verlieren ist man tot.
 - Spielmodus wie bei Schnauz: bis zum Sieger oder bis zum ersten Verlierer (der zahlt).
