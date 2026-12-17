@@ -1070,7 +1070,7 @@ const netOk=()=>typeof Peer==='function';
 const tableLink=()=>location.origin+location.pathname+location.search+'#tisch-'+S.net.code;
 function errText(e){
   const t=e&&e.type;
-  if(t==='peer-unavailable')return 'Diesen Tisch gibt es nicht (mehr). Prüf den Code, oder der Gastgeber hat die Seite geschlossen.';
+  if(t==='peer-unavailable')return 'Diesen Tisch gibt es nicht (mehr). Prüf den Code. Der Gastgeber muss die App offen haben, am besten im Vordergrund.';
   if(t==='network'||t==='server-error'||t==='socket-error'||t==='socket-closed')return 'Keine Verbindung zum Vermittlungsdienst. Prüfe deine Internetverbindung.';
   if(t==='browser-incompatible')return 'Dieser Browser unterstützt kein Online-Spiel.';
   return 'Verbindungsfehler ('+(t||'unbekannt')+').';
@@ -1078,7 +1078,7 @@ function errText(e){
 async function keepAwake(){try{if('wakeLock' in navigator&&document.visibilityState==='visible'&&!wake){wake=await navigator.wakeLock.request('screen');wake.addEventListener('release',()=>wake=null)}}catch(e){}}
 document.addEventListener('visibilitychange',()=>{if(S.net&&S.net.started)keepAwake()});
 function closeNet(){
-  clearTimeout(joinTimer);
+  clearTimeout(joinTimer);clearTimeout(sigTimer);sigTimer=null;
   try{peer&&peer.destroy()}catch(e){}
   peer=null;conns=[];hostConn=null;
   try{wake&&wake.release()}catch(e){}
@@ -1099,23 +1099,50 @@ function hostTable(game){
   const CA='abcdefghjkmnpqrstuvwxyz23456789',code=[...crypto.getRandomValues(new Uint8Array(6))].map(x=>CA[x%CA.length]).join('');
   S.net={host:true,code,game,seat:0,hostName:n,myName:n,smode:S.smode||'sieger',skc:{...kcfg()},lobby:[{n,id:'host'}],ai:game==='schnauz'?1:3,status:'opening',started:false};
   S.scr='lobby';render();
-  peer=new Peer(NETP+code,peerOpts());
   S.net.voices={[n]:myVoices()};
-  peer.on('open',()=>{if(!S.net)return;S.net.status='open';render()});
-  peer.on('error',e=>{
-    if(!S.net)return;
-    if(e.type==='unavailable-id'){S.net=null;return hostTable(game)}
+  hostPeer();
+}
+/* Verbindung zum Vermittlungsdienst: Handys trennen sie, sobald die App im Hintergrund ist
+   (z. B. beim Verschicken des Codes per WhatsApp). Der Tisch bleibt bestehen und verbindet sich neu. */
+const SIGERR=['network','server-error','socket-error','socket-closed','disconnected'];
+let sigTimer=null;
+function hostPeer(){
+  const N=S.net;if(!N||!N.host)return;
+  const p=new Peer(NETP+N.code,peerOpts());peer=p;
+  p.on('open',()=>{if(S.net!==N||peer!==p)return;N.everOpen=true;N.sigTry=0;N.sig='';N.status='open';render()});
+  p.on('error',e=>{
+    if(S.net!==N||peer!==p)return;
     if(e.type==='peer-unavailable')return;
-    S.net.status='error';S.net.err=errText(e);render();
+    if(e.type==='unavailable-id'){
+      if(!N.everOpen){const g=N.game;S.net=null;return hostTable(g)} // Code zufällig schon vergeben: neuen nehmen
+      return hostRetry(); // eigener alter Eintrag hängt noch beim Dienst: gleich noch mal
+    }
+    if(SIGERR.includes(e.type))return hostRetry();
+    N.status='error';N.err=errText(e);render();
   });
-  peer.on('disconnected',()=>{try{peer&&!peer.destroyed&&peer.reconnect()}catch(e){}});
-  peer.on('connection',c=>{
+  p.on('disconnected',()=>{if(S.net===N&&peer===p)hostRetry()});
+  p.on('connection',c=>{
     c._last=Date.now();
     c.on('data',d=>{c._last=Date.now();hostMsg(c,d)});
     c.on('close',()=>hostDrop(c));
     c.on('error',()=>hostDrop(c));
   });
 }
+function hostRetry(now){
+  const N=S.net;if(!N||!N.host)return;
+  if(sigTimer){if(!now)return;clearTimeout(sigTimer);sigTimer=null}
+  N.sigTry=(N.sigTry||0)+1;if(N.sig!=='retry'){N.sig='retry';render()}
+  const d=now?200:Math.min(15000,1000*2**Math.min(N.sigTry-1,4));
+  sigTimer=setTimeout(()=>{
+    sigTimer=null;if(S.net!==N)return;
+    try{if(peer&&!peer.destroyed){if(peer.disconnected)peer.reconnect();else{N.sig='';render()}return}}catch(e){}
+    hostPeer();
+  },d);
+}
+document.addEventListener('visibilitychange',()=>{
+  if(document.hidden||!S.net||!S.net.host||!peer)return;
+  if(peer.destroyed||peer.disconnected)hostRetry(true);
+});
 const curPl=()=>S.net&&S.net.started&&netState()?netState().pl:[];
 function uniqueName(n){let x=n,k=2;const used=S.net.lobby.map(p=>p.n.toLowerCase());while(used.includes(x.toLowerCase()))x=n.slice(0,13)+' '+k++;return x}
 function hostMsg(c,d){
@@ -1204,15 +1231,30 @@ function joinTable(){
   const code=S.joinCode;closeNet();S.joinCode=code;
   S.net={host:false,code,seat:null,status:'connecting',lobby:[],started:false,myName:n};
   S.scr='lobby';render();
-  peer=new Peer(peerOpts());
-  joinTimer=setTimeout(()=>{if(S.net&&S.net.status==='connecting'){S.net.status='error';S.net.err='Der Tisch antwortet nicht. Prüfe den Link oder frag den Gastgeber, ob die Seite noch offen ist.';render()}},20000);
-  peer.on('open',()=>{
-    const c=peer.connect(NETP+code,{reliable:true});hostConn=c;
-    c.on('open',()=>c.send({t:'join',n}));
+  S.net.tries=0;joinPeer();
+  joinTimer=setTimeout(()=>{if(S.net&&S.net.status==='connecting'){S.net.status='error';S.net.err='Der Tisch antwortet nicht. Prüf den Code. Der Gastgeber muss die App offen haben, am besten im Vordergrund.';render()}},30000);
+}
+function joinPeer(){
+  const N=S.net;if(!N||N.host)return;
+  const p=new Peer(peerOpts());peer=p;
+  p.on('open',()=>{
+    if(S.net!==N||peer!==p)return;
+    const c=p.connect(NETP+N.code,{reliable:true});hostConn=c;
+    c.on('open',()=>c.send({t:'join',n:N.myName}));
     c.on('data',clientMsg);
-    c.on('close',()=>{if(S.net){S.net.status='lost';S.scr='lobby';render()}});
+    c.on('close',()=>{if(S.net===N&&hostConn===c){N.status='lost';S.scr='lobby';render()}});
   });
-  peer.on('error',e=>{if(!S.net)return;S.net.status='error';S.net.err=errText(e);S.scr='lobby';render()});
+  p.on('error',e=>{
+    if(S.net!==N||peer!==p)return;
+    // Beim Beitreten ein paar Mal neu versuchen: Der Gastgeber verbindet sich vielleicht gerade neu.
+    if(N.status==='connecting'&&(e.type==='peer-unavailable'||SIGERR.includes(e.type))&&N.tries<5){
+      N.tries++;try{p.destroy()}catch(_){}
+      setTimeout(()=>{if(S.net===N&&N.status==='connecting')joinPeer()},3000);return;
+    }
+    if((N.status==='lobby'||N.status==='game')&&SIGERR.includes(e.type))return; // Verbindung zum Tisch steht noch
+    N.status='error';N.err=errText(e);S.scr='lobby';render();
+  });
+  p.on('disconnected',()=>{});
 }
 function clientMsg(d){
   if(!S.net||!d||typeof d!=='object')return;
@@ -1540,7 +1582,7 @@ function lobby(){
     const aiCtl=n.game==='schnauz'
       ?modeSeg(n.smode||'sieger','nmode')+`<label id="al">Computer-Spieler dazu</label><div class="seg" role="group" aria-labelledby="al">${[...Array(max+1).keys()].filter(k=>k>=minAi).map(k=>`<button data-act="ai" data-i="${k}" aria-pressed="${n.ai===k}">${k}</button>`).join('')}</div>`
       :(n.game==='kopf'?kCfgUI(n.skc,true):'')+`<p class="sub">${n.ai?`Freie Plätze: ${n.ai}. Die übernimmt der Computer.`:'Der Tisch ist voll.'}</p>`;
-    body=n.status==='opening'?'<p class="msg">Tisch wird eröffnet …</p>':`
+    body=n.status==='opening'?`<p class="msg">Tisch wird eröffnet …</p>${n.sig==='retry'?'<p class="sub">Der Vermittlungsdienst antwortet gerade nicht. Ich versuche es weiter …</p>':''}`:(n.sig==='retry'?'<p class="err" role="status">Verbindung zum Vermittlungsdienst unterbrochen. Verbinde neu … Neue Mitspieler können erst danach beitreten.</p>':'')+`
       <p>Schick diesen Link an deine Freunde:</p>
       <div class="link"><code id="tl">${esc(tableLink())}</code></div>
       <div class="row" style="justify-content:flex-start">${navigator.share?'<button class="btn" data-act="share">Link teilen</button>':''}<button class="btn ${navigator.share?'alt':''}" data-act="copy">Link kopieren</button><span class="sub" id="cp" aria-live="polite"></span></div>
