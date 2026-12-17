@@ -234,6 +234,8 @@ button.die{cursor:pointer}
 @keyframes blink{50%{opacity:.6}}
 @media(prefers-reduced-motion:reduce){.die.roll,.rollb span,#toast .fish{animation:none}.cupanim{display:none}.coaster.cin,.dpop{animation-duration:.01s}#toast div{animation:fade 2.8s forwards}@keyframes fade{0%,85%{opacity:1}100%{opacity:0}}}
 @media(prefers-reduced-motion:reduce){.card{transition:none}}
+.pedit{list-style:none;margin:4px 0 8px;padding:0;display:flex;flex-direction:column;gap:4px}.pedit li{display:flex;align-items:center;gap:8px;background:#ffffff10;border-radius:10px;padding:4px 4px 4px 12px}.pedit li span{flex:1}.pedit .btn{padding:4px 12px}.pnew{flex:1;min-width:0}
+.me.pass{text-align:center;align-items:center}
 .bico{width:1.15em;height:1.15em;vertical-align:-.2em}
 .btag.drv{background:#e8b53a;color:#2a1a00}.btag.bei{background:#5aa0e8;color:#0a1a2a}
 .bhand{display:flex;gap:3px;flex-wrap:wrap;justify-content:center}.bhand .card{--w:30px}
@@ -306,9 +308,26 @@ function card(c,o={}){
 }
 
 const S_BCFG=(()=>{try{return JSON.parse(localStorage.getItem('kr-bus')||'null')}catch(e){return null}})();
-let S={scr:'menu',name:(()=>{try{return localStorage.getItem('kr-name')||'Du'}catch(e){return 'Du'}})(),n:3,g:null},timer=null;
+let S={pls:[],scr:'menu',name:(()=>{try{return localStorage.getItem('kr-name')||'Du'}catch(e){return 'Du'}})(),n:3,g:null},timer=null;
 const SEL={h:null,t:null};
-const M_=()=>S.net&&S.net.seat!=null?S.net.seat:0;
+const M_=()=>S.net&&S.net.seat!=null?S.net.seat:HOT()?hotM():0;
+/* Ein Gerät, mehrere Spieler: Wer gerade dran ist, sitzt vorne */
+const HOT=()=>!S.net&&((S.scr==='chic'&&S.ch&&S.ch.hot)||(S.scr==='bus'&&S.bf&&S.bf.hot));
+function hotM(){
+  if(S.scr==='chic'){const g=S.ch,hum=i=>g.pl[i]&&!g.pl[i].ai;
+    if((g.stage==='roll'||g.stage==='turnEnd')&&hum(g.cur))S.hv=g.cur;
+    return hum(S.hv)?S.hv:Math.max(0,g.pl.findIndex(q=>!q.ai))}
+  const a=bActive();if(a!=null)S.hv=a;return S.hv!=null&&S.hv<S.bf.pl.length?S.hv:0;
+}
+const isMe=i=>!HOT()&&i===M_();
+const plsLoad=()=>{try{const a=JSON.parse(localStorage.getItem('kr-spieler')||'[]');return Array.isArray(a)?a.map(x=>String(x).slice(0,16)).filter(Boolean).slice(0,9):[]}catch(e){return []}};
+S.pls=plsLoad();
+function plsSave(){try{localStorage.setItem('kr-spieler',JSON.stringify(S.pls))}catch(e){}}
+function plEdit(){
+  const L=S.pls;
+  return `<label>Spieler auf diesem Gerät</label><ul class="pedit">${L.length?L.map((n,i)=>`<li><span>${esc(n)}</span><button class="btn alt" data-act="prm" data-i="${i}" aria-label="${esc(n)} entfernen">✕</button></li>`).join(''):'<li class="sub">Noch keine Spieler angelegt.</li>'}</ul>
+    ${L.length<9?`<div class="row" style="justify-content:flex-start;flex-wrap:nowrap"><input class="pnew" maxlength="16" placeholder="Name, z. B. Toni" autocomplete="off" aria-label="Neuer Spieler" value="${esc(S.pnew||'')}"><button class="btn alt" data-act="padd">Hinzufügen</button></div>`:''}${S.pErr?`<p class="err">${esc(S.pErr)}</p>`:''}`;
+}
 const G=()=>S.g;
 const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
 const alive=()=>G().pl.map((p,i)=>i).filter(i=>!G().pl[i].out);
@@ -482,8 +501,14 @@ function menu(){
     ${kCfgUI(kcfg(),true)}
     <div class="row" style="justify-content:flex-start;margin-top:auto">${S.sk&&!S.net?'<button class="btn" data-act="kresume">Weiterspielen</button><button class="btn alt" data-act="kstart">Neues Spiel</button>':'<button class="btn" data-act="kstart">Spiel starten</button>'}</div></article>
    <article class="tile"><h2>Chic</h2><p>Das Würfelspiel aus der Kneipe, nach Chicago: drei Würfel, bis zu drei Würfe, Bierfilze. Wer tief ist, kassiert einen Filz, beim Runterspielen legt ab, wer hoch ist. Wer zuletzt noch einen Filz hat, zahlt die Runde.</p>
-    <label id="cnl">Computer-Gegner</label><div class="seg" role="group" aria-labelledby="cnl">${[1,2,3,4,5,6,7,8].map(n=>`<button data-act="cn" data-i="${n}" aria-pressed="${(S.cn||3)===n}">${n}</button>`).join('')}</div>
+    <label id="chl">Spielart</label><div class="seg" role="group" aria-labelledby="chl"><button data-act="chot" data-i="0" aria-pressed="${!S.chot}">Gegen Computer</button><button data-act="chot" data-i="1" aria-pressed="${!!S.chot}">Auf einem Gerät</button></div>
+    ${S.chot?plEdit()+`<label id="chcl">Computer dazu</label><div class="seg" role="group" aria-labelledby="chcl">${[...Array(Math.max(0,9-S.pls.length)+1).keys()].map(n=>`<button data-act="chc" data-i="${n}" aria-pressed="${Math.min(S.chc??1,9-S.pls.length)===n}">${n}</button>`).join('')}</div><p class="hint">Alle teilen sich ein Handy. Wer dran ist, würfelt.</p>`
+    :`<label id="cnl">Computer-Gegner</label><div class="seg" role="group" aria-labelledby="cnl">${[1,2,3,4,5,6,7,8].map(n=>`<button data-act="cn" data-i="${n}" aria-pressed="${(S.cn||3)===n}">${n}</button>`).join('')}</div>`}
     <div class="row" style="justify-content:flex-start;margin-top:auto">${S.ch&&S.ch.stage!=='over'&&!S.net?'<button class="btn" data-act="cresume">Weiterspielen</button><button class="btn alt" data-act="cstart">Neues Spiel</button>':'<button class="btn" data-act="cstart">Spiel starten</button>'}</div></article>
+   <article class="tile"><h2>Busfahrer</h2><p>Das Trinkspiel mit Raten, Pyramide und Busfahren, auf einem Gerät. Das Handy wird weitergegeben, wenn jemand seine Karten heimlich anschauen muss. Online geht es auch, siehe unten.</p>
+    ${plEdit()}
+    ${bCfgUI(S.bcfg||S_BCFG,true)}
+    <div class="row" style="justify-content:flex-start;margin-top:auto">${S.bf&&S.bf.hot&&S.bf.phase!=='over'&&!S.net?'<button class="btn" data-act="bresume">Weiterspielen</button><button class="btn alt" data-act="bstart">Neues Spiel</button>':'<button class="btn" data-act="bstart">Spiel starten</button>'}</div></article>
    ${onlineTile()}
   </section>
   <details class="rules"><summary>Spielregeln Schnauz</summary>
@@ -502,14 +527,14 @@ function menu(){
    <h3>Bierfilze</h3><p>Im Topf liegen so viele Bierfilze wie Spieler plus einer. Wer am Ende einer Runde tief ist, nimmt einen und legt die nächste Runde vor. Sind alle verteilt, ist frei, wer keinen hat. Dann wird runtergespielt: Wer hoch ist, legt einen Filz ab. Wer zuletzt noch Filze hat, zahlt die Runde.</p>
   </details>
   <details class="rules"><summary>Spielregeln Busfahrer (Trinkspiel)</summary>
-   <p>Nur online mit Freunden, 2 bis 9 Leute. Gespielt wird mit dem bayerischen Blatt (6 bis Ass). Reicht ein Stapel nicht, kommt ein zweiter dazu. Der Gastgeber wählt vorher <b>Normal</b> oder <b>Spritti</b> (für echte Säufer: alle Schlucke doppelt).</p>
+   <p>Online oder auf einem Gerät, 2 bis 9 Leute. Auf einem Gerät wird das Handy in der Pyramide weitergegeben, damit jeder seine Karten heimlich anschauen kann. Gespielt wird mit dem bayerischen Blatt (6 bis Ass). Reicht ein Stapel nicht, kommt ein zweiter dazu. Vorher wählt man <b>Normal</b> oder <b>Spritti</b> (für echte Säufer: alle Schlucke doppelt).</p>
    <h3>1. Raten</h3><p>Reihum zieht jeder vier Karten und rät vorher:</p>
    <ul><li><b>Karte 1:</b> einfarbig (Herz, Gras) oder zweifarbig (Eichel, Schellen)? Falsch = 1 Schluck.</li>
    <li><b>Karte 2:</b> höher oder tiefer als die erste? Falsch (auch bei gleich) = 2 Schlucke.</li>
    <li><b>Karte 3:</b> innerhalb, außerhalb der ersten beiden oder gleich einer der beiden? Falsch = 3 Schlucke.</li>
    <li><b>Karte 4:</b> welche Farbe? Falsch = 4 Schlucke.</li></ul>
    <p>Nur wer falsch rät, trinkt.</p>
-   <h3>2. Pyramide</h3><p>15 Karten liegen verdeckt als Pyramide 5-4-3-2-1. Der Gastgeber deckt sie von unten nach oben einzeln auf. Wer den gleichen Wert auf der Hand hat, darf die Karte ablegen und Schlucke verteilen: unterste Reihe 1, dann 2, 3, 4, an der Spitze 5 pro Karte. Die Schlucke darf man auf mehrere Leute aufteilen. Wer trinken muss, bekommt ein Pop-up. Man kann die Karte auch behalten und pokern, dass der Wert weiter oben noch mal kommt.</p>
+   <h3>2. Pyramide</h3><p>15 Karten liegen verdeckt als Pyramide 5-4-3-2-1. Sie werden von unten nach oben einzeln aufgedeckt. Wer den gleichen Wert auf der Hand hat, darf die Karte ablegen und Schlucke verteilen: unterste Reihe 1, dann 2, 3, 4, an der Spitze 5 pro Karte. Die Schlucke darf man auf mehrere Leute aufteilen. Wer trinken muss, bekommt ein Pop-up. Man kann die Karte auch behalten und pokern, dass der Wert weiter oben noch mal kommt.</p>
    <h3>3. Busfahren</h3><p>Wer am Ende die meisten Karten übrig hat, fährt Bus (Lenkrad-Symbol). Der mit den zweitmeisten ist Beifahrer (Sitz-Symbol) und trinkt jedes Mal mit. Haben mehrere gleich viele als Zweite, sucht sich der Busfahrer einen aus. Haben zwei gleich viele als Meiste, fahren beide Bus, dann gibt es keinen Beifahrer.</p>
    <p>Vier Karten liegen verdeckt. Bei jeder Karte sagt der Busfahrer, ob die nächste Karte höher, tiefer oder gleich ist. Die neue Karte wird gezogen, die verdeckte umgedreht und die neue draufgelegt. Liegt er falsch, trinkt er an der ersten Karte 1 Schluck, an der zweiten 2, an der dritten 3, an der vierten 4. Je nach Einstellung geht es danach mit vier neuen Karten von vorn los oder er fährt weiter. Geschafft ist es, wenn er alle vier Karten hinter sich hat.</p>
   </details>
@@ -1362,11 +1387,11 @@ function chicScr(){
   let center='';
   if(g.stage==='over'){
     const L=g.loser;
-    center=`<div class="banner"><h2>${L==null?'Spiel vorbei':du(L===M?'Du zahlst die Runde!':esc(cnm(L))+' zahlt die Runde!')}</h2><p>${L==null?'Keiner hat mehr einen Bierfilz.':du(esc(cnm(L))+' hat als Letzter noch Bierfilze.')}</p>${isHost()?`<div class="row"><button class="btn" data-act="cagain">Neues Spiel</button>${S.net?'':'<button class="btn alt" data-act="menu">Menü</button>'}</div>`:waitHost()}</div>`;
+    center=`<div class="banner"><h2>${L==null?'Spiel vorbei':du(isMe(L)?'Du zahlst die Runde!':esc(cnm(L))+' zahlt die Runde!')}</h2><p>${L==null?'Keiner hat mehr einen Bierfilz.':du(esc(cnm(L))+' hat als Letzter noch Bierfilze.')}</p>${isHost()?`<div class="row"><button class="btn" data-act="cagain">Neues Spiel</button>${S.net?'':'<button class="btn alt" data-act="menu">Menü</button>'}</div>`:waitHost()}</div>`;
   }else if(g.stage==='end'){
     center=`<div class="banner"><h2>${du(esc(g.end?g.end.txt:''))}</h2>${g.toP2?'<p>Alle Bierfilze sind verteilt. Jetzt wird runtergespielt: Wer hoch ist, darf einen ablegen.</p>':''}<p class="sub">Gleich geht's weiter …</p></div>`;
   }else{
-    const cp=g.cur,te=g.stage==='turnEnd',who=te?(cp===M?'Du':esc(cnm(cp)))+': '+(g.res[cp]?esc(cLab(g.res[cp])):'')+(g.res[cp]&&g.res[cp].chic1?' – sofort raus!':''):mine?'Du bist dran.':esc(cnm(cp))+' würfelt …',v=g.t?cVal(g.dice):null;
+    const cp=g.cur,te=g.stage==='turnEnd',who=te?(isMe(cp)?'Du':esc(cnm(cp)))+': '+(g.res[cp]?esc(cLab(g.res[cp])):'')+(g.res[cp]&&g.res[cp].chic1?' – sofort raus!':''):mine?(HOT()?esc(cnm(cp))+', du bist dran.':'Du bist dran.'):esc(cnm(cp))+' würfelt …',v=g.t?cVal(g.dice):null;
     const rk=g.t&&g.rolled&&g.rolled.length?g.gid+'-'+g.rollN:null,ast=animStyle(rk);
     const now=g.t?`<p class="pts${ast?' dpop':''}" style="${ast||''}">${g.cup.some(Boolean)?'Ein Würfel liegt im Becher.':v===300?'Drei Einser: 300!':v===0?'Fisch':`${v}`} <small>nach ${g.t} Wurf${g.t>1?'en':''}${g.limit?` von ${g.limit}`:''}</small></p>`:'<p class="pts"><small>Noch nicht gewürfelt.</small></p>';
     let ctl='';
@@ -1440,8 +1465,8 @@ const FISH='<svg viewBox="0 0 120 70" width="180" height="105" aria-hidden="true
 function chicToast(){
   const g=S.ch;if(S.scr!=='chic'||!g)return;
   const B=g.big;let key='',m=null;
-  if(B&&B.n===g.rollN){key='B'+g.gid+B.n+B.k;const who=B.p===M_()?'Du':cnm(B.p);
-    m=B.k==='v107'?['107 is gspiem!','win',du(`${who}: ${cLab(g.res[B.p])}`)]:B.k==='v108'?['108 die lacht!','win',du(`${who}: ${cLab(g.res[B.p])}`)]:B.k==='chic'?['Chic!','win',du(`${who} ${B.p===M_()?'bist':'ist'} sofort raus!`)]:B.k==='fischer'?['Fischerrunde!','info',du(`${who} leg${B.p===M_()?'st':'t'} einen Fisch auf 1 vor.`),FISH]:['Fisch!','info',du(`${who} ha${B.p===M_()?'st':'t'} an Fisch.`),FISH]}
+  if(B&&B.n===g.rollN){key='B'+g.gid+B.n+B.k;const who=isMe(B.p)?'Du':cnm(B.p);
+    m=B.k==='v107'?['107 is gspiem!','win',du(`${who}: ${cLab(g.res[B.p])}`)]:B.k==='v108'?['108 die lacht!','win',du(`${who}: ${cLab(g.res[B.p])}`)]:B.k==='chic'?['Chic!','win',du(`${who} ${isMe(B.p)?'bist':'ist'} sofort raus!`)]:B.k==='fischer'?['Fischerrunde!','info',du(`${who} leg${isMe(B.p)?'st':'t'} einen Fisch auf 1 vor.`),FISH]:['Fisch!','info',du(`${who} ha${isMe(B.p)?'st':'t'} an Fisch.`),FISH]}
   if(key&&key!==chicSeen){chicSeen=key;const wait=Math.max(0,animEnd-Date.now());
     setTimeout(()=>{const t=document.getElementById('toast');if(!t)return;
     t.innerHTML=`<div class="${m[1]}">${m[3]?`<span class="fish">${m[3]}</span>`:''}${esc(m[0])}${m[2]?`<small>${esc(m[2])}</small>`:''}</div>`;clearTimeout(toastT);toastT=setTimeout(()=>{t.innerHTML=''},2900);
@@ -1457,10 +1482,17 @@ const cleanB=o=>({mode:o&&o.mode==='spritti'?'spritti':'normal',fail:o&&o.fail==
 const BSUIT=['Eichel','Gras','Herz','Schellen'],RANKN=['6er','7er','8er','9er','10er','Unter','Ober','König','Ass'];
 const sl=n=>n===1?'1 Schluck':n+' Schlucke';
 const PROW=k=>k<5?1:k<9?2:k<12?3:k<14?4:5; // Schlucke je Pyramidenreihe (unten 1, Spitze 5)
-function bStart(roster,cfg){
+function bActive(){const g=S.bf;if(!g)return null;
+  if(g.phase==='guess')return g.at;
+  if(g.phase==='pyr'){const k=Object.keys(g.dec).map(Number).sort((a,b)=>a-b).find(p=>g.dec[p].st!=='done');return k==null?null:k}
+  if(g.phase==='pick')return g.drivers[0];
+  if(g.phase==='drive')return g.drivers[g.di];
+  return null}
+const bLocked=()=>{const g=S.bf;return g.hot&&g.phase==='pyr'&&bActive()!=null&&S.bUnl!==g.gid+':'+g.open+':'+bActive()};
+function bStart(roster,cfg,hot){
   const n=roster.length,decks=4*n+15>36?2:1;
   S.bf={pl:roster.map(r=>({n:r.n,ai:r.ai,id:r.id,dropped:r.dropped,hand:[],sips:0})),cfg:cleanB(cfg),gid:Math.random().toString(36).slice(2),log:[],ev:[],evN:0,
-    deck:shuffle([...Array(36*decks).keys()]),disc:[],phase:'guess',k:0,at:0,last:null};
+    deck:shuffle([...Array(36*decks).keys()]),disc:[],phase:'guess',k:0,at:0,last:null};if(hot)S.bf.hot=true;
   const g=S.bf;g.mult=g.cfg.mode==='spritti'?2:1;
   S.scr='bus';fx(g,'mischen');blog(`Busfahrer${g.cfg.mode==='spritti'?' (Spritti: alles doppelt)':''}. ${bn(0)} rät zuerst.`);render();
 }
@@ -1563,19 +1595,19 @@ const ICON_BUS='<svg class="bico" viewBox="0 0 24 24" aria-hidden="true"><circle
 const ICON_BEI='<svg class="bico" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h6a2 2 0 0 1 2 2v8H7z" fill="currentColor"/><path d="M5 14h12a2 2 0 0 1 2 2v1H5z" fill="currentColor"/><path d="M7 17v4M17 17v4" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>';
 const busTag=(g,i)=>`${g.drivers&&g.drivers.includes(i)?`<span class="tag btag drv">${ICON_BUS} Busfahrer</span>`:''}${g.bei===i?`<span class="tag btag bei">${ICON_BEI} Beifahrer</span>`:''}`;
 function busScr(){
-  const g=BQ(),M=M_(),me=g.pl[M];
+  const g=BQ(),M=M_(),me=g.pl[M],H=HOT(),lock=H&&bLocked(),hideMe=H&&(lock||g.phase==='pyrwait'||g.phase==='over');
   const ph={guess:'Raten',pyrwait:'Pyramide',pyr:'Pyramide',pick:'Beifahrer',drive:'Busfahren',over:'Ende'}[g.phase];
   const top=topBar('Busfahrer',`${ph}${g.cfg.mode==='spritti'?' · Spritti':''}`);
   const on=i=>(g.phase==='guess'&&g.at===i)||(g.phase==='drive'&&g.drivers[g.di]===i)||(g.phase==='pick'&&g.drivers[0]===i)||(g.phase==='pyr'&&g.dec[i]&&g.dec[i].st!=='done');
   const showH=g.phase==='guess';
   const box=i=>{const q=g.pl[i];return `<div class="opp badge${on(i)?' on':''}">${bub(q.n)}<div><b>${esc(q.n)}</b>${busTag(g,i)}</div><div class="bhand">${showH?q.hand.map(c=>card(bf(c))).join(''):q.hand.length?`${q.hand.length} Karte${q.hand.length>1?'n':''}`:''}</div><div class="st">🍺 ${q.sips}</div></div>`};
-  const opps=`<div class="opps">${g.pl.map((q,i)=>i).filter(i=>i!==M).map(box).join('')}</div>`;
+  const opps=`<div class="opps">${g.pl.map((q,i)=>i).filter(i=>hideMe||i!==M).map(box).join('')}</div>`;
   let center='',meArea='';
   if(g.phase==='guess'){
     const p=g.at,mine=p===M,L=g.last;
     const q=['Einfarbig oder zweifarbig?','Höher oder tiefer als die erste Karte?','Innerhalb, außerhalb oder gleich?','Welche Farbe?'][g.k];
-    center=`${L?`<div class="blast${L.ok?' ok':' bad'}">${card(bf(L.c))}<p>${esc(L.p===M?'Du':bn(L.p))}: ${esc(BOPT[L.k][L.o].replace(/ \(.*\)/,''))} – <b>${L.ok?'Richtig!':'Falsch, '+sl(L.n)}</b></p></div>`:''}
-      <p class="msg">${mine?'Du bist dran.':esc(bn(p))+' rät …'} <small>(Karte ${g.k+1} von 4, falsch = ${sl((g.k+1)*g.mult)})</small></p><p class="sub">${q}</p>
+    center=`${L?`<div class="blast${L.ok?' ok':' bad'}">${card(bf(L.c))}<p>${esc(isMe(L.p)?'Du':bn(L.p))}: ${esc(BOPT[L.k][L.o].replace(/ \(.*\)/,''))} – <b>${L.ok?'Richtig!':'Falsch, '+sl(L.n)}</b></p></div>`:''}
+      <p class="msg">${mine?(H?esc(bn(p))+', du bist dran.':'Du bist dran.'):esc(bn(p))+' rät …'} <small>(Karte ${g.k+1} von 4, falsch = ${sl((g.k+1)*g.mult)})</small></p><p class="sub">${q}</p>
       ${mine?`<div class="row bopts">${BOPT[g.k].map((t,i)=>`<button class="btn${g.k===3?' alt':''}" data-act="bg" data-i="${i}">${esc(t)}</button>`).join('')}</div>`:''}`;
   }else if(g.phase==='pyrwait'||g.phase==='pyr'){
     const rows=[[14],[12,13],[9,10,11],[5,6,7,8],[0,1,2,3,4]];
@@ -1583,17 +1615,17 @@ function busScr(){
     const waits=g.phase==='pyr'?Object.keys(g.dec).filter(p=>g.dec[p].st!=='done').map(p=>bn(+p)):[];
     center=pyr+(g.cur&&g.open?`<p class="sub">Aufgedeckt: <b>${esc(RANKN[g.cur.r])}</b> · ${sl(g.cur.n)} pro Karte</p>`:'<p class="sub">Die Pyramide liegt verdeckt. Der Gastgeber deckt Karte für Karte auf.</p>')
       +(g.phase==='pyr'&&waits.length?`<p class="sub">Warte auf ${esc(waits.join(', '))} …</p>`:'')
-      +(g.phase==='pyrwait'?(isHost()?`<div class="row"><button class="btn" data-act="br">${g.open?'Nächste Karte aufdecken':'Erste Karte aufdecken'}</button></div>`:waitHost()):'');
+      +(g.phase==='pyrwait'?(isHost()||H?`<div class="row"><button class="btn" data-act="br">${g.open?'Nächste Karte aufdecken':'Erste Karte aufdecken'}</button></div>`:waitHost()):'');
   }else if(g.phase==='pick'){
-    center=g.drivers[0]===M?`<p class="msg">Du fährst Bus. Such dir einen Beifahrer aus:</p><div class="row">${g.cand.map(i=>`<button class="btn" data-act="bp" data-i="${i}">${esc(bn(i))}</button>`).join('')}</div><p class="sub">Die haben gleich viele Karten übrig.</p>`
+    center=g.drivers[0]===M?`<p class="msg">${H?esc(bn(M))+', du':'Du'} fährst Bus. Such dir einen Beifahrer aus:</p><div class="row">${g.cand.map(i=>`<button class="btn" data-act="bp" data-i="${i}">${esc(bn(i))}</button>`).join('')}</div><p class="sub">Die haben gleich viele Karten übrig.</p>`
       :`<p class="msg">${esc(bn(g.drivers[0]))} sucht sich einen Beifahrer aus …</p>`;
   }else if(g.phase==='drive'||g.phase==='over'){
     if(g.phase==='over'){
       const rank=g.pl.map((q,i)=>i).sort((a,b)=>g.pl[b].sips-g.pl[a].sips);
-      center=`<div class="banner"><h2>Prost!</h2><p>${esc(g.drivers.map(bn).join(' und '))} ${g.drivers.length>1?'sind':'ist'} durch.</p><table class="calc">${rank.map(i=>`<tr><td>${esc(bn(i))}</td><td>🍺 ${g.pl[i].sips}</td></tr>`).join('')}</table>${isHost()?'<div class="row" style="margin-top:10px"><button class="btn" data-act="bn">Neues Spiel</button></div>':waitHost()}</div>`;
+      center=`<div class="banner"><h2>Prost!</h2><p>${esc(g.drivers.map(bn).join(' und '))} ${g.drivers.length>1?'sind':'ist'} durch.</p><table class="calc">${rank.map(i=>`<tr><td>${esc(bn(i))}</td><td>🍺 ${g.pl[i].sips}</td></tr>`).join('')}</table>${isHost()||H?'<div class="row" style="margin-top:10px"><button class="btn" data-act="bn">Neues Spiel</button></div>':waitHost()}</div>`;
     }else{
       const d=g.drivers[g.di],mine=d===M,D=g.dlast;
-      center=`<p class="msg">${ICON_BUS} ${mine?'Du fährst Bus':esc(bn(d))+' fährt Bus'}${g.bei!=null&&g.drivers.length===1?` · ${ICON_BEI} ${esc(bn(g.bei))} fährt mit`:''}</p>
+      center=`<p class="msg">${ICON_BUS} ${mine&&!H?'Du fährst Bus':esc(bn(d))+' fährt Bus'}${g.bei!=null&&g.drivers.length===1?` · ${ICON_BEI} ${esc(bn(g.bei))} fährt mit`:''}</p>
         <div class="brow">${g.row.map((x,k)=>`<div class="bslot${k===g.st&&!g.wait?' cur':''}"><span>${sl((k+1)*g.mult)}</span>${x.open?card(bf(x.c))+(x.on.length?card(bf(x.on[x.on.length-1]),{cls:'onp'}):''):card(0,{back:1})}</div>`).join('')}</div>
         ${g.wait?`<p class="msg">${g.wait==='durch'?'Durch!':'Falsch! Von vorn …'}</p>`:D&&D.st===g.st-1&&D.ok?'<p class="sub">Richtig, weiter!</p>':''}
         ${mine&&!g.wait?`<p class="sub">Karte ${g.st+1}: Ist die nächste Karte höher, tiefer oder gleich?</p><div class="row bopts"><button class="btn" data-act="bv" data-i="0">Höher</button><button class="btn" data-act="bv" data-i="1">Tiefer</button><button class="btn alt" data-act="bv" data-i="2">Gleich</button></div>`:''}
@@ -1609,7 +1641,13 @@ function busScr(){
       const A=S.bAl&&S.bAl.key===g.gid+g.open?S.bAl:(S.bAl={key:g.gid+g.open,a:{}}),used=Object.values(A.a).reduce((x,y)=>x+y,0),left=d.pool-used;
       ctl=`<p class="msg">Du darfst ${sl(d.pool)} verteilen. Noch ${left}.</p><div class="dist">${g.pl.map((q,i)=>i).filter(i=>i!==M).map(i=>`<div class="drow"><span>${esc(bn(i))}</span><button class="btn alt" data-act="ba" data-i="${i}" data-v="-1"${A.a[i]?'':' disabled'}>−</button><b>${A.a[i]||0}</b><button class="btn alt" data-act="ba" data-i="${i}" data-v="1"${left>0?'':' disabled'}>+</button></div>`).join('')}</div>
         <div class="row"><button class="btn" data-act="bdo"${left===0?'':' disabled'}>Verteilen</button></div><p class="hint">Hast du noch eine passende Karte, kannst du sie auch noch ablegen.</p>`;
-    }else ctl=`<p class="msg">Du hast einen ${esc(RANKN[g.cur.r])}! Tipp die Karte an, um sie abzulegen und ${sl(g.cur.n)} zu verteilen.</p><div class="row"><button class="btn alt" data-act="bk">Behalten und pokern</button></div><p class="hint">Behältst du sie, kommt der Wert vielleicht weiter oben noch mal, mit mehr Schlucken. Aber jede übrige Karte zählt beim Busfahrer.</p>`;
+    }else ctl=`<p class="msg">${H?esc(me.n)+', du':'Du'} hast einen ${esc(RANKN[g.cur.r])}! Tipp die Karte an, um sie abzulegen und ${sl(g.cur.n)} zu verteilen.</p><div class="row"><button class="btn alt" data-act="bk">Behalten und pokern</button></div><p class="hint">Behältst du sie, kommt der Wert vielleicht weiter oben noch mal, mit mehr Schlucken. Aber jede übrige Karte zählt beim Busfahrer.</p>`;
+  }
+  if(hideMe){
+    const a=bActive();
+    meArea=lock?`<div class="me on pass">${bub(bn(a))}<p class="msg">Gib das Handy an <b>${esc(bn(a))}</b>.</p><p class="sub">Die anderen schauen bitte weg.</p><div class="row"><button class="btn" data-act="bunl">Ich bin ${esc(bn(a))}: Karten zeigen</button></div></div>`
+      :`<div class="me"><p class="sub">${g.phase==='over'?'Gut gefahren!':'Die Karten bleiben verdeckt, bis jemand den Wert hat.'}</p></div>`;
+    return top+opps+`<div class="mid busmid">${center}</div>`+meArea+`<ul class="log" aria-live="polite">${g.log.map(t=>`<li>${esc(t)}</li>`).join('')}</ul>`;
   }
   meArea=`<div class="me${on(M)?' on':''}">${bub(me.n)}<div><b>${esc(me.n)}</b>${busTag(g,M)} · 🍺 ${me.sips}</div><div class="hand row bmyhand">${hand||'<span class="sub">Keine Karten</span>'}</div>${ctl}</div>`;
   return top+opps+`<div class="mid busmid">${center}</div>`+meArea+`<ul class="log" aria-live="polite">${g.log.map(t=>`<li>${esc(t)}</li>`).join('')}</ul>`;
@@ -1620,14 +1658,15 @@ function busToast(){
   const g=S.bf;if(S.scr!=='bus'||!g||!g.ev)return;
   if(busSeen.gid!==g.gid)busSeen={gid:g.gid,id:0};
   const M=M_();
-  for(const e of g.ev)if(e.id>busSeen.id){busSeen.id=e.id;if(e.to===M)busQ.push(e)}
+  for(const e of g.ev)if(e.id>busSeen.id){busSeen.id=e.id;if(e.to===M||g.hot)busQ.push(e)}
   if(!busT)busNext();
 }
 function busNext(){
+  if(S.scr!=='bus'||!S.bf)busQ=[];
   const e=busQ.shift();if(!e){busT=null;return}
   const g=S.bf,word=e.id%2?'Prost!':'Sauf!';
   const sub=e.k==='verteilt'?`${g.pl[e.from].n} verteilt ${sl(e.n)} an dich.`:e.k==='falsch'?`Falsch geraten: ${sl(e.n)}.`:e.k==='bei'?`Du fährst mit: ${sl(e.n)}.`:`Falsch: ${sl(e.n)}.`;
-  toast(word,e.k==='verteilt'?'win':'lose',sub);
+  toast(word,e.k==='verteilt'?'win':'lose',g.hot?`${g.pl[e.to].n}: ${sub}`:sub);
   busT=setTimeout(busNext,3000);
 }
 
@@ -2352,7 +2391,7 @@ function act(a,i){
   apply(M_(),a,i);
 }
 function apply(s,a,i){
-  const g=S.g,q=S.gg,host=s===0;
+  const g=S.g,q=S.gg,host=s===0||HOT();
   if(S.scr==='game'&&g){
     if((a==='keep'||a==='other')&&g.phase==='choose'&&g.dealer===s)choose(a==='keep');
     else if(g.phase==='play'&&g.cur===s){
@@ -2380,7 +2419,7 @@ function apply(s,a,i){
     else if(a==='cs'&&my)cStop();
     else if(a==='cc'&&my)cConv();
     else if(a==='ch'&&my&&[0,1,2].includes(i))cHold(i);
-    else if(a==='cagain'&&host&&c.stage==='over')cStart(S.net?rosterOf(c.pl):c.pl.map(q=>({n:q.n,ai:q.ai})));
+    else if(a==='cagain'&&host&&c.stage==='over'){const h=c.hot;cStart(S.net?rosterOf(c.pl):c.pl.map(q=>({n:q.n,ai:q.ai})));if(h){S.ch.hot=true;render()}}
   }else if(S.scr==='bus'&&S.bf){
     const b=S.bf;
     if(a==='bg')bGuess(s,i);
@@ -2390,7 +2429,7 @@ function apply(s,a,i){
     else if(a==='bd')bDist(s,i);
     else if(a==='bp')bPick(s,i);
     else if(a==='bv')bDrive(s,i);
-    else if(a==='bn'&&host&&b.phase==='over')bStart(rosterOf(b.pl),b.cfg);
+    else if(a==='bn'&&host&&b.phase==='over')bStart(rosterOf(b.pl),b.cfg,b.hot);
   }else if(S.scr==='gras'&&q){
     if(a==='say'&&q.phase==='announce'&&q.at===s&&[0,1,2].includes(i)&&!(i===1&&q.best))gSay(s,[null,'bettel','mord'][i]);
     else if(a==='g'&&q.phase==='play'&&!q.full&&q.cur===s&&legal(s).includes(i))gPlay(s,i);
@@ -2409,7 +2448,16 @@ document.addEventListener('click',async e=>{
   else if(a==='start'&&!S.net){S.scr='game';newGame()}
   else if(a==='gstart'&&!S.net)gStart();
   else if(a==='cn'){S.cn=i;render()}
-  else if(a==='cstart'&&!S.net)cStart();
+  else if(a==='cstart'&&!S.net){if(S.chot){const hum=S.pls.map(n=>({n,ai:false})),k=Math.min(S.chc??1,9-hum.length),free=AIN.filter(x=>!S.pls.some(n=>n.toLowerCase()===x.toLowerCase()));if(hum.length+k<2){S.pErr='Leg mindestens zwei Spieler an oder nimm Computer dazu.';render();return}S.pErr='';S.hv=null;cStart(hum.concat(free.slice(0,k).map(n=>({n,ai:true}))));S.ch.hot=true;render()}else cStart()}
+  else if(a==='chot'){S.chot=!!i;S.pErr='';render()}
+  else if(a==='chc'){S.chc=i;render()}
+  else if(a==='padd'){const inp=b.parentElement.querySelector('.pnew'),n=(inp&&inp.value||'').replace(/\s+/g,' ').trim().slice(0,16);S.pnew='';
+    if(!n)S.pErr='Gib einen Namen ein.';else if(S.pls.some(x=>x.toLowerCase()===n.toLowerCase()))S.pErr=n+' gibt es schon.';else if(S.pls.length>=9)S.pErr='Mehr als 9 Spieler gehen nicht.';else{S.pErr='';S.pls.push(n);plsSave()}
+    render()}
+  else if(a==='prm'){S.pls.splice(i,1);plsSave();S.pErr='';render()}
+  else if(a==='bstart'&&!S.net){if(S.pls.length<2){S.pErr='Für Busfahrer braucht es mindestens zwei Spieler.';render();return}S.pErr='';S.bUnl=null;S.hv=null;bStart(S.pls.map(n=>({n,ai:false})),cleanB(S.bcfg||S_BCFG),true)}
+  else if(a==='bresume'){S.scr='bus';render()}
+  else if(a==='bunl'&&S.bf){const ac=bActive();S.bUnl=S.bf.gid+':'+S.bf.open+':'+ac;S.hv=ac;render()}
   else if(a==='cresume'){S.scr='chic';render()}
   else if(a==='kstart'&&!S.net){S.kHide=null;S.kList=false;kStart()}
   else if(a==='kresume'){S.scr='kopf';render()}
@@ -2434,6 +2482,7 @@ document.addEventListener('click',async e=>{
   else if(a==='joincode'){const c=(S.codeIn||'').toLowerCase().replace(/[^a-z0-9]/g,'');S.netErr='';if(c.length!==6){S.codeErr=true;render();return}S.codeErr=false;S.joinCode=c;joinTable()}
   else if(a==='rejoin')joinTable();
   else if(a==='leave'){const wasGame=S.net&&S.net.started;closeNet();if(wasGame){S.g=null;S.gg=null;S.sk=null;S.ch=null;S.bf=null}S.scr='menu';render()}
+  else if(a==='bcfg'&&!S.net){const c=cleanB(S.bcfg||S_BCFG),k=b.dataset.k;if(k==='mode'||k==='fail')c[k]=b.dataset.v;S.bcfg=cleanB(c);try{localStorage.setItem('kr-bus',JSON.stringify(S.bcfg))}catch(e){}render()}
   else if(a==='bcfg'&&S.net&&S.net.host&&!S.net.started){const c=S.net.bcfg,k=b.dataset.k,v=b.dataset.v;if(k==='mode'||k==='fail')c[k]=v;S.net.bcfg=cleanB(c);S.bcfg={...S.net.bcfg};try{localStorage.setItem('kr-bus',JSON.stringify(S.bcfg))}catch(e){}sendLobby();render()}
   else if(a==='ba'&&S.bAl){const v=+b.dataset.v;S.bAl.a[i]=Math.max(0,(S.bAl.a[i]||0)+v);render()}
   else if(a==='bdo'&&S.bAl){act('bd',Object.entries(S.bAl.a).filter(x=>x[1]>0).map(([q,n])=>[+q,n]));S.bAl.a={}}
@@ -2459,8 +2508,9 @@ document.addEventListener('click',async e=>{
   }
   else act(a,i);
 });
-document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='cd'){e.preventDefault();document.querySelector('[data-act=joincode]').click()}});
-document.addEventListener('input',e=>{if(e.target.id==='cd'){S.codeIn=e.target.value;S.codeErr=false;return}if(e.target.id==='nm'||e.target.classList.contains('nmin')){S.name=e.target.value;if(S.nameErr&&S.name.trim()){S.nameErr=false}}});
+document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.classList&&e.target.classList.contains('pnew')){e.preventDefault();const arts=[...document.querySelectorAll('article')],ix=arts.indexOf(e.target.closest('article'));e.target.nextElementSibling.click();const f=document.querySelectorAll('article')[ix];const inp=f&&f.querySelector('.pnew');if(inp)inp.focus();return}
+  if(e.key==='Enter'&&e.target.id==='cd'){e.preventDefault();document.querySelector('[data-act=joincode]').click()}});
+document.addEventListener('input',e=>{if(e.target.classList.contains('pnew')){S.pnew=e.target.value;return}if(e.target.id==='cd'){S.codeIn=e.target.value;S.codeErr=false;return}if(e.target.id==='nm'||e.target.classList.contains('nmin')){S.name=e.target.value;if(S.nameErr&&S.name.trim()){S.nameErr=false}}});
 window.addEventListener('pagehide',()=>{try{if(S.net&&!S.net.host&&S.net.via==='relay'&&hostConn)hostConn.close();else if(S.net&&S.net.host)for(const mq of relays)mq.pub(RTOP+S.net.code+'/on','',true)}catch(e){}});
 window.addEventListener('hashchange',()=>{const m=/^#tisch-([a-z0-9]{6})$/i.exec(location.hash);if(m&&!S.net){S.joinCode=m[1].toLowerCase();S.scr='join';render()}});
 

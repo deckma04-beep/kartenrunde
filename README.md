@@ -1,6 +1,6 @@
 # Kartenrunde
 
-Bayerische Karten- und Würfelspiele im Browser: **Schnauz** (2 bis 9 Spieler), **Grasobern** (4 Spieler), **Schafkopf** (4 Spieler) das Würfelspiel **Chic** (2 bis 9 Spieler) und das Trinkspiel **Busfahrer** (2 bis 9 Spieler, nur online).
+Bayerische Karten- und Würfelspiele im Browser: **Schnauz** (2 bis 9 Spieler), **Grasobern** (4 Spieler), **Schafkopf** (4 Spieler) das Würfelspiel **Chic** (2 bis 9 Spieler) und das Trinkspiel **Busfahrer** (2 bis 9 Spieler).
 Man spielt allein gegen Computer-Gegner oder online mit Freunden.
 
 ## Online spielen
@@ -63,9 +63,17 @@ Nach Chicago, mit drei Würfeln und Bierfilzen.
 - Eigene Kurzrufe nur am Chic-Tisch: „Chic ihr fotzen!“, „Wer hat denn dir as würfln glernt!“, „Lo steh!“, „Fischyyyy!“.
 - Einblendungen: „107 is gspiem!“, „108 die lacht!“, Fisch, Fischerrunde (Fisch auf 1 vom Vorleger) und Chic.
 
-## Busfahrer (Trinkspiel, nur online)
+## Auf einem Gerät
 
-Ohne Computer-Spieler. Der Gastgeber wählt vor dem Start:
+Chic und Busfahrer gehen auch mit mehreren Leuten an einem Handy. Die Spieler legt man im Menü an
+(„Spieler auf diesem Gerät“). Die Liste bleibt gespeichert und gilt für beide Spiele.
+- **Chic:** Spielart „Auf einem Gerät“ wählen, dazu 0 bis 8 Computer. Wer dran ist, steht unten und würfelt.
+- **Busfahrer:** Beim Raten und Busfahren sind die Karten sowieso offen. In der Pyramide kommt vor jeder
+  Entscheidung „Gib das Handy an …“. Erst dann sieht nur dieser Spieler seine Karten.
+
+## Busfahrer (Trinkspiel)
+
+Ohne Computer-Spieler, online oder auf einem Gerät. Vor dem Start wählt man:
 - **Normal** oder **Spritti** (für echte Säufer: alle Schlucke doppelt).
 - Was passiert, wenn der Busfahrer falsch rät: **Von vorn** (vier neue verdeckte Karten) oder **Weiterfahren**.
 
