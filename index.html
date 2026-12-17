@@ -236,6 +236,9 @@ button.die{cursor:pointer}
 @media(prefers-reduced-motion:reduce){.card{transition:none}}
 .pedit{list-style:none;margin:4px 0 8px;padding:0;display:flex;flex-direction:column;gap:4px}.pedit li{display:flex;align-items:center;gap:8px;background:#ffffff10;border-radius:10px;padding:4px 4px 4px 12px}.pedit li span{flex:1}.pedit .btn{padding:4px 12px}.pnew{flex:1;min-width:0}
 .me.pass{text-align:center;align-items:center}
+@keyframes bflipin{0%{transform:perspective(600px) rotateY(90deg) scale(1.15)}100%{transform:none}}
+.card.bflip{--w:96px;cursor:pointer;animation:bwob 1.6s ease-in-out infinite}div.card.bflip{animation:none;opacity:.85}
+@keyframes bwob{0%,100%{transform:none}50%{transform:translateY(-4px) rotate(-1.5deg)}}
 .bico{width:1.15em;height:1.15em;vertical-align:-.2em}
 .btag.drv{background:#e8b53a;color:#2a1a00}.btag.bei{background:#5aa0e8;color:#0a1a2a}
 .bhand{display:flex;gap:3px;flex-wrap:wrap;justify-content:center}.bhand .card{--w:30px}
@@ -528,12 +531,11 @@ function menu(){
   </details>
   <details class="rules"><summary>Spielregeln Busfahrer (Trinkspiel)</summary>
    <p>Online oder auf einem Gerät, 2 bis 9 Leute. Auf einem Gerät wird das Handy in der Pyramide weitergegeben, damit jeder seine Karten heimlich anschauen kann. Gespielt wird mit dem bayerischen Blatt (6 bis Ass). Reicht ein Stapel nicht, kommt ein zweiter dazu. Vorher wählt man <b>Normal</b> oder <b>Spritti</b> (für echte Säufer: alle Schlucke doppelt).</p>
-   <h3>1. Raten</h3><p>Reihum zieht jeder vier Karten und rät vorher:</p>
+   <h3>1. Raten</h3><p>Reihum zieht jeder drei Karten. Erst wird geraten, dann liegt die Karte verdeckt da und wird mit einem Tipp umgedreht:</p>
    <ul><li><b>Karte 1:</b> einfarbig (Herz, Gras) oder zweifarbig (Eichel, Schellen)? Falsch = 1 Schluck.</li>
    <li><b>Karte 2:</b> höher oder tiefer als die erste? Falsch (auch bei gleich) = 2 Schlucke.</li>
-   <li><b>Karte 3:</b> innerhalb, außerhalb der ersten beiden oder gleich einer der beiden? Falsch = 3 Schlucke.</li>
-   <li><b>Karte 4:</b> welche Farbe? Falsch = 4 Schlucke.</li></ul>
-   <p>Nur wer falsch rät, trinkt.</p>
+   <li><b>Karte 3:</b> innerhalb, außerhalb der ersten beiden oder gleich einer der beiden? Falsch = 3 Schlucke.</li></ul>
+   <p>Nur wer falsch rät, trinkt. Die drei Karten nimmt man mit in die Pyramide und kann sie dort ablegen.</p>
    <h3>2. Pyramide</h3><p>15 Karten liegen verdeckt als Pyramide 5-4-3-2-1. Sie werden von unten nach oben einzeln aufgedeckt. Wer den gleichen Wert auf der Hand hat, darf die Karte ablegen und Schlucke verteilen: unterste Reihe 1, dann 2, 3, 4, an der Spitze 5 pro Karte. Die Schlucke darf man auf mehrere Leute aufteilen. Wer trinken muss, bekommt ein Pop-up. Man kann die Karte auch behalten und pokern, dass der Wert weiter oben noch mal kommt.</p>
    <h3>3. Busfahren</h3><p>Wer am Ende die meisten Karten übrig hat, fährt Bus (Lenkrad-Symbol). Der mit den zweitmeisten ist Beifahrer (Sitz-Symbol) und trinkt jedes Mal mit. Haben mehrere gleich viele als Zweite, sucht sich der Busfahrer einen aus. Haben zwei gleich viele als Meiste, fahren beide Bus, dann gibt es keinen Beifahrer.</p>
    <p>Vier Karten liegen verdeckt. Bei jeder Karte sagt der Busfahrer, ob die nächste Karte höher, tiefer oder gleich ist. Die neue Karte wird gezogen, die verdeckte umgedreht und die neue draufgelegt. Liegt er falsch, trinkt er an der ersten Karte 1 Schluck, an der zweiten 2, an der dritten 3, an der vierten 4. Je nach Einstellung geht es danach mit vier neuen Karten von vorn los oder er fährt weiter. Geschafft ist es, wenn er alle vier Karten hinter sich hat.</p>
@@ -1489,8 +1491,10 @@ function bActive(){const g=S.bf;if(!g)return null;
   if(g.phase==='drive')return g.drivers[g.di];
   return null}
 const bLocked=()=>{const g=S.bf;return g.hot&&g.phase==='pyr'&&bActive()!=null&&S.bUnl!==g.gid+':'+g.open+':'+bActive()};
+const BFL={};
+function bFlipSty(key){const now=performance.now();if(!(key in BFL)){BFL[key]=now;const ks=Object.keys(BFL);if(ks.length>40)delete BFL[ks[0]]}const el=Math.round(now-BFL[key]);return el<550?`animation:bflipin .55s ease-out ${-el}ms both`:''}
 function bStart(roster,cfg,hot){
-  const n=roster.length,decks=4*n+15>36?2:1;
+  const n=roster.length,decks=3*n+15>36?2:1;
   S.bf={pl:roster.map(r=>({n:r.n,ai:r.ai,id:r.id,dropped:r.dropped,hand:[],sips:0})),cfg:cleanB(cfg),gid:Math.random().toString(36).slice(2),log:[],ev:[],evN:0,
     deck:shuffle([...Array(36*decks).keys()]),disc:[],phase:'guess',k:0,at:0,last:null};if(hot)S.bf.hot=true;
   const g=S.bf;g.mult=g.cfg.mode==='spritti'?2:1;
@@ -1499,21 +1503,27 @@ function bStart(roster,cfg,hot){
 function bDraw(){const g=BQ();if(!g.deck.length){g.deck=shuffle(g.disc);g.disc=[];blog('Der Stapel ist leer, die abgelegten Karten werden neu gemischt.')}return g.deck.pop()}
 function bEv(to,from,n,k){const g=BQ();g.evN++;g.ev=g.ev.concat({id:g.evN,to,from,n,k}).slice(-40)}
 function bDrink(p,n,from,k){const g=BQ();g.pl[p].sips+=n;bEv(p,from,n,k)}
-const BOPT=[['Einfarbig (Herz, Gras)','Zweifarbig (Eichel, Schellen)'],['Höher','Tiefer'],['Innerhalb','Außerhalb','Gleich'],BSUIT];
+const BOPT=[['Einfarbig (Herz, Gras)','Zweifarbig (Eichel, Schellen)'],['Höher','Tiefer'],['Innerhalb','Außerhalb','Gleich']];
 function bGuess(p,o){
   const g=BQ();if(g.phase!=='guess'||g.at!==p||!(o>=0&&o<BOPT[g.k].length))return;
-  const c=bDraw(),f=bf(c),h=g.pl[p].hand,r=cr(f);let ok;
+  if(g.pend)return;
+  g.pend={p,k:g.k,o,c:bDraw()};
+  blog(`${bn(p)} sagt ${BOPT[g.k][o].replace(/ \(.*\)/,'')}.`);
+  render();
+}
+function bFlip(p){
+  const g=BQ(),P=g.pend;if(g.phase!=='guess'||!P||P.p!==p)return;
+  const {o,c}=P,f=bf(c),h=g.pl[p].hand,r=cr(f);let ok;g.pend=null;
   if(g.k===0)ok=(o===0)===(cs(f)===1||cs(f)===2);
   else if(g.k===1){const r1=cr(bf(h[0]));ok=o===0?r>r1:r<r1}
   else if(g.k===2){const a=cr(bf(h[0])),b=cr(bf(h[1])),lo=Math.min(a,b),hi=Math.max(a,b);ok=o===0?r>lo&&r<hi:o===1?r<lo||r>hi:r===lo||r===hi}
-  else ok=cs(f)===o;
   h.push(c);fx(g,'karte');
   const n=(g.k+1)*g.mult;
-  g.last={p,k:g.k,o,c,ok,n};
-  blog(`${bn(p)} sagt ${BOPT[g.k][o].replace(/ \(.*\)/,'')}: ${cn(f)}. ${ok?'Richtig!':'Falsch, '+sl(n)+'.'}`);
+  g.lastN=(g.lastN||0)+1;g.last={p,k:g.k,o,c,ok,n,id:g.lastN};
+  blog(`${bn(p)} dreht um: ${cn(f)}. ${ok?'Richtig!':'Falsch, '+sl(n)+'.'}`);
   if(!ok)bDrink(p,n,null,'falsch');
   g.at++;if(g.at>=g.pl.length){g.at=0;g.k++}
-  if(g.k>=4){g.phase='pyrwait';g.pyr=[];for(let i=0;i<15;i++)g.pyr.push(bDraw());g.open=0;g.dec={};blog('Alle haben vier Karten. Jetzt kommt die Pyramide.')}
+  if(g.k>=3){g.phase='pyrwait';g.pyr=[];for(let i=0;i<15;i++)g.pyr.push(bDraw());g.open=0;g.dec={};blog('Alle haben drei Karten. Jetzt kommt die Pyramide.')}
   render();
 }
 function bReveal(){
@@ -1582,7 +1592,7 @@ function bAfter(){ // nach einer kurzen Pause: neue Reihe oder nächster Fahrer
 /* Ausgefallene Mitspieler übernimmt der Computer */
 function aiBus(){
   const g=BQ();
-  if(g.phase==='guess'&&g.pl[g.at].ai)return bGuess(g.at,Math.random()*BOPT[g.k].length|0);
+  if(g.phase==='guess'&&g.pl[g.at].ai)return g.pend?bFlip(g.at):bGuess(g.at,Math.random()*BOPT[g.k].length|0);
   if(g.phase==='pyr')for(const p in g.dec){const d=g.dec[p],i=+p;if(!g.pl[i].ai||d.st==='done')continue;
     const m=g.pl[i].hand.find(x=>cr(bf(x))===g.cur.r);if(m!=null&&d.st==='ask')return bLay(i,m);
     if(d.pool>0){const o=g.pl.map((q,j)=>j).filter(j=>j!==i),al={};for(let k=0;k<d.pool;k++){const q=o[Math.random()*o.length|0];al[q]=(al[q]||0)+1}return bDist(i,Object.entries(al).map(([q,n])=>[+q,n]))}
@@ -1605,9 +1615,12 @@ function busScr(){
   let center='',meArea='';
   if(g.phase==='guess'){
     const p=g.at,mine=p===M,L=g.last;
-    const q=['Einfarbig oder zweifarbig?','Höher oder tiefer als die erste Karte?','Innerhalb, außerhalb oder gleich?','Welche Farbe?'][g.k];
-    center=`${L?`<div class="blast${L.ok?' ok':' bad'}">${card(bf(L.c))}<p>${esc(isMe(L.p)?'Du':bn(L.p))}: ${esc(BOPT[L.k][L.o].replace(/ \(.*\)/,''))} – <b>${L.ok?'Richtig!':'Falsch, '+sl(L.n)}</b></p></div>`:''}
-      <p class="msg">${mine?(H?esc(bn(p))+', du bist dran.':'Du bist dran.'):esc(bn(p))+' rät …'} <small>(Karte ${g.k+1} von 4, falsch = ${sl((g.k+1)*g.mult)})</small></p><p class="sub">${q}</p>
+    const q=['Einfarbig oder zweifarbig?','Höher oder tiefer als die erste Karte?','Innerhalb, außerhalb oder gleich?'][g.k],P=g.pend;
+    const flip=L?bFlipSty(g.gid+':'+L.id):'';
+    if(P){center=`<p class="msg">${esc(isMe(p)?'Du':bn(p))} ${isMe(p)?'sagst':'sagt'}: <b>${esc(BOPT[P.k][P.o].replace(/ \(.*\)/,''))}</b></p>
+      ${mine?`<button class="card back bflip" data-act="bf" data-i="0" aria-label="Karte umdrehen"></button><p class="sub">${H?esc(bn(p))+', tipp':'Tipp'} die Karte an, um sie umzudrehen.</p>`:`<div class="card back bflip"></div><p class="sub">${esc(bn(p))} dreht die Karte um …</p>`}`}
+    else center=`${L?`<div class="blast${L.ok?' ok':' bad'}">${card(bf(L.c),{style:flip})}<p>${esc(isMe(L.p)?'Du':bn(L.p))}: ${esc(BOPT[L.k][L.o].replace(/ \(.*\)/,''))} – <b>${L.ok?'Richtig!':'Falsch, '+sl(L.n)}</b></p></div>`:''}
+      <p class="msg">${mine?(H?esc(bn(p))+', du bist dran.':'Du bist dran.'):esc(bn(p))+' rät …'} <small>(Karte ${g.k+1} von 3, falsch = ${sl((g.k+1)*g.mult)})</small></p><p class="sub">${q}</p>
       ${mine?`<div class="row bopts">${BOPT[g.k].map((t,i)=>`<button class="btn${g.k===3?' alt':''}" data-act="bg" data-i="${i}">${esc(t)}</button>`).join('')}</div>`:''}`;
   }else if(g.phase==='pyrwait'||g.phase==='pyr'){
     const rows=[[14],[12,13],[9,10,11],[5,6,7,8],[0,1,2,3,4]];
@@ -1659,7 +1672,7 @@ function busToast(){
   if(busSeen.gid!==g.gid)busSeen={gid:g.gid,id:0};
   const M=M_();
   for(const e of g.ev)if(e.id>busSeen.id){busSeen.id=e.id;if(e.to===M||g.hot)busQ.push(e)}
-  if(!busT)busNext();
+  if(!busT&&busQ.length)busT=setTimeout(busNext,600);
 }
 function busNext(){
   if(S.scr!=='bus'||!S.bf)busQ=[];
@@ -1953,7 +1966,7 @@ function viewFor(seat){
     if(g.phase==='bid'){if(g.at===seat)g.kopts=kOptions(seat);if(g.best&&g.best.p!==seat&&g.best.t!=='hochzeit')g.best={p:g.best.p,t:'?'}}
   }else if(S.net.game==='chic'){/* Würfel sieht jeder */
   }else if(S.net.game==='bus'){
-    g.deck=g.deck.length;g.disc=g.disc.length;
+    g.deck=g.deck.length;g.disc=g.disc.length;if(g.pend)g.pend.c=-1;
     if(g.pyr)g.pyr=g.pyr.map((c,k)=>k<g.open?c:-1);
     if(g.row)g.row.forEach(x=>{if(!x.open)x.c=-1});
     if(g.phase!=='guess'&&g.phase!=='over')g.pl.forEach((q,i)=>{if(i!==seat)q.hand=hide(q.hand)});
@@ -2423,6 +2436,7 @@ function apply(s,a,i){
   }else if(S.scr==='bus'&&S.bf){
     const b=S.bf;
     if(a==='bg')bGuess(s,i);
+    else if(a==='bf')bFlip(s);
     else if(a==='br'&&host)bReveal();
     else if(a==='bl')bLay(s,i);
     else if(a==='bk')bKeep(s);
