@@ -57,7 +57,7 @@ Nach Chicago, mit drei Würfeln und Bierfilzen.
   Chic auf 2 oder 3 zählt 300 und muss das Rundenende abwarten.
 - Zwei Sechser: zu einer 1 umdrehen (der andere Würfel kommt in den Becher) oder als 120 liegen lassen. Drei Sechser auf einen Wurf werden zu zwei Einsern.
 - Einser und Sechser darf man nach jedem Wurf selbst auswählen und stehen lassen (auch einen einzelnen Sechser). Angezeigt werden alle Würfe des Zugs und bei jedem Spieler sein Ergebnis.
-- Der Vorleger würfelt bis zu dreimal, die anderen höchstens so oft wie er und dürfen vorher aufhören. „Mit ist Shit“: Gleichstand heißt tief.
+- Der Vorleger würfelt bis zu dreimal, die anderen höchstens so oft wie er und dürfen vorher aufhören. „Mit is schid“: Bei Gleichstand gewinnt, wer zuerst dran war (mit Pop-up).
 - Verteilen: Wer tief ist, nimmt einen Bierfilz aus dem Topf (Spieler + 1) und legt vor. Runterspielen: Wer hoch ist, legt einen ab. Wer zuletzt Filze hat, zahlt die Runde.
 - Würfeln: Eine Hand hält Lederbecher und Bierfilzl zusammen, schüttelt, dreht um und hebt den Becher ab. Die Würfel liegen dann auf dem Bierfilzl (`bilder/bierfilzl.webp`), liegen gelassene Würfel daneben.
 - Eigene Kurzrufe nur am Chic-Tisch: „Chic ihr fotzen!“, „Wer hat denn dir as würfln glernt!“, „Lo steh!“, „Fischyyyy!“.
@@ -72,13 +72,14 @@ Chic, Luing und Busfahrer gehen auch mit mehreren Leuten an einem Handy. Die Spi
 - **Busfahrer:** Beim Raten und Busfahren sind die Karten sowieso offen. In der Pyramide kommt vor jeder
   Entscheidung „Gib das Handy an …“. Erst dann sieht nur dieser Spieler seine Karten.
 
-## Luing (Lügenmäxchen mit Bierdeckeln)
+## Luing (Lügen-Moia mit Bierdeckeln)
 
 Online, gegen Computer oder auf einem Gerät, ab 2 Spielern.
-- Werte von unten: 31, 32, 41 … 65, dann die Pasche 1-1 bis 6-6, ganz oben das Mäxchen (2-1).
+- Werte von unten: 31, 32, 41 … 65, dann die Pasche 1-1 bis 6-6, ganz oben der Moia (2-1).
 - Wer dran ist, würfelt, schaut heimlich unter den Becher und sagt mehr an als der Vorgänger. Lügen ist erlaubt.
-- Der Nächste deckt auf, oder er glaubt es und würfelt neu oder gibt ungesehen weiter. Dann muss er mehr ansagen. Nach dem Mäxchen geht nur noch Mäxchen.
-- Beim Aufdecken: Ist der Wurf niedriger als angesagt, kriegt der Ansager einen Bierdeckel, sonst der Aufdecker. Beim Mäxchen sind es zwei. Der Verlierer fängt die nächste Runde an.
+- Der Nächste deckt auf, oder er glaubt es und würfelt neu oder gibt ungesehen weiter. Dann muss er mehr ansagen. Nach dem Moia geht nur noch Moia.
+- **Mindestens mit:** Statt mehr anzusagen, darf man nach dem Anschauen „mindestens mit“ sagen, die Würfel so lassen oder blind neu würfeln und weitergeben. „Mit“ darf öfter hintereinander kommen. Wer danach aufdeckt, muss den ursprünglichen Wert nennen, sonst kriegt er den Bierdeckel. Bis dahin sind die Zahlen der Runde in der Anzeige versteckt.
+- Beim Aufdecken: Ist der Wurf niedriger als angesagt, kriegt der Ansager einen Bierdeckel, sonst der Aufdecker. Beim Moia sind es zwei. Gleich viel zählt hier als richtig. Der Verlierer fängt die nächste Runde an.
 - Bierdeckel werden gesammelt. Mit der Grenze (3, 5 oder 7, vorher einstellbar) schwimmt man, beim nächsten Verlieren ist man tot.
 - Spielmodus wie bei Schnauz: bis zum Sieger oder bis zum ersten Verlierer (der zahlt).
 

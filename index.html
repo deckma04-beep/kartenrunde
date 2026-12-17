@@ -525,7 +525,7 @@ function menu(){
     ${S.chot?plEdit()+`<label id="chcl">Computer dazu</label><div class="seg" role="group" aria-labelledby="chcl">${[...Array(Math.max(0,9-S.pls.length)+1).keys()].map(n=>`<button data-act="chc" data-i="${n}" aria-pressed="${Math.min(S.chc??1,9-S.pls.length)===n}">${n}</button>`).join('')}</div><p class="hint">Alle teilen sich ein Handy. Wer dran ist, würfelt.</p>`
     :`<label id="cnl">Computer-Gegner</label><div class="seg" role="group" aria-labelledby="cnl">${[1,2,3,4,5,6,7,8].map(n=>`<button data-act="cn" data-i="${n}" aria-pressed="${(S.cn||3)===n}">${n}</button>`).join('')}</div>`}
     <div class="row" style="justify-content:flex-start;margin-top:auto">${S.ch&&S.ch.stage!=='over'&&!S.net?'<button class="btn" data-act="cresume">Weiterspielen</button><button class="btn alt" data-act="cstart">Neues Spiel</button>':'<button class="btn" data-act="cstart">Spiel starten</button>'}</div></article>
-   <article class="tile"><h2>Luing</h2><p>Lügen mit zwei Würfeln unter dem Becher. Sag immer mehr an als dein Vorgänger, ob es stimmt oder nicht. Wer beim Aufdecken falsch liegt, kriegt einen Bierdeckel, beim Mäxchen zwei.</p>
+   <article class="tile"><h2>Luing</h2><p>Lügen mit zwei Würfeln unter dem Becher. Sag immer mehr an als dein Vorgänger, ob es stimmt oder nicht. Wer beim Aufdecken falsch liegt, kriegt einen Bierdeckel, beim Moia zwei.</p>
     <label id="lhl">Spielart</label><div class="seg" role="group" aria-labelledby="lhl"><button data-act="lhot" data-i="0" aria-pressed="${!S.lhot}">Gegen Computer</button><button data-act="lhot" data-i="1" aria-pressed="${!!S.lhot}">Auf einem Gerät</button></div>
     ${S.lhot?plEdit()+`<label id="lccl">Computer dazu</label><div class="seg" role="group" aria-labelledby="lccl">${[...Array(Math.max(0,9-S.pls.length)+1).keys()].map(n=>`<button data-act="lcc" data-i="${n}" aria-pressed="${Math.min(S.lcc??1,9-S.pls.length)===n}">${n}</button>`).join('')}</div><p class="hint">Vor jedem Zug kommt „Gib das Handy an …“, damit keiner die Würfel des anderen sieht.</p>`
     :`<label id="lcnl">Computer-Gegner</label><div class="seg" role="group" aria-labelledby="lcnl">${[1,2,3,4,5,6,7,8].map(n=>`<button data-act="lcn" data-i="${n}" aria-pressed="${(S.lcn||3)===n}">${n}</button>`).join('')}</div>`}
@@ -550,17 +550,18 @@ function menu(){
    <ul><li><b>Chic auf 1:</b> drei Einser auf den ersten Wurf. Der Spieler ist sofort raus, seine Bierfilze kommen aus dem Spiel.</li>
    <li><b>Chic auf 2 oder 3:</b> drei Einser nach 2 oder 3 Würfen zählen 300. Der Spieler muss das Ende der Runde abwarten.</li>
    <li><b>Sechser:</b> Zwei Sechser kann man zu einer 1 umdrehen, der andere kommt zurück in den Becher. Oder man lässt sie als 120 liegen. Drei Sechser auf einen Wurf werden zu zwei Einsern, der dritte Würfel kommt in den Becher. Ein einzelner Sechser darf auch stehen bleiben.</li></ul>
-   <h3>Ablauf</h3><p>Der Vorleger würfelt bis zu dreimal. Nach jedem Wurf wählt man selbst aus, welche Einser und Sechser liegen bleiben. Alle anderen Würfel kommen zurück in den Becher. Wie oft er gewürfelt hat, so oft dürfen die anderen höchstens würfeln. Sie dürfen aufhören, sobald es ihnen reicht. „Mit ist Shit“: Wer nur gleichzieht, ist selbst tief.</p>
+   <h3>Ablauf</h3><p>Der Vorleger würfelt bis zu dreimal. Nach jedem Wurf wählt man selbst aus, welche Einser und Sechser liegen bleiben. Alle anderen Würfel kommen zurück in den Becher. Wie oft er gewürfelt hat, so oft dürfen die anderen höchstens würfeln. Sie dürfen aufhören, sobald es ihnen reicht. „Mit is schid“: Bei Gleichstand gewinnt, wer zuerst dran war. Wer nur gleichzieht, ist also selbst tief.</p>
    <h3>Bierfilze</h3><p>Im Topf liegen so viele Bierfilze wie Spieler plus einer. Wer am Ende einer Runde tief ist, nimmt einen und legt die nächste Runde vor. Sind alle verteilt, ist frei, wer keinen hat. Dann wird runtergespielt: Wer hoch ist, legt einen Filz ab. Wer zuletzt noch Filze hat, zahlt die Runde.</p>
   </details>
   <details class="rules"><summary>Spielregeln Luing</summary>
    <p>Ab zwei Spielern, mit zwei Würfeln, Becher und Bierfilzl. Online, gegen Computer oder zu mehreren auf einem Gerät.</p>
-   <h3>Werte</h3><p>Höchster Wurf ist das <b>Mäxchen</b> (2 und 1). Dann die Pasche von 6-6 bis 1-1, dann die Hausnummern, immer die größere Zahl zuerst: 65, 64, 63, 62, 61, 54, 53, 52, 51, 43, 42, 41, 32, 31.</p>
+   <h3>Werte</h3><p>Höchster Wurf ist der <b>Moia</b> (2 und 1). Dann die Pasche von 6-6 bis 1-1, dann die Hausnummern, immer die größere Zahl zuerst: 65, 64, 63, 62, 61, 54, 53, 52, 51, 43, 42, 41, 32, 31.</p>
    <h3>Ablauf</h3><p>Wer dran ist, würfelt, schaut heimlich unter den Becher und sagt einen Wert an. Er muss mehr ansagen als sein Vorgänger und darf dabei lügen. Der Nächste entscheidet:</p>
    <ul><li><b>Aufdecken:</b> Ist der Wurf niedriger als angesagt, hat der Ansager gelogen und kriegt einen Bierdeckel. Stimmt er oder ist er sogar höher, kriegt der Aufdecker einen.</li>
    <li><b>Glauben und neu würfeln:</b> Er würfelt, schaut und sagt mehr an.</li>
    <li><b>Glauben und ungesehen weitergeben:</b> Er schaut nicht nach und muss trotzdem mehr ansagen.</li></ul>
-   <p>Nach dem Mäxchen geht nur noch Mäxchen. Wird beim Mäxchen aufgedeckt, kriegt der Verlierer zwei Bierdeckel. Wer verloren hat, fängt die nächste Runde an.</p>
+   <p><b>Mindestens mit:</b> Statt mehr anzusagen, darf man nach dem Anschauen „mindestens mit“ sagen, also mindestens so viel wie zuletzt angesagt. Man kann die Würfel dann so lassen oder blind neu würfeln und weitergeben. „Mit“ darf beliebig oft hintereinander kommen. Wer danach aufdeckt, muss den ursprünglichen Wert nennen. Liegt er dabei falsch, kriegt er den Bierdeckel. Gleich viel zählt bei Luing als richtig, anders als bei Chic.</p>
+   <p>Nach dem Moia geht nur noch Moia (oder „mit“). Wird beim Moia aufgedeckt, kriegt der Verlierer zwei Bierdeckel. Wer verloren hat, fängt die nächste Runde an.</p>
    <h3>Bierdeckel</h3><p>Wer die Grenze erreicht (3, 5 oder 7, vorher einstellbar), schwimmt. Beim nächsten Verlieren ist er tot. Je nach Spielmodus geht es weiter, bis nur noch einer lebt, oder das Spiel endet beim ersten Toten, und der zahlt.</p>
   </details>
   <details class="rules"><summary>Spielregeln Busfahrer (Trinkspiel)</summary>
@@ -1309,11 +1310,13 @@ function cStop(){
   const g=CQ(),p=g.cur;if(g.t<1||g.cup.some(Boolean))return;
   const v=cVal(g.dice),r={v,t:g.t,d:g.dice.slice()};g.res[p]=r;
   if(g.limit==null)g.limit=g.t;
-  if(!g.tief||v<=g.tief.v)g.tief={p,v,t:g.t};   // „Mit ist Shit": wer nur gleichzieht, ist tief
+  if(!g.tief||v<=g.tief.v)g.tief={p,v,t:g.t};   // „Mit is schid": wer nur gleichzieht, ist tief
   if(!g.hoch||v>g.hoch.v)g.hoch={p,v,t:g.t};
   clog(`${cnm(p)}: ${cLab(r)}.`);
   if(v===0)g.big={n:g.rollN,k:g.ti===0&&g.t===1?'fischer':'fisch',p};
   else if(v===107||v===108)g.big={n:g.rollN,k:'v'+v,p};
+  const same=g.order.slice(0,g.ti).find(q=>q!==p&&g.res[q]&&!g.res[q].chic1&&g.res[q].v===v);
+  if(same!=null){g.big={n:g.rollN,k:'mit',p,q:same};clog('Mit is schid!')}
   g.stage='turnEnd';g.endWait=g.autoStop?ROLLMS+1400:1400;g.autoStop=false;render();
 }
 function cNextTurn(){
@@ -1502,7 +1505,7 @@ function chicToast(){
   const g=S.ch;if(S.scr!=='chic'||!g)return;
   const B=g.big;let key='',m=null;
   if(B&&B.n===g.rollN){key='B'+g.gid+B.n+B.k;const who=isMe(B.p)?'Du':cnm(B.p);
-    m=B.k==='v107'?['107 is gspiem!','win',du(`${who}: ${cLab(g.res[B.p])}`)]:B.k==='v108'?['108 die lacht!','win',du(`${who}: ${cLab(g.res[B.p])}`)]:B.k==='chic'?['Chic!','win',du(`${who} ${isMe(B.p)?'bist':'ist'} sofort raus!`)]:B.k==='fischer'?['Fischerrunde!','info',du(`${who} leg${isMe(B.p)?'st':'t'} einen Fisch auf 1 vor.`),FISH]:['Fisch!','info',du(`${who} ha${isMe(B.p)?'st':'t'} an Fisch.`),FISH]}
+    m=B.k==='v107'?['107 is gspiem!','win',du(`${who}: ${cLab(g.res[B.p])}`)]:B.k==='v108'?['108 die lacht!','win',du(`${who}: ${cLab(g.res[B.p])}`)]:B.k==='chic'?['Chic!','win',du(`${who} ${isMe(B.p)?'bist':'ist'} sofort raus!`)]:B.k==='mit'?['Mit is schid!','info',du(`${who} ${isMe(B.p)?'hast':'hat'} gleich viel wie ${isMe(B.q)?'du':cnm(B.q)}. ${isMe(B.q)?'Du warst':cnm(B.q)+' war'} zuerst dran.`)]:B.k==='fischer'?['Fischerrunde!','info',du(`${who} leg${isMe(B.p)?'st':'t'} einen Fisch auf 1 vor.`),FISH]:['Fisch!','info',du(`${who} ha${isMe(B.p)?'st':'t'} an Fisch.`),FISH]}
   if(key&&key!==chicSeen){chicSeen=key;const wait=Math.max(0,animEnd-Date.now());
     setTimeout(()=>{const t=document.getElementById('toast');if(!t)return;
     t.innerHTML=`<div class="${m[1]}">${m[3]?`<span class="fish">${m[3]}</span>`:''}${esc(m[0])}${m[2]?`<small>${esc(m[2])}</small>`:''}</div>`;clearTimeout(toastT);toastT=setTimeout(()=>{t.innerHTML=''},2900);
@@ -1718,10 +1721,10 @@ function busNext(){
   busT=setTimeout(busNext,3000);
 }
 
-/* ===== Luing (Lügenmäxchen mit Bierdeckeln) ===== */
+/* ===== Luing (Lügen-Moia mit Bierdeckeln) ===== */
 const LQ=()=>S.lu,lnm=i=>LQ().pl[i].n;
 const LV=['31','32','41','42','43','51','52','53','54','61','62','63','64','65','11','22','33','44','55','66','21'],LMAX=20;
-const lName=v=>v===LMAX?'Mäxchen':v>=14?`${v-13}er-Pasch`:LV[v];
+const lName=v=>v===LMAX?'Moia':v>=14?`${v-13}er-Pasch`:LV[v];
 const lVal=d=>{const a=Math.max(d[0],d[1]),b=Math.min(d[0],d[1]);return a===2&&b===1?LMAX:a===b?13+a:LV.indexOf(''+a+b)};
 const LP=(()=>{const c=Array(21).fill(0);for(let a=1;a<=6;a++)for(let b=1;b<=6;b++)c[lVal([a,b])]++;const ge=[];let s=0;for(let v=20;v>=0;v--){s+=c[v];ge[v]=s/36}return ge})(); // Wahrscheinlichkeit, mindestens v zu würfeln
 function llog(t){const g=LQ();g.log.unshift(du(t));g.log.length=Math.min(g.log.length,8)}
@@ -1753,18 +1756,30 @@ function lAnn(p,v){
   const g=LQ();if(g.phase!=='announce'||g.cur!==p||!Number.isInteger(v)||v<0||v>LMAX)return;
   if(g.ann!=null&&!(v>g.ann||(g.ann===LMAX&&v===LMAX)))return;
   const kind=g.seen===p?'roll':'pass';
-  g.hist.push({p,v,kind});g.ann=v;g.annBy=p;g.justRolled=false;
+  g.hist.push({p,v,kind});g.ann=v;g.annBy=p;g.justRolled=false;g.mit=false;
   llog(`${lnm(p)} sagt ${lName(v)}${kind==='pass'?' (ungesehen)':''}.`);
   if(v===LMAX)lPop('maex',p);
   g.cur=lNextAlive(p);g.phase='decide';g.tn++;render();
 }
-function lReveal(p){
+function lMit(p,blind){
+  const g=LQ();if(g.phase!=='announce'||g.cur!==p||g.ann==null)return;
+  if(blind&&g.seen!==p)return;
+  const kind=blind?'blind':g.seen===p?'roll':'pass';
+  if(blind){g.dice=[1+Math.random()*6|0,1+Math.random()*6|0];g.seen=null;g.rollN++;g.blindRoll=g.rollN;fx(g,'wuerfel')}
+  g.hist.push({p,v:g.ann,kind,mit:true});g.annBy=p;g.mit=true;g.justRolled=false;
+  llog(`${lnm(p)} sagt mindestens mit${blind?' und würfelt blind neu':kind==='pass'?' (ungesehen)':''}.`);
+  g.cur=lNextAlive(p);g.phase='decide';g.tn++;render();
+}
+function lReveal(p,named){
   const g=LQ();if(g.phase!=='decide'||g.cur!==p||g.ann==null)return;
-  const real=lVal(g.dice),lie=real<g.ann,los=lie?g.annBy:p,n=g.ann===LMAX?2:1;
+  const mit=!!g.mit;if(mit&&!(Number.isInteger(named)&&named>=0&&named<=LMAX))return;
+  const wrongName=mit&&named!==g.ann;
+  const real=lVal(g.dice),lie=!wrongName&&real<g.ann,los=wrongName?p:lie?g.annBy:p,n=g.ann===LMAX?2:1;
   const q=g.pl[los];q.deckel+=n;const lim=g.cfg.lim;
   let st='';if(q.deckel>lim){q.out=true;st='tot'}else if(q.deckel===lim)st='swim';
-  g.res={real,lie,los,n,st,by:p,annBy:g.annBy,ann:g.ann};g.phase='reveal';g.tn++;fx(g,'karte');
-  llog(`${lnm(p)} deckt auf: ${lName(real)}. ${lie?`${lnm(g.annBy)} hat gelogen`:'Es stimmt'}, ${lnm(los)} kriegt ${n===2?'zwei Bierdeckel':'einen Bierdeckel'}.`);
+  g.res={real,lie,los,n,st,by:p,annBy:g.annBy,ann:g.ann,mit,named:mit?named:null,wrongName};g.phase='reveal';g.tn++;g.mit=false;fx(g,'karte');
+  if(wrongName)llog(`${lnm(p)} deckt auf und nennt ${lName(named)}, angesagt war aber ${lName(g.ann)}. ${lnm(p)} kriegt ${n===2?'zwei Bierdeckel':'einen Bierdeckel'}.`);
+  else llog(`${lnm(p)} deckt auf: ${lName(real)}. ${lie?`${lnm(g.annBy)} hat gelogen`:'Es stimmt'}, ${lnm(los)} kriegt ${n===2?'zwei Bierdeckel':'einen Bierdeckel'}.`);
   if(st==='swim')llog(`${lnm(los)} schwimmt.`);if(st==='tot')llog(`${lnm(los)} ist tot.`);
   lPop('res',los);
   const alive=lAlive();
@@ -1782,12 +1797,16 @@ function aiLu(){
   if(g.phase==='decide'){
     if(g.ann==null)return lRoll(p);
     const pt=LP[g.ann]*(g.hist.length>1?.85:1),ch=Math.min(.95,Math.max(0,(.5-pt)*2.2));
-    if(Math.random()<ch)return lReveal(p);
+    if(Math.random()<ch)return lReveal(p,g.mit?(Math.random()<.85?g.ann:Math.max(0,Math.min(LMAX,g.ann+(Math.random()<.5?-1:1)))):undefined);
     if(g.ann<LMAX&&pt>.6&&Math.random()<.15)return lPass(p);
     return lRoll(p);
   }
   if(g.phase==='announce'){
     let v;const a=g.ann;
+    if(a!=null){const t=g.seen===p?lVal(g.dice):null;
+      if(t!=null&&t>=a&&Math.random()<.35)return lMit(p,false);
+      if(t!=null&&t<a&&Math.random()<.25)return lMit(p,true);
+      if(t==null&&Math.random()<.3)return lMit(p,false)}
     if(a===LMAX)v=LMAX;
     else if(g.seen===p){const t=lVal(g.dice);v=(a==null||t>a)?(Math.random()<.85?t:Math.min(LMAX,t+1)):Math.min(LMAX,a+1+(Math.random()<.3?1:0))}
     else v=Math.min(LMAX,a+1);
@@ -1809,13 +1828,14 @@ function luScr(){
   const g=LQ(),M=M_(),H=HOT(),lock=lLocked(),me=g.pl[M],cp=g.cur,mine=cp===M&&!lock&&(g.phase==='decide'||g.phase==='announce');
   const top=topBar('Luing',`Grenze ${g.cfg.lim}${g.cfg.mode==='verlierer'?' · bis zum Verlierer':''}`);
   const tags=i=>{const q=g.pl[i];return `${q.out?'<span class="tag">tot</span>':q.deckel===g.cfg.lim?'<span class="tag lswim">schwimmt</span>':''}`};
+  const mask=g.mit&&(g.phase==='decide'||g.phase==='announce'),hv=h=>h.mit?'mindestens mit':mask?'…':lName(h.v);
   const st=i=>{const h=[...g.hist].reverse().find(x=>x.p===i);if(g.phase==='reveal'&&g.res.los===i)return `<b style="color:var(--red)">+${g.res.n} Bierdeckel</b>`;if(g.phase==='over'&&g.fin&&(g.fin.loser===i))return '<b style="color:var(--red)">Zahlt!</b>';if(g.phase==='over'&&g.fin&&g.fin.winner===i)return '<b style="color:var(--gold)">Gewinnt!</b>';
-    if((g.phase==='decide'||g.phase==='announce')&&cp===i)return g.phase==='decide'?'ist dran':'schaut …';return h?`sagt ${esc(lName(h.v))}`:''};
+    if((g.phase==='decide'||g.phase==='announce')&&cp===i)return g.phase==='decide'?'ist dran':'schaut …';return h?`sagt ${esc(hv(h))}`:''};
   const box=i=>{const q=g.pl[i];return `<div class="opp badge${cp===i&&g.phase!=='reveal'&&g.phase!=='over'?' on':''}${q.out?' out':''}">${bub(q.n)}<div><b>${esc(q.n)}</b>${tags(i)}</div><div class="coins">${filzRow(q.deckel)}</div><div class="st">${st(i)}</div></div>`};
   const opps=`<div class="opps">${g.pl.map((q,i)=>i).filter(i=>i!==M).map(box).join('')}</div>`;
-  const hist=g.hist.length?`<div class="lhist">${g.hist.slice(-4).map(h=>`<span><b>${esc(lnm(h.p))}:</b> ${esc(lName(h.v))}${h.kind==='pass'?' <i>ungesehen</i>':''}</span>`).join('')}</div>`:'';
+  const hist=g.hist.length?`<div class="lhist">${g.hist.slice(-4).map(h=>`<span><b>${esc(lnm(h.p))}:</b> ${esc(hv(h))}${h.kind==='pass'?' <i>ungesehen</i>':h.kind==='blind'?' <i>blind neu</i>':''}</span>`).join('')}</div>`:'';
   const rk=g.dice?g.gid+'-l'+g.rollN:null,canSee=g.phase==='reveal'||(g.phase==='announce'&&g.seen===M&&cp===M&&!lock);
-  const rkUse=g.phase==='announce'&&g.justRolled?rk:null;
+  const rkUse=(g.phase==='announce'&&g.justRolled)||(g.phase==='decide'&&g.blindRoll===g.rollN)?rk:null;
   let center='';
   if(g.phase==='over'){
     const F=g.fin,rank=g.pl.map((q,i)=>i).sort((a,b)=>g.pl[a].deckel-g.pl[b].deckel);
@@ -1823,17 +1843,20 @@ function luScr(){
   }else if(g.phase==='reveal'){
     const R=g.res;
     center=`<p class="msg">${esc(isMe(R.by)?'Du deckst':lnm(R.by)+' deckt')} auf: <b>${esc(lName(R.real))}</b></p>${luCoaster(g,true,g.dice,null)}
-      <p class="msg ${R.lie?'lbad':'lok'}">${R.lie?`Gelogen! ${esc(lnm(R.annBy))} hat ${esc(lName(R.ann))} gesagt.`:`Stimmt! ${esc(lName(R.ann))} war angesagt.`}</p>
-      <p class="sub">${esc(isMe(R.los)?'Du kriegst':lnm(R.los)+' kriegt')} ${R.n===2?'zwei Bierdeckel (Mäxchen zählt doppelt)':'einen Bierdeckel'}.</p>
+      ${R.wrongName?`<p class="msg lbad">Falsch gemerkt! ${esc(isMe(R.by)?'Du hast':lnm(R.by)+' hat')} ${esc(lName(R.named))} genannt, angesagt war ${esc(lName(R.ann))}.</p>`
+      :`<p class="msg ${R.lie?'lbad':'lok'}">${R.lie?`Gelogen! ${esc(lnm(R.annBy))} hat ${R.mit?'mindestens mit ('+esc(lName(R.ann))+')':esc(lName(R.ann))} gesagt.`:`Stimmt! ${esc(lName(R.ann))} war angesagt${R.mit?' (mit)':''}.`}</p>`}
+      <p class="sub">${esc(isMe(R.los)?'Du kriegst':lnm(R.los)+' kriegt')} ${R.n===2?'zwei Bierdeckel (Moia zählt doppelt)':'einen Bierdeckel'}.</p>
       ${isHost()||H?'<div class="row"><button class="btn alt" data-act="ln">Weiter</button></div>':''}`;
   }else{
     const who=esc(lnm(cp)),A=g.ann;
     let msg='',ctl='';
     if(lock){msg=`<p class="msg">Gib das Handy an <b>${who}</b>.</p><p class="sub">Die anderen schauen bitte weg.</p>`;ctl=`<div class="row"><button class="btn" data-act="lunl">Ich bin ${who}</button></div>`}
     else if(g.phase==='decide'){
-      msg=A==null?`<p class="msg">${mine?(H?who+', du':'Du')+' fängst an.':who+' fängt an.'}</p>`:`<p class="msg">${esc(lnm(g.annBy))} sagt <b>${esc(lName(A))}</b>.</p>`;
-      if(mine)ctl=A==null?'<div class="row"><button class="btn" data-act="lr">Würfeln</button></div>'
-        :`<p class="sub">${H?who+', glaubst':'Glaubst'} du das?</p><div class="row lopts"><button class="btn" data-act="lx">Aufdecken!</button><button class="btn alt" data-act="lr">Glauben, neu würfeln</button><button class="btn alt" data-act="lp">Glauben, ungesehen weiter</button></div><p class="hint">Danach musst du ${A===LMAX?'wieder Mäxchen':'mehr als '+esc(lName(A))} ansagen.</p>`;
+      msg=A==null?`<p class="msg">${mine?(H?who+', du':'Du')+' fängst an.':who+' fängt an.'}</p>`:`<p class="msg">${esc(lnm(g.annBy))} sagt <b>${g.mit?'mindestens mit':esc(lName(A))}</b>.</p>`;
+      const pick=mine&&g.mit&&S.luPick===g.gid+':'+g.tn;
+      if(pick)ctl=`<p class="msg">Welcher Wert wurde zuletzt angesagt?</p><p class="sub">Liegst du falsch, kriegst du den Bierdeckel.</p><div class="lann">${[...Array(LMAX+1).keys()].map(v=>`<button class="btn alt${v===LMAX?' lmax':''}" data-act="lx" data-i="${v}">${esc(lName(v))}</button>`).join('')}</div><div class="row"><button class="btn alt" data-act="lxc">Doch nicht aufdecken</button></div>`;
+      else if(mine)ctl=A==null?'<div class="row"><button class="btn" data-act="lr">Würfeln</button></div>'
+        :`<p class="sub">${H?who+', glaubst':'Glaubst'} du das?</p><div class="row lopts"><button class="btn" data-act="${g.mit?'lxp':'lx'}">Aufdecken!</button><button class="btn alt" data-act="lr">Glauben, neu würfeln</button><button class="btn alt" data-act="lp">Glauben, ungesehen weiter</button></div><p class="hint">${g.mit?'Beim Aufdecken musst du den ursprünglichen Wert nennen. Wenn du glaubst, sagst du danach mehr an oder wieder „mindestens mit“.':`Danach musst du ${A===LMAX?'wieder Moia':'mehr als '+esc(lName(A))} oder „mindestens mit“ ansagen.`}</p>`;
       else msg+=`<p class="sub">${who} überlegt …</p>`;
     }else{
       const runSt=rkUse&&canSee?animStyle(rkUse):null;
@@ -1841,23 +1864,25 @@ function luScr(){
       else if(mine){
         const opts=[...Array(LMAX+1).keys()].filter(v=>A==null||v>A||(A===LMAX&&v===LMAX)),real=g.seen===M?lVal(g.dice):null;
         msg=`<p class="msg">${real!=null?`${H?who+', du':'Du'} hast <b>${esc(lName(real))}</b>.`:'Du hast die Würfel nicht gesehen.'} Was sagst du an?</p>`;
-        ctl=`<div class="lann">${opts.map(v=>`<button class="btn${v===real?'':' alt'}${v===LMAX?' lmax':''}" data-act="la" data-i="${v}">${esc(lName(v))}</button>`).join('')}</div>${A!=null?`<p class="hint">Mehr als ${esc(lName(A))}${A===LMAX?' geht nicht, also wieder Mäxchen':''}. Lügen ist erlaubt.</p>`:'<p class="hint">Lügen ist erlaubt.</p>'}`;
+        const mitB=A!=null?`<div class="row lopts"><button class="btn${real!=null&&real>=A?'':' alt'}" data-act="lm">Mindestens mit</button>${real!=null?'<button class="btn alt" data-act="lmb">Mit sagen, blind neu würfeln</button>':''}</div>`:'';
+        ctl=mitB+`<div class="lann">${opts.map(v=>`<button class="btn${v===real?'':' alt'}${v===LMAX?' lmax':''}" data-act="la" data-i="${v}">${esc(lName(v))}</button>`).join('')}</div>${A!=null?`<p class="hint">${g.mit?'Mehr ansagen oder wieder „mindestens mit“':'Mehr als '+esc(lName(A))+(A===LMAX?' geht nicht, also wieder Moia':'')+' oder „mindestens mit“'}. Lügen ist erlaubt.</p>`:'<p class="hint">Lügen ist erlaubt.</p>'}`;
       }else msg=`<p class="msg">${g.seen===cp?who+' schaut unter den Becher …':who+' gibt ungesehen weiter …'}</p>`;
     }
     center=msg+luCoaster(g,canSee,g.dice,rkUse)+hist+ctl;
   }
   const meBox=me?`<div class="me${cp===M&&!lock&&g.phase!=='reveal'&&g.phase!=='over'?' on':''}${me.out?' out':''}">${bub(me.n)}<div><b>${esc(me.n)}</b>${tags(M)}</div><div class="coins" style="justify-content:center">${filzRow(me.deckel)}</div><div class="st">${me.out?'Du bist tot.':me.deckel?`${me.deckel} von ${g.cfg.lim} Bierdeckeln`:'Noch kein Bierdeckel'}</div></div>`:'';
-  return top+opps+`<div class="mid lmid">${center}</div>`+meBox+`<ul class="log" aria-live="polite">${g.log.map(t=>`<li>${esc(t)}</li>`).join('')}</ul>`;
+  let cut=false;const logL=g.log.map(t=>{if(!mask||cut)return t;if(/fängt an\.$/.test(t)){cut=true;return t}return t.includes('mindestens mit')?t:t.replace(/ (sagst?) .+?( \(ungesehen\))?\.$/,' $1 …$2')});
+  return top+opps+`<div class="mid lmid">${center}</div>`+meBox+`<ul class="log" aria-live="polite">${logL.map(t=>`<li>${esc(t)}</li>`).join('')}</ul>`;
 }
 let luSeen='';
 function luToast(){
   const g=S.lu;if(S.scr!=='lu'||!g||!g.pop)return;
   const key=g.gid+':'+g.pop.id;if(key===luSeen)return;luSeen=key;
   const P=g.pop;
-  if(P.k==='maex'){setTimeout(()=>toast('Mäxchen!','info',du(isMe(P.p)?'Du sagst Mäxchen an.':lnm(P.p)+' sagt Mäxchen an.')),200);return}
+  if(P.k==='maex'){setTimeout(()=>toast('Moia!','info',du(isMe(P.p)?'Du sagst Moia an.':lnm(P.p)+' sagt Moia an.')),200);return}
   const R=g.res;if(!R)return;const me=isMe(R.los),nm=lnm(R.los);
-  const sub=`${lName(R.real)}. ${me?'Du kriegst':nm+' kriegt'} ${R.n===2?'zwei Bierdeckel (Mäxchen!)':'einen Bierdeckel'}.${R.st==='swim'?' '+(me?'Du schwimmst!':nm+' schwimmt!'):R.st==='tot'?' '+(me?'Du bist tot!':nm+' ist tot!'):''}`;
-  setTimeout(()=>toast(R.lie?'Gelogen!':'Stimmt!',me?'lose':'info',sub),200);
+  const sub=`${lName(R.real)}. ${me?'Du kriegst':nm+' kriegt'} ${R.n===2?'zwei Bierdeckel (Moia!)':'einen Bierdeckel'}.${R.st==='swim'?' '+(me?'Du schwimmst!':nm+' schwimmt!'):R.st==='tot'?' '+(me?'Du bist tot!':nm+' ist tot!'):''}`;
+  setTimeout(()=>toast(R.wrongName?'Falsch gemerkt!':R.lie?'Gelogen!':'Stimmt!',me?'lose':'info',R.wrongName?`${me?'Du kriegst':nm+' kriegt'} ${R.n===2?'zwei Bierdeckel':'einen Bierdeckel'}. Angesagt war ${lName(R.ann)}.`:sub),200);
 }
 
 const NETP='kartenrunde-v1-',MAXP={schnauz:9,gras:4,kopf:4,chic:9,bus:9,luing:9},GNAME={schnauz:'Schnauz',gras:'Grasobern',kopf:'Schafkopf',chic:'Chic',bus:'Busfahrer',luing:'Luing'};
@@ -2617,7 +2642,9 @@ function apply(s,a,i){
     if(L.pl[s]&&L.pl[s].ai&&!S.net)return;
     if(a==='lr')lRoll(s);
     else if(a==='lp')lPass(s);
-    else if(a==='lx')lReveal(s);
+    else if(a==='lx')lReveal(s,i);
+    else if(a==='lm')lMit(s,false);
+    else if(a==='lmb')lMit(s,true);
     else if(a==='la')lAnn(s,i);
     else if(a==='ln'&&host)lNext();
     else if(a==='lagain'&&host&&L.phase==='over'){const h=L.hot;S.hv=null;lStart(S.net?rosterOf(L.pl):L.pl.map(q=>({n:q.n,ai:q.ai})),L.cfg,h)}
@@ -2660,6 +2687,8 @@ document.addEventListener('click',async e=>{
   else if(a==='lcc'){S.lcc=i;render()}
   else if(a==='lmode'){S.lmode=b.dataset.m==='verlierer'?'verlierer':'sieger';render()}
   else if(a==='llim'){if(S.net&&S.net.host&&!S.net.started){S.net.lim=cleanL({lim:i}).lim;S.llim=S.net.lim;sendLobby()}else S.llim=cleanL({lim:i}).lim;render()}
+  else if(a==='lxp'&&S.lu){S.luPick=S.lu.gid+':'+S.lu.tn;render()}
+  else if(a==='lxc'){S.luPick=null;render()}
   else if(a==='lunl'&&S.lu){S.luUnl=S.lu.gid+':'+S.lu.tn;render()}
   else if(a==='chot'){S.chot=!!i;S.pErr='';render()}
   else if(a==='chc'){S.chc=i;render()}
