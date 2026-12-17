@@ -99,6 +99,8 @@ input{font:inherit;font-size:16px;min-height:44px;border-radius:10px;border:2px 
 .pbox{background:var(--felt);border-radius:18px;padding:20px;max-width:460px;width:100%;max-height:90vh;overflow:auto;box-shadow:0 20px 50px #000c;text-align:center}
 .pbox h2{color:var(--gold);font-size:24px;margin-bottom:6px}
 .calc{border-collapse:collapse;margin:12px auto 0;font-size:16px;min-width:260px}.calc td{padding:4px 10px;text-align:left;border-bottom:1px solid #ffffff1a}.calc td+td{text-align:right;font-weight:700}.calc tr.sum td{border-top:2px solid var(--gold);border-bottom:0;color:var(--gold)}
+.pbox.wide{max-width:720px}.lwrap{overflow:auto;max-height:60vh;margin-top:8px}
+.list{border-collapse:collapse;font-size:14px;width:100%}.list th,.list td{padding:3px 6px;text-align:right;border-bottom:1px solid #ffffff14;white-space:nowrap}.list th{position:sticky;top:0;background:var(--felt)}.list .gl{text-align:left;white-space:normal;color:var(--muted)}.list tr.sum td{border-top:2px solid var(--gold);font-weight:700;color:var(--ink)}.list tr.sep td{text-align:left;color:var(--gold);font-weight:700;padding-top:10px}
 .kopts{display:flex;flex-direction:column;gap:8px;align-items:center;margin-top:8px}.kopts .btn{min-height:40px;padding:0 12px;font-size:15px}
 .krow{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;align-items:center}.krow>span{font-weight:700;min-width:84px;text-align:right;margin-right:4px}
 .switch.kt{align-items:center;font-size:15px;margin-top:4px}
@@ -390,7 +392,7 @@ function menu(){
    </article>
    <article class="tile"><h2>Grasobern</h2><p>Stichspiel zu viert mit 32 Karten, du gegen drei Computer. Meide den Stich mit dem Gras-Ober und den letzten Stich, oder sag Bettel oder Mord an.</p>
     <div class="row" style="justify-content:flex-start;margin-top:auto">${S.gg&&S.gg.phase!=='done'?'<button class="btn" data-act="gresume">Weiterspielen</button><button class="btn alt" data-act="gstart">Neues Spiel</button>':`<button class="btn" data-act="gstart">${S.gg?'Neues Spiel':'Spiel starten'}</button>`}</div></article>
-   <article class="tile"><h2>Schafkopf</h2><p>Zu viert mit dem bayerischen Blatt, du gegen drei Computer. Sauspiel, Solo und Wenz, dazu nach Wahl Geier, Farbwenz, Hochzeit und Ramsch.</p>
+   <article class="tile"><h2>Schafkopf</h2><p>Zu viert mit dem bayerischen Blatt, du gegen drei Computer. Sauspiel, Solo und Wenz, dazu nach Wahl Geier, Farbwenz und Hochzeit. Freies Spiel oder Turnier mit Plus-Minus-Liste.</p>
     ${kCfgUI(kcfg(),true)}
     <div class="row" style="justify-content:flex-start;margin-top:auto">${S.sk&&!S.net?'<button class="btn" data-act="kresume">Weiterspielen</button><button class="btn alt" data-act="kstart">Neues Spiel</button>':'<button class="btn" data-act="kstart">Spiel starten</button>'}</div></article>
    ${onlineTile()}
@@ -416,7 +418,8 @@ function menu(){
    <li><b>Unbekanntes Sauspiel:</b> Wer gesperrt ist und keine Sau rufen dürfte, darf eine Sau einer Farbe rufen, die er nicht hat.</li>
    <li><b>Hochzeit:</b> Wer genau einen Trumpf hat, bietet ihn an. Wer annimmt, bekommt ihn, gibt eine Karte zurück und spielt mit.</li>
    <li><b>Tout:</b> Wer ein Solo Tout ansagt, muss alle Stiche machen.</li>
-   <li><b>Ramsch:</b> Spielt keiner, wird geramscht (wenn eingestellt), sonst neu gegeben. Wer die meisten Augen hat, verliert.</li></ul>
+   <li><b>Spielt keiner:</b> je nach Einstellung Ramsch (wer die meisten Augen hat, verliert), neu mischen (der Nächste gibt) oder Kreuzspiel (die Spieler, die sich diagonal gegenübersitzen, spielen zusammen, Trumpf wie beim Sauspiel, zählt wie ein Sauspiel).</li></ul>
+   <h3>Turnier</h3><p>Nach den Regeln vom Schafkopfrennen: 32 Spiele oder 2 Runden zu 32, lange Karte, Rufspiel, Solo und Wenz, Farbwenz und Geier zuschaltbar. Gereizt wird Rufspiel – Farbwenz – Wenz – Solo, ein angesagtes Spiel kann nicht erhöht werden. Kein Kontra, kein Tout, keine Hochzeit. Spielt keiner, wird über Kreuz gespielt. Der Spieler ist mit 31 schneiderfrei, die Gegenspieler mit 30. Es werden Plus- und Minuspunkte geschrieben: Rufspiel je ±1, Schneider ±2, Schwarz ±3. Solo, Wenz, Farbwenz und Geier: Spieler ±6, jeder Gegner ∓2, Schneider 9/3, Schwarz 12/4. Sieger ist, wer am Ende die meisten Punkte hat, bei Gleichstand zählen die Punkte aus Runde 1, dann das Los.</p>
    <h3>Kontra und Re</h3><p>Die Gegenspieler dürfen bis zur ersten ausgespielten Karte Kontra geben. Die Spieler dürfen danach noch auf die erste oder zweite Karte Re geben. Beides verdoppelt.</p>
    <h3>Tarif</h3><p>Sauspiel 5, Solo (alle Arten) 10, Hochzeit 20. Schneider (Verlierer höchstens 30 Augen) +5, Schwarz (Verlierer ohne Stich) +10 statt Schneider, jeder Laufende +5 (ab 3, bei Wenz und Geier ab 2). Tout, Kontra und Re je ×2. Beim Sauspiel und bei der Hochzeit zahlt jeder Verlierer einem Gewinner, beim Solo zahlen bzw. bekommen alle drei Gegner. Ramsch: Der Verlierer zahlt jedem anderen 5, jede Jungfrau verdoppelt. Wer alle Stiche macht (Durchmarsch), gewinnt.</p>
   </details>`;
@@ -617,8 +620,11 @@ function gras(){
   return top+`<div class="opps opps3">${[1,2,3].map(k=>box((M+k)%4)).join('')}</div><div class="mid">${center}</div>`+me+quickBar()+`<ul class="log" aria-live="polite">${g.log.map(t=>`<li>${esc(t)}</li>`).join('')}</ul>`;
 }
 /* ===== Schafkopf ===== */
-const KDEF={karte:'lang',bid:'steigern',geier:true,fwenz:true,hochzeit:true,unbek:true,ramsch:true};
-const KOPT={geier:'Geier',fwenz:'Farbwenz',hochzeit:'Hochzeit',unbek:'Unbekanntes Sauspiel',ramsch:'Ramsch'};
+const KDEF={karte:'lang',bid:'steigern',geier:true,fwenz:true,hochzeit:true,unbek:true,nogame:'ramsch',t:0};
+const KOPT={geier:'Geier',fwenz:'Farbwenz',hochzeit:'Hochzeit',unbek:'Unbekanntes Sauspiel'};
+const KNOG={ramsch:'Ramsch',neu:'Neu mischen',kreuz:'Kreuzspiel'};
+// Turnier nach den Regeln vom Schafkopfrennen
+const KTURN={karte:'lang',bid:'erster',hochzeit:false,unbek:false,nogame:'kreuz'};
 function kcfg(){
   if(!S.skc){let o={};try{o=JSON.parse(localStorage.getItem('kr-sk')||'{}')}catch(e){}S.skc=cleanK(o)}
   return S.skc;
@@ -627,6 +633,8 @@ function cleanK(o){
   const c={...KDEF};if(!o||typeof o!=='object')return c;
   if(o.karte==='kurz')c.karte='kurz';if(o.bid==='erster')c.bid='erster';
   for(const k in KOPT)if(typeof o[k]==='boolean')c[k]=o[k];
+  if(o.nogame in KNOG)c.nogame=o.nogame;else if(o.ramsch===false)c.nogame='neu';
+  if(o.t===32||o.t===64)c.t=o.t;
   return c;
 }
 function saveK(){try{localStorage.setItem('kr-sk',JSON.stringify(S.skc))}catch(e){}}
@@ -641,7 +649,7 @@ const NTO=[0,1,2,3,7,4,5,6,8]; // Rang ohne Trumpf: 7er<8er<9er<U<O<K<10er<Sau (
 function kpow(c,G){
   const s=cs(c),r=cr(c),t=G.t;
   const oT=t!=='wenz'&&t!=='fwenz',uT=t!=='geier';
-  const ts=(t==='sau'||t==='hochzeit'||t==='ramsch')?2:(t==='solo'||t==='fwenz')?G.s:-1;
+  const ts=(t==='sau'||t==='hochzeit'||t==='ramsch'||t==='kreuz')?2:(t==='solo'||t==='fwenz')?G.s:-1;
   if(r===6&&oT)return 300+(3-s);
   if(r===5&&uT)return 200+(3-s);
   const o=NTO[r]+1;
@@ -651,16 +659,16 @@ const ktr=(c,G)=>kpow(c,G)>=100;
 const keff=(c,G)=>ktr(c,G)?4:cs(c);
 function kname(G){
   if(!G)return '';
-  const x={sau:`Sauspiel auf die ${SN[G.s]}-Sau`,hochzeit:'Hochzeit',solo:`${SN[G.s]}-Solo`,wenz:'Wenz',fwenz:`${SN[G.s]}-Farbwenz`,geier:'Geier',ramsch:'Ramsch'}[G.t];
+  const x={sau:`${S.sk&&S.sk.cfg.t?'Rufspiel':'Sauspiel'} auf die ${SN[G.s]}-Sau`,hochzeit:'Hochzeit',solo:`${SN[G.s]}-Solo`,wenz:'Wenz',fwenz:`${SN[G.s]}-Farbwenz`,geier:'Geier',ramsch:'Ramsch',kreuz:'Kreuzspiel'}[G.t];
   return x+(G.tout?' Tout':'');
 }
-function kshort(G){return {sau:`Sauspiel (${SN[G.s]})`,hochzeit:'Hochzeit',solo:`${SN[G.s]}-Solo`,wenz:'Wenz',fwenz:`${SN[G.s]}-Farbwenz`,geier:'Geier',ramsch:'Ramsch'}[G.t]+(G.tout?' Tout':'')}
+function kshort(G){return {sau:`${S.sk&&S.sk.cfg.t?'Rufspiel':'Sauspiel'} (${SN[G.s]})`,hochzeit:'Hochzeit',solo:`${SN[G.s]}-Solo`,wenz:'Wenz',fwenz:`${SN[G.s]}-Farbwenz`,geier:'Geier',ramsch:'Ramsch',kreuz:'Kreuzspiel'}[G.t]+(G.tout?' Tout':'')}
 const kdeck=cfg=>[...Array(36).keys()].filter(c=>cr(c)>=(cfg.karte==='kurz'?3:1));
 const kHS=g=>g.cfg.karte==='kurz'?6:8;
 function ksort(h,G=SAUG){return h.sort((a,b)=>{const k=c=>ktr(c,G)?1000+kpow(c,G):(3-cs(c))*20+kpow(c,G);return k(b)-k(a)})}
 const kpos=(g,p)=>(p-g.dealer+3)%4;
 const kdec=code=>({t:KT[Math.floor(code%100/10)],s:code%10,tout:code>=100});
-function krank(G,cfg){return G.t==='sau'?1:G.t==='hochzeit'?2:3+(G.tout&&cfg.bid==='steigern'?.5:0)}
+function krank(G,cfg){if(cfg.t)return {sau:1,fwenz:2,wenz:3,geier:3,solo:4}[G.t]||1;return G.t==='sau'?1:G.t==='hochzeit'?2:3+(G.tout&&cfg.bid==='steigern'?.5:0)}
 function kCalls(h,cfg){
   const ok=[0,1,3].filter(s=>!h.includes(s*9+8)&&h.some(c=>cs(c)===s&&cr(c)!==5&&cr(c)!==6));
   if(ok.length||!cfg.unbek)return ok;
@@ -672,11 +680,12 @@ function kOptions(p){
   for(const s of kCalls(h,cfg))if(okR({t:'sau'}))out.push(10+s);
   if(cfg.hochzeit&&h.filter(c=>ktr(c,SAUG)).length===1&&okR({t:'hochzeit'}))out.push(20);
   const solo=[[3,[0,1,2,3]],[4,[0]]];if(cfg.fwenz)solo.push([5,[0,1,2,3]]);if(cfg.geier)solo.push([6,[0]]);
-  for(const [t,ss] of solo)for(const s of ss){if(okR({t:KT[t]}))out.push(t*10+s);if(okR({t:KT[t],tout:true}))out.push(100+t*10+s)}
+  for(const [t,ss] of solo)for(const s of ss){if(okR({t:KT[t]}))out.push(t*10+s);if(!cfg.t&&okR({t:KT[t],tout:true}))out.push(100+t*10+s)}
   return out;
 }
 function kStart(roster=localRoster(3),cfg=kcfg()){
-  S.sk={pl:roster.map(r=>({n:r.n,ai:r.ai,id:r.id,dropped:r.dropped,pts:0})),dealer:Math.random()*4|0,round:0,log:[],gid:Math.random().toString(36).slice(2),cfg:cleanK(cfg)};
+  S.sk={pl:roster.map(r=>({n:r.n,ai:r.ai,id:r.id,dropped:r.dropped,pts:0})),dealer:Math.random()*4|0,round:0,log:[],gid:Math.random().toString(36).slice(2),cfg:cleanK(cfg),hist:[],lot:[0,1,2,3].map(()=>Math.random())};
+  if(S.sk.cfg.t)Object.assign(S.sk.cfg,KTURN);
   S.scr='kopf';kDeal();
 }
 function kDeal(){
@@ -712,7 +721,8 @@ function kAfterBid(){
 }
 function kNobody(){
   const g=KG();
-  if(g.cfg.ramsch){klog('Keiner spielt: Ramsch!');return kPlayStart({t:'ramsch'})}
+  if(g.cfg.nogame==='ramsch'){klog('Keiner spielt: Ramsch!');return kPlayStart({t:'ramsch'})}
+  if(g.cfg.nogame==='kreuz'){klog(`Keiner spielt: Kreuzspiel! ${kn(0)} und ${kn(2)} gegen ${kn(1)} und ${kn(3)}.`);return kPlayStart({t:'kreuz'})}
   g.phase='redeal';klog('Keiner spielt. Zammgschmissn, neu geben.');render();
 }
 function kHz(p,yes){
@@ -733,14 +743,14 @@ function kGive(p,c){
 function kPlayStart(G){
   const g=KG();g.game=G;g.hands.forEach(h=>ksort(h,G));g.orig=g.hands.map(h=>h.slice());
   Object.assign(g,{phase:'play',cur:(g.dealer+1)%4,trick:[],no:0,cards:0,hzAt:null});
-  if(G.t!=='ramsch')klog(`${kn(G.p)} spielt ${kname(G)}.${G.unbek?' (unbekannt)':''}`);
+  if(G.t!=='ramsch'&&G.t!=='kreuz')klog(`${kn(G.p)} spielt ${kname(G)}.${G.unbek?' (unbekannt)':''}`);
   klog(`${kn(g.cur)} kommt raus.`);
   // Computer-Gegner überlegen, ob sie Kontra geben
   if(G.t!=='ramsch')for(let i=0;i<4;i++)if(g.pl[i].ai&&kCanK(i)&&aiKontra(i)){kKontra(i);break}
   render();
 }
-const kParty=p=>{const G=KG().game;return !!G&&G.t!=='ramsch'&&(p===G.p||p===G.partner)};
-function kCanK(p){const g=KG();return g.phase==='play'&&g.game&&g.game.t!=='ramsch'&&g.kontra==null&&g.cards<=1&&!kParty(p)}
+const kParty=p=>{const G=KG().game;return !!G&&G.t!=='ramsch'&&G.t!=='kreuz'&&(p===G.p||p===G.partner)};
+function kCanK(p){const g=KG();return g.phase==='play'&&!g.cfg.t&&g.game&&g.game.t!=='ramsch'&&g.game.t!=='kreuz'&&g.kontra==null&&g.cards<=1&&!kParty(p)}
 function kCanRe(p){const g=KG();return g.phase==='play'&&g.kontra!=null&&g.re==null&&g.cards-g.kAt<=2&&kParty(p)}
 function kKontra(p){
   const g=KG();g.kontra=p;g.kAt=g.cards;g.said[p]='Kontra!';fx(g,'klopf');klog(`${kn(p)} gibt Kontra!`);
@@ -786,7 +796,7 @@ function kCollect(){
 }
 function kLauf(G,g){
   const T=kdeck(g.cfg).filter(c=>ktr(c,G)).sort((a,b)=>kpow(b,G)-kpow(a,G));
-  const who=c=>g.orig.findIndex(h=>h.includes(c)),side=i=>kParty(i);
+  const who=c=>g.orig.findIndex(h=>h.includes(c)),side=i=>G.t==='kreuz'?i%2:kParty(i);
   const first=side(who(T[0]));let n=0;
   for(const c of T){if(side(who(c))!==first)break;n++}
   return n>=((G.t==='wenz'||G.t==='geier')?2:3)?n:0;
@@ -807,30 +817,47 @@ function kEnd(){
     }
     lines.push(['Wert pro Spieler',String(v)]);
   }else{
-    const P=[0,1,2,3].filter(kParty),O=[0,1,2,3].filter(i=>!kParty(i));
+    const kr=G.t==='kreuz',tu=g.cfg.t;
+    const P=kr?[0,2]:[0,1,2,3].filter(kParty),O=kr?[1,3]:[0,1,2,3].filter(i=>!kParty(i));
     const aP=augs(P.flatMap(i=>g.won[i])),aO=120-aP,tP=P.reduce((x,i)=>x+g.tricks[i],0),tO=O.reduce((x,i)=>x+g.tricks[i],0);
-    const win=G.tout?tO===0:aP>=61;
-    const base=G.t==='sau'?5:G.t==='hochzeit'?20:10,lauf=kLauf(G,g);
-    lines.push([`Grundtarif ${G.t==='sau'?'Sauspiel':G.t==='hochzeit'?'Hochzeit':'Solo'}`,String(base)]);v=base;
-    if(!G.tout){
-      const loserA=win?aO:aP,loserT=win?tO:tP;
-      if(loserT===0){lines.push(['Schwarz','+10']);v+=10}
-      else if(loserA<=30){lines.push(['Schneider','+5']);v+=5}
+    const nP=P.map(kn).join(' und '),nO=O.map(kn).join(' und ');
+    augTxt=kr?`${nP}: ${aP} Augen · ${nO}: ${aO} Augen`:`${nP}: ${aP} Augen · Gegner: ${aO} Augen${G.tout?` · Stiche der Gegner: ${tO}`:''}`;
+    if(kr&&aP===60){title='Kreuzspiel 60 zu 60: unentschieden.';lines.push(['Gleichstand','0']);v=0}
+    else{
+      const win=G.tout?tO===0:aP>=61,loserA=win?aO:aP,loserT=win?tO:tP;
+      // Spieler ist mit 31 schneiderfrei, Nichtspieler schon mit 30
+      const schwarz=!G.tout&&loserT===0,schneider=!G.tout&&!schwarz&&(kr?loserA<=30:win?aO<=29:aP<=30);
+      const solo=P.length===1,kind=solo?'Solo':kr?'Kreuzspiel':G.t==='hochzeit'?'Hochzeit':tu?'Rufspiel':'Sauspiel';
+      if(tu){
+        const lvl=schwarz?3:schneider?2:1;v=solo?lvl+1:lvl;
+        lines.push([`${kind}${schwarz?' Schwarz':schneider?' Schneider':''}`,solo?`Spieler ${win?'+':'−'}${3*v}`:`Gewinner je +${v}`]);
+        lines.push([solo?'Gegner je':'Verlierer je',solo?`${win?'−':'+'}${v}`:`−${v}`]);
+      }else{
+        const base=G.t==='hochzeit'?20:solo?10:5,lauf=kLauf(G,g);
+        lines.push([`Grundtarif ${kind}`,String(base)]);v=base;
+        if(schwarz){lines.push(['Schwarz','+10']);v+=10}
+        else if(schneider){lines.push(['Schneider','+5']);v+=5}
+        if(lauf){lines.push([`${lauf} Laufende × 5`,'+'+lauf*5]);v+=lauf*5}
+        if(G.tout){lines.push(['Tout','×2']);v*=2}
+        if(g.kontra!=null){lines.push(['Kontra','×2']);v*=2}
+        if(g.re!=null){lines.push(['Re','×2']);v*=2}
+        lines.push(['Wert pro Spieler',String(v)]);
+      }
+      for(const i of P)d[i]=(win?1:-1)*(solo?3*v:v);
+      for(const i of O)d[i]=(win?-1:1)*v;
+      title=kr?`${win?nP:nO} gewinnen das Kreuzspiel.`:`${nP} ${solo?(win?'gewinnt':'verliert'):(win?'gewinnen':'verlieren')} ${G.t==='sau'?(tu?'das Rufspiel':'das Sauspiel'):G.t==='hochzeit'?'die Hochzeit':(G.t==='solo'?'das ':'den ')+kname(G)}.`;
     }
-    if(lauf){lines.push([`${lauf} Laufende × 5`,'+'+lauf*5]);v+=lauf*5}
-    if(G.tout){lines.push(['Tout','×2']);v*=2}
-    if(g.kontra!=null){lines.push(['Kontra','×2']);v*=2}
-    if(g.re!=null){lines.push(['Re','×2']);v*=2}
-    lines.push(['Wert pro Spieler',String(v)]);
-    const solo=P.length===1;
-    for(const i of P)d[i]=(win?1:-1)*(solo?3*v:v);
-    for(const i of O)d[i]=(win?-1:1)*v;
-    const who=P.map(kn).join(' und ');
-    title=`${who} ${solo?(win?'gewinnt':'verliert'):(win?'gewinnen':'verlieren')} ${G.t==='sau'?'das Sauspiel':G.t==='hochzeit'?'die Hochzeit':(G.t==='solo'?'das ':'den ')+kname(G)}.`;
-    augTxt=`${who}: ${aP} Augen · Gegner: ${aO} Augen${G.tout?` · Stiche der Gegner: ${tO}`:''}`;
   }
   g.pl.forEach((q,i)=>q.pts+=d[i]);
-  g.res={title:du(title),augTxt,lines,d};g.phase='done';klog(title);render();
+  g.hist.push({l:G.t==='ramsch'||G.t==='kreuz'?kname(G):`${kn(G.p)}: ${kshort(G)}`,d:d.slice()});
+  const T=g.cfg.t,n=g.hist.length;
+  if(T===64&&n===32)g.r1=g.pl.map(q=>q.pts);
+  if(T&&n>=T){
+    g.over=true;
+    g.rank=[0,1,2,3].sort((a,b)=>g.pl[b].pts-g.pl[a].pts||(g.r1?g.r1[b]-g.r1[a]:0)||g.lot[b]-g.lot[a]);
+    klog(`Turnier beendet. ${kn(g.rank[0])} gewinnt mit ${g.pl[g.rank[0]].pts>0?'+':''}${g.pl[g.rank[0]].pts} Punkten.`);
+  }
+  g.res={title:du(title),augTxt,lines,d,no:n};g.phase='done';klog(title);render();
 }
 function kNext(){const g=KG();g.dealer=(g.dealer+1)%4;kDeal()}
 
@@ -856,7 +883,7 @@ function aiGive(){const g=KG(),p=g.hzAcc,L=kGiveOk(p);kGive(p,L.reduce((a,b)=>au
 function aiKontra(p){const g=KG(),r=kEval(g.hands[p],g.game);return r.n>=Math.round(5*kHS(g)/8)&&r.x>=11*kHS(g)/8&&Math.random()<.7}
 function aiRe(p){const g=KG(),r=kEval(g.hands[p],g.game);return r.x>=15*kHS(g)/8}
 function kFriends(p){
-  const G=KG().game;if(!G||G.t==='ramsch')return [];
+  const G=KG().game;if(!G||G.t==='ramsch')return [];if(G.t==='kreuz')return [(p+2)%4];
   if(SOLOS.includes(G.t))return p===G.p?[]:[0,1,2,3].filter(i=>i!==p&&i!==G.p);
   if(p===G.p)return G.known?[G.partner]:[];
   if(p===G.partner)return [G.p];
@@ -897,11 +924,17 @@ function aiKCard(){
 
 /* Darstellung Schafkopf */
 function kCfgUI(cfg,edit){
-  if(!edit)return `<p class="sub" style="text-align:left">${cfg.karte==='kurz'?'Kurze Karte (24)':'Lange Karte (32)'} · ${cfg.bid==='erster'?'1. ist 1. (ohne Steigern)':'Mit Steigern'} · Sauspiel, Solo, Wenz${Object.keys(KOPT).filter(k=>cfg[k]).map(k=>', '+KOPT[k]).join('')}</p>`;
-  const seg=(k,l,o)=>`<label>${l}</label><div class="seg">${o.map(([v,t])=>`<button data-act="kcfg" data-k="${k}" data-v="${v}" aria-pressed="${cfg[k]===v}" style="padding:0 12px">${t}</button>`).join('')}</div>`;
-  return seg('karte','Karten',[['lang','Lange Karte (32)'],['kurz','Kurze Karte (24)']])
+  const T=cfg.t,games=[['sau','Rufspiel'],...(cfg.fwenz?[['fw','Farbwenz']]:[]),['w','Wenz'],...(cfg.geier?[['g','Geier']]:[]),['s','Solo']];
+  const turnTxt=`Turnier mit ${T===64?'2 Runden zu 32':'32'} Spielen nach den Regeln vom Schafkopfrennen: lange Karte, gereizt ${games.map(x=>x[1]).join(' – ')}${cfg.geier?' (Geier wie Wenz)':''}, angesagt ist angesagt. Kein Kontra, kein Tout. Spielt keiner, wird über Kreuz gespielt. Alle starten bei 0, gezählt wird automatisch.`;
+  if(!edit)return `<p class="sub" style="text-align:left">${T?esc(turnTxt):`${cfg.karte==='kurz'?'Kurze Karte (24)':'Lange Karte (32)'} · ${cfg.bid==='erster'?'1. ist 1. (ohne Steigern)':'Mit Steigern'} · Sauspiel, Solo, Wenz${Object.keys(KOPT).filter(k=>cfg[k]).map(k=>', '+KOPT[k]).join('')} · Spielt keiner: ${KNOG[cfg.nogame]}`}</p>`;
+  const seg=(k,l,o)=>`<label>${l}</label><div class="seg">${o.map(([v,t])=>`<button data-act="kcfg" data-k="${k}" data-v="${v}" aria-pressed="${String(cfg[k])===String(v)}" style="padding:0 12px">${t}</button>`).join('')}</div>`;
+  const tog=ks=>`<div class="seg">${ks.map(k=>`<button data-act="kcfg" data-k="${k}" aria-pressed="${!!cfg[k]}" style="padding:0 12px">${KOPT[k]}</button>`).join('')}</div>`;
+  let h=seg('t','Modus',[[0,'Freies Spiel'],[32,'Turnier 32 Spiele'],[64,'Turnier 2 × 32']]);
+  if(T)return h+`<p class="sub" style="margin:0">${esc(turnTxt)}</p><p class="sub" style="margin:0">Wertung: Rufspiel je ±1, Schneider ±2, Schwarz ±3. Solo, Wenz${cfg.fwenz?', Farbwenz':''}${cfg.geier?', Geier':''}: Spieler ±6, je Gegner ∓2 (Schneider 9/3, Schwarz 12/4).</p><label>Dazu</label>`+tog(['fwenz','geier']);
+  return h+seg('karte','Karten',[['lang','Lange Karte (32)'],['kurz','Kurze Karte (24)']])
    +seg('bid','Ansagen',[['steigern','Mit Steigern'],['erster','1. ist 1.']])
-   +`<label>Spiele</label><p class="sub" style="margin:0">Immer dabei: Sauspiel, Solo, Wenz. Dazu:</p><div class="seg">${Object.keys(KOPT).map(k=>`<button data-act="kcfg" data-k="${k}" aria-pressed="${!!cfg[k]}" style="padding:0 12px">${KOPT[k]}</button>`).join('')}</div>`;
+   +`<label>Spiele</label><p class="sub" style="margin:0">Immer dabei: Sauspiel, Solo, Wenz. Dazu:</p>`+tog(Object.keys(KOPT))
+   +seg('nogame','Wenn keiner spielt',Object.entries(KNOG));
 }
 const KCODES=[[1,'Sauspiel',[0,1,3],s=>SN[s]+'-Sau'],[2,'Hochzeit',[0],()=>'Hochzeit'],[3,'Solo',[0,1,2,3],s=>SN[s]],[4,'Wenz',[0],()=>'Wenz'],[5,'Farbwenz',[0,1,2,3],s=>SN[s]],[6,'Geier',[0],()=>'Geier']];
 function kBidUI(M){
@@ -917,14 +950,36 @@ function kBidUI(M){
 function kPop(g,M){
   if(g.phase!=='done'||S.kHide===g.gid+g.round)return '';
   const r=g.res,rows=g.pl.map((q,i)=>`<tr><td>${esc(q.n)}</td><td class="${r.d[i]>0?'pos':r.d[i]<0?'neg':''}">${r.d[i]>0?'+':''}${r.d[i]}</td><td><b>${q.pts}</b></td></tr>`).join('');
-  return `<div class="pop" role="dialog" aria-modal="true" aria-labelledby="poph"><div class="pbox"><h2 id="poph">${esc(r.title)}</h2><p class="sub">${esc(r.augTxt)}</p>
+  return `<div class="pop" role="dialog" aria-modal="true" aria-labelledby="poph"><div class="pbox">${g.cfg.t?`<p class="sub" style="margin:0 0 4px">Spiel ${r.no} von ${g.cfg.t}</p>`:''}<h2 id="poph">${esc(r.title)}</h2><p class="sub">${esc(r.augTxt)}</p>
    <table class="calc">${r.lines.map(([a,b],i)=>`<tr${i===r.lines.length-1?' class="sum"':''}><td>${esc(a)}</td><td>${esc(b)}</td></tr>`).join('')}</table>
    <table class="score"><tr><th>Spieler</th><th>Spiel</th><th>Gesamt</th></tr>${rows}</table>
-   <div class="row" style="margin-top:12px">${isHost()?'<button class="btn" data-act="knext">Nächstes Spiel</button>':''}<button class="btn alt" data-act="kpop">Tisch ansehen</button></div>${isHost()?'':waitHost()}</div></div>`;
+   <div class="row" style="margin-top:12px">${isHost()?`<button class="btn" data-act="knext">${g.over?'Endwertung':'Nächstes Spiel'}</button>`:''}<button class="btn alt" data-act="klist">Liste</button><button class="btn alt" data-act="kpop">Tisch ansehen</button></div>${isHost()?'':waitHost()}</div></div>`;
+}
+const pm=x=>x>0?'+'+x:x<0?'−'+(-x):'0';
+function kList(g){
+  if(!S.kList)return '';
+  const T=g.cfg.t,head=`<tr><th>#</th><th>Spiel</th>${g.pl.map(q=>`<th>${esc(q.n)}</th>`).join('')}</tr>`;
+  let rows='';
+  g.hist.forEach((h,i)=>{
+    if(T===64&&i===32)rows+=`<tr class="sep"><td colspan="6">Runde 2</td></tr>`;
+    rows+=`<tr><td>${i+1}</td><td class="gl">${esc(h.l)}</td>${h.d.map(x=>`<td class="${x>0?'pos':x<0?'neg':''}">${pm(x)}</td>`).join('')}</tr>`;
+  });
+  const sum=`<tr class="sum"><td></td><td class="gl">Summe</td>${g.pl.map(q=>`<td>${pm(q.pts)}</td>`).join('')}</tr>`+(g.r1?`<tr><td></td><td class="gl">davon Runde 1</td>${g.r1.map(x=>`<td>${pm(x)}</td>`).join('')}</tr>`:'');
+  return `<div class="pop" role="dialog" aria-modal="true" aria-labelledby="lsth"><div class="pbox wide"><h2 id="lsth">Liste</h2><p class="sub">${T?`Turnier: ${g.hist.length} von ${T} Spielen${T===64?' (2 Runden zu 32)':''}`:`${g.hist.length} Spiele`} · Quersumme ${g.pl.reduce((x,q)=>x+q.pts,0)}</p>
+    <div class="lwrap"><table class="list">${head}${rows||'<tr><td colspan="6">Noch kein Spiel gewertet.</td></tr>'}${sum}</table></div>
+    <div class="row" style="margin-top:12px"><button class="btn" data-act="klist">Schließen</button></div></div></div>`;
+}
+function kFinal(g,M){
+  if(g.phase!=='final'||S.kHide===g.gid+'F')return '';
+  const r=g.rank,rows=r.map((i,k)=>`<tr><td>${k+1}.</td><td style="text-align:left">${esc(g.pl[i].n)}</td><td class="${g.pl[i].pts>0?'pos':g.pl[i].pts<0?'neg':''}"><b>${pm(g.pl[i].pts)}</b></td>${g.r1?`<td>${pm(g.r1[i])}</td>`:''}</tr>`).join('');
+  return `<div class="pop" role="dialog" aria-modal="true" aria-labelledby="finh"><div class="pbox"><h2 id="finh">Turnier beendet</h2><p class="sub">${esc(g.pl[r[0]].n)} gewinnt das Turnier.</p>
+    <table class="score"><tr><th>Platz</th><th style="text-align:left">Spieler</th><th>Punkte</th>${g.r1?'<th>Runde 1</th>':''}</tr>${rows}</table>
+    <p class="sub">Bei Punktgleichheit zählen die Punkte aus Runde 1, danach das Los.</p>
+    <div class="row" style="margin-top:12px">${isHost()?'<button class="btn" data-act="kagain">Neues Turnier</button>':''}<button class="btn alt" data-act="klist">Liste</button><button class="btn alt" data-act="kfin">Tisch ansehen</button></div>${isHost()?'':waitHost()}</div></div>`;
 }
 function kopf(){
   const g=KG(),M=M_(),my=g.phase==='play'&&!g.full&&g.cur===M,G=g.game;
-  const top=topBar('Schafkopf','Spiel '+g.round);
+  const T=g.cfg.t,top=topBar('Schafkopf',T?`Turnier ${Math.min(g.hist.length+(g.phase==='done'||g.phase==='final'?0:1),T)}/${T}`:'Spiel '+g.round);
   const kv=S.net&&!S.net.host?(g.kv||{}):{k:kCanK(M),r:kCanRe(M)};
   const tags=i=>`${i===g.dealer?'<span class="tag">Geber</span>':''}${G&&G.t!=='ramsch'&&G.p===i?`<span class="tag">${esc(kshort(G))}</span>`:''}${G&&G.known&&G.partner===i?'<span class="tag">Partner</span>':''}${g.kontra===i?'<span class="tag">Kontra</span>':''}${g.re===i?'<span class="tag">Re</span>':''}`;
   const on=i=>(g.phase==='bid'&&g.at===i)||(g.phase==='hz'&&g.hzAt===i)||(g.phase==='hzgive'&&g.hzAcc===i)||(g.phase==='play'&&!g.full&&g.cur===i);
@@ -946,18 +1001,20 @@ function kopf(){
     const w=g.trick.length?kWin().p:null;
     const seat=p=>{const t=show.find(x=>x.p===p);return `<div class="seat${g.full&&w===p?' win':''}" style="grid-area:${'bltr'[(p-M+4)%4]}">${t?card(t.c):card(null)}<span>${esc(kn(p))}</span></div>`};
     const kbtn=kv.k?'<button class="btn" data-act="kk">Kontra!</button>':kv.r?'<button class="btn" data-act="kr">Re!</button>':'';
-    center=`<p class="msg">${g.phase==='done'?esc(g.res.title):my?'Du bist dran.':g.full?esc(kn(w))+' macht den Stich.':esc(kn(g.cur))+' ist dran …'}</p>
+    center=`<p class="msg">${g.phase==='final'?'Turnier beendet.':g.phase==='done'?esc(g.res.title):my?'Du bist dran.':g.full?esc(kn(w))+' macht den Stich.':esc(kn(g.cur))+' ist dran …'}</p>
       <div class="trick">${[0,1,2,3].map(seat).join('')}<div style="grid-area:c;color:var(--muted);font-size:14px">Stich ${Math.min(g.no+(g.phase==='done'?0:1),kHS(g))}/${kHS(g)}</div></div>
-      <p class="sub">${G.t==='ramsch'?'Ramsch: Wer die meisten Augen hat, verliert.':esc(kn(G.p))+' spielt '+esc(kname(G))+(G.known&&G.partner!=null?' mit '+esc(kn(G.partner)):'')+'.'}${g.kontra!=null?' Kontra'+(g.re!=null?' und Re':'')+'.':''}</p>
+      <p class="sub">${du(G.t==='ramsch'?'Ramsch: Wer die meisten Augen hat, verliert.':G.t==='kreuz'?`Kreuzspiel: ${esc(kn(0))} und ${esc(kn(2))} gegen ${esc(kn(1))} und ${esc(kn(3))}.`:esc(kn(G.p))+' spielt '+esc(kname(G))+(G.known&&G.partner!=null?' mit '+esc(kn(G.partner)):'')+'.')}${g.kontra!=null?' Kontra'+(g.re!=null?' und Re':'')+'.':''}</p>
       ${kbtn?`<div class="row">${kbtn}</div>`:''}
-      ${g.phase==='done'?`<div class="row">${isHost()?'<button class="btn" data-act="knext">Nächstes Spiel</button>':''}<button class="btn alt" data-act="kpopo">Abrechnung</button></div>`:''}`;
+      ${g.phase==='done'?`<div class="row">${isHost()?`<button class="btn" data-act="knext">${g.over?'Endwertung':'Nächstes Spiel'}</button>`:''}<button class="btn alt" data-act="kpopo">Abrechnung</button></div>`:''}
+      ${g.phase==='final'?`<div class="row">${isHost()?'<button class="btn" data-act="kagain">Neues Turnier</button>':''}<button class="btn alt" data-act="kfino">Endwertung</button></div>`:''}
+      <div class="row"><button class="btn alt" data-act="klist">Liste</button></div>`;
   }
   const L=my?kLegal(M):[];
   const hint=my?(L.length<g.hands[M].length?'Hell markierte Karten sind erlaubt.':'Tippe eine Karte an, um sie zu spielen.'):'';
   const hand=g.hands[M].map(c=>card(c,my?{act:'kc',i:c,dis:!L.includes(c)}:give.length?{act:'kgive',i:c,dis:!give.includes(c)}:{})).join('');
   const me=`<div class="me${on(M)?' on':''}">${bub(g.pl[M].n)}<div><b>${esc(g.pl[M].n)}</b>${tags(M)} · <b>${g.pl[M].pts}</b> Punkte · ${g.tricks[M]} Stiche${g.said[M]?' · '+esc(g.said[M]):''}</div>
     <div class="hand8">${hand}</div><p class="hint">${hint}</p></div>`;
-  return top+`<div class="opps opps3">${[1,2,3].map(k=>box((M+k)%4)).join('')}</div><div class="mid">${center}</div>`+me+`<ul class="log" aria-live="polite">${g.log.map(t=>`<li>${esc(t)}</li>`).join('')}</ul>`+kPop(g,M);
+  return top+`<div class="opps opps3">${[1,2,3].map(k=>box((M+k)%4)).join('')}</div><div class="mid">${center}</div>`+me+`<ul class="log" aria-live="polite">${g.log.map(t=>`<li>${esc(t)}</li>`).join('')}</ul>`+kPop(g,M)+kFinal(g,M)+kList(g);
 }
 
 /* ===== Online-Spiel (PeerJS) ===== */
@@ -1353,6 +1410,9 @@ function checkToast(){
     else if(r.k==='Schnauz'&&r.p===M)msg=['Schnauz!','win','Oanadreißge. Du hast gwunna!'];
     else if(!g.pl[M].out&&r.sc[M]!=null&&r.sc[M]===Math.max(...Object.values(r.sc)))msg=['Du hast gwunna!','win','De Rundn ghört dir.'];
     else if(!g.pl[M].out&&r.sc[M]!=null)msg=['Glück ghabt!','info','Heid zahlt wer anders.'];
+  }else if(S.scr==='kopf'&&S.sk&&S.sk.phase==='final'){
+    const g=S.sk,M=M_(),pl=g.rank.indexOf(M);key='KF'+g.gid;
+    msg=pl===0?['Du hast gwunna!','win','Turniersieger!']:['Du hast valoan, du Pfeife!','lose',`Platz ${pl+1}. ${g.pl[g.rank[0]].n} hat gwunna.`];
   }else if(S.scr==='kopf'&&S.sk&&S.sk.phase==='done'&&S.sk.res){
     const g=S.sk,d=g.res.d[M_()];key='K'+g.gid+g.round;
     msg=d>0?['Du hast gwunna!','win',`+${d} Punkte`]:d<0?['Du hast valoan, du Pfeife!','lose',`${d} Punkte`]:null;
@@ -1502,7 +1562,8 @@ function apply(s,a,i){
     else if(a==='kc'&&k.phase==='play'&&!k.full&&k.cur===s&&kLegal(s).includes(n))kPlay(s,n);
     else if(a==='kk'&&kCanK(s)){kKontra(s);render()}
     else if(a==='kr'&&kCanRe(s)){kRe(s);render()}
-    else if(a==='knext'&&host&&k.phase==='done'){S.kHide=null;kNext()}
+    else if(a==='knext'&&host&&k.phase==='done'){S.kHide=null;if(k.over){k.phase='final';klog('Endwertung.');render()}else kNext()}
+    else if(a==='kagain'&&host&&k.phase==='final'){S.kHide=null;kStart(S.net?rosterOf(k.pl):k.pl.map(q=>({n:q.n,ai:q.ai})),k.cfg)}
   }else if(S.scr==='gras'&&q){
     if(a==='say'&&q.phase==='announce'&&q.at===s&&[0,1,2].includes(i)&&!(i===1&&q.best))gSay(s,[null,'bettel','mord'][i]);
     else if(a==='g'&&q.phase==='play'&&!q.full&&q.cur===s&&legal(s).includes(i))gPlay(s,i);
@@ -1520,14 +1581,16 @@ document.addEventListener('click',async e=>{
   else if(a==='nmode'&&S.net&&S.net.host&&!S.net.started){S.net.smode=b.dataset.m==='verlierer'?'verlierer':'sieger';S.smode=S.net.smode;sendLobby();render()}
   else if(a==='start'&&!S.net){S.scr='game';newGame()}
   else if(a==='gstart'&&!S.net)gStart();
-  else if(a==='kstart'&&!S.net){S.kHide=null;kStart()}
+  else if(a==='kstart'&&!S.net){S.kHide=null;S.kList=false;kStart()}
   else if(a==='kresume'){S.scr='kopf';render()}
   else if(a==='kpop'){S.kHide=S.sk&&S.sk.gid+S.sk.round;render()}
-  else if(a==='kpopo'){S.kHide=null;render()}
+  else if(a==='kpopo'||a==='kfino'){S.kHide=null;render()}
+  else if(a==='kfin'){S.kHide=S.sk&&S.sk.gid+'F';render()}
+  else if(a==='klist'){S.kList=!S.kList;render()}
   else if(a==='ktout'){S.ktout=!S.ktout;render()}
   else if(a==='kcfg'){
     const lob=S.net&&S.net.host&&!S.net.started,c=lob?S.net.skc:kcfg(),k=b.dataset.k,v=b.dataset.v;
-    if(k in KOPT)c[k]=!c[k];else if(k==='karte'||k==='bid')c[k]=v;
+    if(k in KOPT)c[k]=!c[k];else if(k==='karte'||k==='bid'||k==='nogame')c[k]=v;else if(k==='t')c.t=+v;
     const cl=cleanK(c);if(lob){S.net.skc=cl;sendLobby()}S.skc={...cl};saveK();render();
   }
   else if(a==='resume'){S.scr='game';render()}
