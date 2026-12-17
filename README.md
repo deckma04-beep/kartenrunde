@@ -102,12 +102,15 @@ Verliert jemand die Verbindung, spielt der Computer für ihn weiter, bis er wied
 - „Rufen“ öffnet die Kurzrufe (Schneller!, A geh weida!, Gruzefix!, Danksche!, I hab ned bastard gsagt du bastard!, Hosn obi, bippi aussa!, Papi Pap Cruised!, Gabelstapler Wwwwww!, Bist du hässlich!, Lääämmiii!, Deckeeeeeeeer!, Das war weniger wie nix!). Sie werden bei allen am Tisch laut abgespielt.
 - Unter Einstellungen → „Deine Kurzrufe“ nimmt jeder seine Rufe mit der eigenen Stimme auf. Am Tisch kommt immer die Stimme des Gastgebers, egal wer den Ruf drückt. Hat der Gastgeber einen Ruf nicht eingesprochen, kommt die Aufnahme des Rufers (oder eines anderen am Tisch). Gibt es gar keine Aufnahme, liest die Computerstimme vor.
 - Die Aufnahmen liegen nur im Browser, in dem sie eingesprochen wurden. Mit „Aufnahmen sichern“ speichert man sie als Datei, mit „Aufnahmen laden“ holt man sie in einem anderen Browser oder auf einem neuen Handy zurück.
-- Über das Zahnrad (Einstellungen) schaltet jeder auf seinem Gerät den Ton ein oder aus: Mischen, Kartengeräusche, Klopfen und Kurzrufe.
+- Über das Zahnrad (Einstellungen) stellt jeder auf seinem Gerät drei Bereiche getrennt ein, jeweils mit Schalter und Lautstärkeregler: **Zwischenrufe** (Kurzrufe und Ansagen), **Spielsounds** (Karten, Mischen, Klopfen, Würfeln) und **Musik** (Blasmusik im Hintergrund, Standard leise).
+- „Deckeeeeeeeer!“ hat eine feste Aufnahme (`sounds/rufe/decker.mp3`). Sie läuft, solange der Gastgeber den Ruf nicht selbst eingesprochen hat.
 
 ## Geräusche
 
 `sounds/karte.mp3` (Karte legen), `sounds/mischen.mp3` (Karten mischen) und `sounds/wuerfel1.mp3`/`wuerfel2.mp3` (Würfeln, abwechselnd) sind eigene Aufnahmen.
 Fehlen sie oder laden sie nicht, erzeugt die App die Geräusche wie bisher selbst.
+
+Hintergrundmusik kommt nach `sounds/musik/` und wird in `index.html` in der Liste `MUSIK` eingetragen (Datei und Titel). Die Stücke laufen gemischt nacheinander, erst nach dem ersten Antippen der Seite.
 
 ## Dateien
 

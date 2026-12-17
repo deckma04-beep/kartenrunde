@@ -248,6 +248,8 @@ button.die{cursor:pointer}
 .lopts{flex-wrap:wrap}.lmid{display:flex;flex-direction:column;align-items:center;gap:6px}
 .lok{color:#7ad07a}.lbad{color:#ff6b6b}.tag.lswim{background:#5aa0e8;color:#0a1a2a}
 @media(prefers-reduced-motion:reduce){.cupcover.lshake{animation-duration:.01s}}
+.snds{display:flex;flex-direction:column;gap:12px;margin:6px 0 10px}.sndrow{background:#ffffff0d;border-radius:12px;padding:8px 10px}
+.vol{display:flex;align-items:center;gap:10px;margin:6px 0 0 4px;font-size:14px;color:var(--muted)}.vol input{flex:1;accent-color:var(--gold);min-height:28px}.vol input:disabled{opacity:.4}
 .bico{width:1.15em;height:1.15em;vertical-align:-.2em}
 .btag.drv{background:#e8b53a;color:#2a1a00}.btag.bei{background:#5aa0e8;color:#0a1a2a}
 .bhand{display:flex;gap:3px;flex-wrap:wrap;justify-content:center}.bhand .card{--w:30px}
@@ -275,7 +277,15 @@ button.die{cursor:pointer}
 <div id="settings" hidden role="dialog" aria-modal="true" aria-labelledby="sth">
  <div class="sbox">
   <h2 id="sth">Einstellungen</h2>
-  <label class="switch"><input type="checkbox" id="snd"><span class="knob" aria-hidden="true"></span><span><b>Ton</b><br><small>Mischen, Kartengeräusche, Klopfen und laut abgespielte Kurzrufe. Normale Chat-Nachrichten werden nie vorgelesen.</small></span></label>
+  <div class="snds">
+   <div class="sndrow"><label class="switch"><input type="checkbox" id="snd-ruf"><span class="knob" aria-hidden="true"></span><span><b>Zwischenrufe</b><br><small>Kurzrufe am Tisch und Ansagen wie „107 is gspiem!“. Normale Chat-Nachrichten werden nie vorgelesen.</small></span></label>
+    <label class="vol"><span>Lautstärke</span><input type="range" id="vol-ruf" min="0" max="100" step="5" aria-label="Lautstärke Zwischenrufe"></label></div>
+   <div class="sndrow"><label class="switch"><input type="checkbox" id="snd-sfx"><span class="knob" aria-hidden="true"></span><span><b>Spielsounds</b><br><small>Karten legen, mischen, klopfen und würfeln.</small></span></label>
+    <label class="vol"><span>Lautstärke</span><input type="range" id="vol-sfx" min="0" max="100" step="5" aria-label="Lautstärke Spielsounds"></label></div>
+   <div class="sndrow"><label class="switch"><input type="checkbox" id="snd-mus"><span class="knob" aria-hidden="true"></span><span><b>Musik</b><br><small id="mus-info">Bayerische Blasmusik, leise im Hintergrund.</small></span></label>
+    <label class="vol"><span>Lautstärke</span><input type="range" id="vol-mus" min="0" max="100" step="5" aria-label="Lautstärke Musik"></label>
+    <div class="row" style="justify-content:flex-start;margin:4px 0 0"><button class="btn alt" data-act="mnext" id="mus-next">Nächstes Stück</button></div></div>
+  </div>
   <div class="rec"><h3>Deine Kurzrufe</h3><p class="sub">Sprich die Rufe mit deiner Stimme ein. Wenn du den Tisch eröffnest, hören alle bei jedem Ruf deine Aufnahme. Ohne Aufnahme liest die Computerstimme vor.</p><div id="rlist"></div><p class="err" id="rerr" hidden></p>
    <div class="bak"><h3>Sicherung</h3><p class="sub">Deine Aufnahmen sind nur in diesem Browser gespeichert. Sichere sie als Datei, dann kannst du sie in einem anderen Browser oder auf einem neuen Handy wieder laden.</p>
    <div class="row" style="justify-content:flex-start"><button class="btn alt" data-act="rexp">Aufnahmen sichern</button><button class="btn alt" data-act="rimp">Aufnahmen laden</button><input type="file" id="rfile" accept=".json,application/json,text/plain" hidden></div>
@@ -2242,8 +2252,17 @@ function clientMsg(d){
 
 
 /* Ton: Geräusche und Vorlesen */
-const soundOn=()=>{try{return localStorage.getItem('kr-sound')!=='0'}catch(e){return S.sound!==false}};
-function setSound(v){S.sound=v;try{localStorage.setItem('kr-sound',v?'1':'0')}catch(e){}if(!v)try{speechSynthesis.cancel()}catch(e){}}
+/* Ton: drei Bereiche mit eigenem Schalter und eigener Lautstärke */
+const SNDDEF={ruf:{on:true,vol:1},sfx:{on:true,vol:.8},mus:{on:true,vol:.3}};
+const SND=(()=>{let o={};try{o=JSON.parse(localStorage.getItem('kr-snd')||'{}')||{}}catch(e){}
+  let old=null;try{old=localStorage.getItem('kr-sound')}catch(e){}
+  const r={};for(const k in SNDDEF){const v=o[k]||{};r[k]={on:typeof v.on==='boolean'?v.on:old==='0'?false:SNDDEF[k].on,vol:typeof v.vol==='number'?Math.max(0,Math.min(1,v.vol)):SNDDEF[k].vol}}return r})();
+function sndSave(){try{localStorage.setItem('kr-snd',JSON.stringify(SND))}catch(e){}}
+const sndOn=k=>SND[k].on&&SND[k].vol>0;
+const soundOn=()=>sndOn('sfx')||sndOn('ruf');
+const GN={};
+function outG(k){const c=AC;if(!GN[k]){GN[k]=c.createGain();GN[k].connect(c.destination)}GN[k].gain.value=SND[k].vol;return GN[k]}
+function sndApply(){if(AC)for(const k in GN)GN[k].gain.value=SND[k].vol;if(VOICE)VOICE.volume=SND.ruf.vol;musApply()}
 let AC=null,primed=false;
 function ac(){
   if(!AC){const C=window.AudioContext||window.webkitAudioContext;if(!C)return null;try{AC=new C()}catch(e){return null}}
@@ -2259,14 +2278,23 @@ function loadSamples(){
 }
 function sample(c,t,k,gain=1,rate=1){
   const b=BUF[k];if(!b)return false;
-  const s=c.createBufferSource(),g=c.createGain();s.buffer=b;s.playbackRate.value=rate;g.gain.value=gain;s.connect(g);g.connect(c.destination);s.start(Math.max(t,c.currentTime));return true;
+  const s=c.createBufferSource(),g=c.createGain();s.buffer=b;s.playbackRate.value=rate;g.gain.value=gain;s.connect(g);g.connect(outG('sfx'));s.start(Math.max(t,c.currentTime));return true;
 }
 /* Handys (vor allem iPhone) geben Ton nur nach einem echten Antippen frei – und das zählt erst beim Loslassen
    (touchend/pointerup/click), nicht bei pointerdown. Ton, der später von Mitspielern kommt, braucht diese Freigabe. */
 const SILENT='data:audio/wav;base64,UklGRiYAAABXQVZFZm10IBAAAAABAAEAQB8AAIA+AAACABAAZGF0YQIAAAAAAA==';
 const VOICE=typeof Audio==='function'?new Audio():null;let voiceOk=false;
 try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(e){} // iPhone: auch bei Lautlos-Schalter hörbar
+/* Hintergrundmusik: Stücke liegen in sounds/musik/ und laufen gemischt nacheinander */
+const MUSIK=[]; // {f:'sounds/musik/datei.mp3',t:'Titel'}
+const MUS=typeof Audio==='function'&&MUSIK.length?new Audio():null;let musI=-1,musOrder=[],musWant=false;
+function musNext(){if(!MUS)return;if(!musOrder.length)musOrder=shuffle(MUSIK.map((_,i)=>i).filter(i=>i!==musI));musI=musOrder.pop();MUS.src=MUSIK[musI].f;musApply();if(sndOn('mus')&&!document.hidden)MUS.play().catch(()=>{})}
+function musStart(){musWant=true;if(!MUS||!sndOn('mus')||document.hidden)return;if(musI<0)return musNext();if(MUS.paused)MUS.play().catch(()=>{})}
+function musApply(){if(!MUS)return;MUS.volume=SND.mus.vol;if(!sndOn('mus'))MUS.pause();else if(musWant&&MUS.paused&&!document.hidden){if(musI<0)musNext();else MUS.play().catch(()=>{})}}
+if(MUS){MUS.addEventListener('ended',musNext);MUS.addEventListener('play',()=>{try{sndUI()}catch(e){}})}
+document.addEventListener('visibilitychange',()=>{if(!MUS)return;if(document.hidden)MUS.pause();else musApply()});
 function unlockAudio(){
+  musStart();
   if(!soundOn())return;
   const c=ac();
   if(c)try{const b=c.createBuffer(1,1,22050),s=c.createBufferSource();s.buffer=b;s.connect(c.destination);s.start(0)}catch(e){}
@@ -2280,13 +2308,13 @@ function noise(c,t,dur,freq,q,gain){
   for(let i=0;i<n;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/n,3);
   const s=c.createBufferSource(),f=c.createBiquadFilter(),g=c.createGain();
   s.buffer=b;f.type='bandpass';f.frequency.value=freq;f.Q.value=q;g.gain.value=gain;
-  s.connect(f);f.connect(g);g.connect(c.destination);s.start(t);
+  s.connect(f);f.connect(g);g.connect(outG('sfx'));s.start(t);
 }
 function thump(c,t,freq,gain,dur){
   const o=c.createOscillator(),g=c.createGain();
   o.frequency.setValueAtTime(freq,t);o.frequency.exponentialRampToValueAtTime(freq*.5,t+dur);
   g.gain.setValueAtTime(gain,t);g.gain.exponentialRampToValueAtTime(.001,t+dur);
-  o.connect(g);g.connect(c.destination);o.start(t);o.stop(t+dur+.02);
+  o.connect(g);g.connect(outG('sfx'));o.start(t);o.stop(t+dur+.02);
 }
 let wurfN=0; // die beiden Würfelgeräusche wechseln sich ab
 const SFX={
@@ -2300,11 +2328,11 @@ const SFX={
   klopf(c,t){for(const d of [0,.17]){thump(c,t+d,105,.9,.13);noise(c,t+d,.03,500,1,.7)}},
   wuerfel(c,t){wurfN++;if(sample(c,t,wurfN%2?'wurf1':'wurf2',1)||sample(c,t,'wurf1',1))return;for(let k=0;k<9;k++)noise(c,t+k*.045+Math.random()*.02,.025,2600+Math.random()*2200,1.6,.35);for(let k=0;k<3;k++){const d=.5+k*.08+Math.random()*.04;thump(c,t+d,170+k*20,.35,.05);noise(c,t+d,.03,1800,1.2,.4)}}
 };
-function play(k,delay=0){if(!soundOn()||!SFX[k])return;const c=ac();if(!c)return;try{SFX[k](c,c.currentTime+.02+delay)}catch(e){}}
+function play(k,delay=0){if(!sndOn('sfx')||!SFX[k])return;const c=ac();if(!c)return;try{SFX[k](c,c.currentTime+.02+delay)}catch(e){}}
 function speak(x){
-  if(!soundOn()||!('speechSynthesis' in window))return;
+  if(!sndOn('ruf')||!('speechSynthesis' in window))return;
   try{
-    const u=new SpeechSynthesisUtterance(x);u.lang='de-DE';u.rate=1.05;u.pitch=1;
+    const u=new SpeechSynthesisUtterance(x);u.lang='de-DE';u.rate=1.05;u.pitch=1;u.volume=SND.ruf.vol;
     const v=speechSynthesis.getVoices().find(v=>/^de(-|_|$)/i.test(v.lang));if(v)u.voice=v;
     speechSynthesis.speak(u);
   }catch(e){}
@@ -2320,9 +2348,19 @@ function playFx(){
   fxSeen.n=g.sfxN||0;
 }
 let lastFocus=null;
-function openSettings(){recErr('');renderRec();const d=document.getElementById('settings');lastFocus=document.activeElement;document.getElementById('snd').checked=soundOn();d.hidden=false;document.getElementById('snd').focus()}
+function openSettings(){recErr('');renderRec();const d=document.getElementById('settings');lastFocus=document.activeElement;sndUI();d.hidden=false;document.getElementById('snd-ruf').focus()}
+function sndUI(){for(const k in SND){const c=document.getElementById('snd-'+k),v=document.getElementById('vol-'+k);if(c)c.checked=SND[k].on;if(v){v.value=Math.round(SND[k].vol*100);v.disabled=!SND[k].on}}
+  const i=document.getElementById('mus-info'),nb=document.getElementById('mus-next');
+  if(i)i.textContent=MUSIK.length?(MUS&&!MUS.paused&&MUSIK[musI]?'Läuft: '+MUSIK[musI].t:'Bayerische Blasmusik, leise im Hintergrund.'):'Bayerische Blasmusik, leise im Hintergrund. Noch keine Stücke hochgeladen.';
+  if(nb)nb.disabled=!MUSIK.length||!SND.mus.on}
 function closeSettings(){if(recState.rec)try{recState.rec.stop()}catch(e){}document.getElementById('settings').hidden=true;try{lastFocus&&lastFocus.focus()}catch(e){}}
-document.getElementById('snd').addEventListener('change',e=>{setSound(e.target.checked);if(e.target.checked){ac();play('karte')}});
+const SNDTEST={ruf:()=>playShout(S.name,null,'A geh weida!'),sfx:()=>play('karte'),mus:()=>{}};
+for(const k of ['ruf','sfx','mus']){
+  document.getElementById('snd-'+k).addEventListener('change',e=>{SND[k].on=e.target.checked;sndSave();if(k==='ruf'&&!SND.ruf.on)try{speechSynthesis.cancel()}catch(_){}ac();sndApply();sndUI();if(SND[k].on)SNDTEST[k]()});
+  const v=document.getElementById('vol-'+k);
+  v.addEventListener('input',e=>{SND[k].vol=+e.target.value/100;sndApply()});
+  v.addEventListener('change',e=>{SND[k].vol=+e.target.value/100;sndSave();ac();sndApply();sndUI();SNDTEST[k]()});
+}
 document.getElementById('settings').addEventListener('click',e=>{if(e.target.id==='settings')closeSettings()});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!document.getElementById('settings').hidden)closeSettings()});
 
@@ -2392,14 +2430,14 @@ async function toWav(buf){
 }
 const VCACHE=new Map();
 async function playData(d){
-  if(!soundOn())return;
+  if(!sndOn('ruf'))return;
   // Erst über das freigeschaltete Audio-Element (klappt auf dem iPhone auch ohne Antippen), sonst über WebAudio
-  if(VOICE&&voiceOk){try{VOICE.pause();VOICE.src=d;VOICE.currentTime=0;await VOICE.play();return}catch(e){}}
+  if(VOICE&&voiceOk){try{VOICE.pause();VOICE.volume=SND.ruf.vol;VOICE.src=d;VOICE.currentTime=0;await VOICE.play();return}catch(e){}}
   const c=ac();if(!c)return;
   try{
     let ab=VCACHE.get(d);
-    if(!ab){const bin=atob(d.split(',')[1]),u=new Uint8Array(bin.length);for(let k=0;k<bin.length;k++)u[k]=bin.charCodeAt(k);ab=await decode(u.buffer);VCACHE.set(d,ab)}
-    const s=c.createBufferSource();s.buffer=ab;s.connect(c.destination);s.start();
+    if(!ab){if(d.startsWith('data:')){const bin=atob(d.split(',')[1]),u=new Uint8Array(bin.length);for(let k=0;k<bin.length;k++)u[k]=bin.charCodeAt(k);ab=await decode(u.buffer)}else ab=await decode(await (await fetch(d)).arrayBuffer());VCACHE.set(d,ab)}
+    const s=c.createBufferSource();s.buffer=ab;s.connect(outG('ruf'));s.start();
   }catch(e){}
 }
 function voiceOf(n,i){
@@ -2407,9 +2445,9 @@ function voiceOf(n,i){
   // Die Stimme des Gastgebers hat immer Vorrang, egal wer ruft. Erst wenn er diesen Ruf nicht eingesprochen hat,
   // kommt die Aufnahme des Rufers, sonst die eines anderen am Tisch.
   const of=k=>{const w=k===N.myName?myVoices():N.voices&&N.voices[k];return w&&okVoice(w[i])?w[i]:null};
-  return of(N.hostName)||of(n)||[N.myName,...Object.keys(N.voices||{})].map(of).find(Boolean)||null;
+  return of(N.hostName)||QSND[i]||of(n)||[N.myName,...Object.keys(N.voices||{})].map(of).find(Boolean)||null;
 }
-function playShout(n,i,x){if(!soundOn())return;const d=Number.isInteger(i)?voiceOf(n,i):null;if(d)playData(d);else speak(x)}
+function playShout(n,i,x){if(!sndOn('ruf'))return;const d=Number.isInteger(i)?voiceOf(n,i):null;if(d)playData(d);else speak(x)}
 function cleanVoices(v){return Array.isArray(v)?QUICK.map((_,i)=>okVoice(v[i])?v[i]:null):null}
 /* Sicherung der Aufnahmen als Datei */
 function rMsg(t){const e=document.getElementById('rmsg');if(e)e.textContent=t||''}
@@ -2476,6 +2514,7 @@ function checkToast(){
 /* Chat und Kurzrufe */
 const QUICK=['Schneller!','A geh weida!','Gruzefix!','Danksche!','I hab ned bastard gsagt du bastard!','Hosn obi, bippi aussa!','Papi Pap Cruised!','Gabelstapler Wwwwww!','Bist du hässlich!','Chic ihr fotzen!','Wer hat denn dir as würfln glernt!','Lo steh!','Fischyyyy!','Lääämmiii!','Deckeeeeeeeer!','Das war weniger wie nix!'];
 const QONLY={9:'chic',10:'chic',11:'chic',12:'chic'}; // Kurzrufe nur für ein Spiel
+const QSND={14:'sounds/rufe/decker.mp3'}; // fest eingebaute Aufnahmen (Standard, solange der Gastgeber den Ruf nicht selbst eingesprochen hat)
 const qShow=i=>!QONLY[i]||(S.net&&S.net.game===QONLY[i]);
 const chatOn=()=>!!(S.net&&(S.net.host?S.net.status==='open':['lobby','game'].includes(S.net.status)));
 function bub(n){const b=S.net&&S.net.bub&&S.net.bub[n];const age=b?Date.now()-b.ts:1e9;return age<5000?`<div class="bubble${age<300?' new':''}" role="status">${esc(b.x)}</div>`:''}
@@ -2727,11 +2766,12 @@ document.addEventListener('click',async e=>{
   else if(a==='settings'){openSettings()}
   else if(a==='sclose'){closeSettings()}
   else if(a==='rrec'&&QUICK[i]){if(recState.i===i){try{recState.rec.stop()}catch(e){}}else if(recState.i===null){ac();startRec(i)}}
-  else if(a==='rplay'){const v=myVoices()[i];if(v){ac();if(!soundOn())recErr('Der Ton ist aus. Schalte ihn oben ein, um die Aufnahme zu hören.');else playData(v)}}
+  else if(a==='rplay'){const v=myVoices()[i];if(v){ac();if(!sndOn('ruf'))recErr('Die Zwischenrufe sind aus. Schalte sie oben ein, um die Aufnahme zu hören.');else playData(v)}}
   else if(a==='rexp')exportVoices();
   else if(a==='rimp'){rMsg('');document.getElementById('rfile').click()}
   else if(a==='rdel'){try{localStorage.removeItem(RKEY(i))}catch(e){}sendMyVoices();renderRec()}
-  else if(a==='stest'){play('mischen');setTimeout(()=>play('karte'),1600);setTimeout(()=>speak('A geh weida!'),2100)}
+  else if(a==='stest'){ac();play('mischen');setTimeout(()=>play('karte'),1600);setTimeout(()=>speak('A geh weida!'),2100);musStart()}
+  else if(a==='mnext'){musNext();setTimeout(sndUI,300)}
   else if(a==='chat'&&S.net){S.net.chatOpen=!S.net.chatOpen;if(S.net.chatOpen)S.net.unread=0;renderChat();if(S.net.chatOpen)document.getElementById('cin').focus()}
   else if(a==='copy'||a==='share'){
     const url=tableLink(),out=document.getElementById('cp');
