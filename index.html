@@ -538,7 +538,7 @@ function menu(){
    <p>Nur wer falsch rät, trinkt. Die drei Karten nimmt man mit in die Pyramide und kann sie dort ablegen.</p>
    <h3>2. Pyramide</h3><p>15 Karten liegen verdeckt als Pyramide 5-4-3-2-1. Sie werden von unten nach oben einzeln aufgedeckt. Wer den gleichen Wert auf der Hand hat, darf die Karte ablegen und Schlucke verteilen: unterste Reihe 1, dann 2, 3, 4, an der Spitze 5 pro Karte. Die Schlucke darf man auf mehrere Leute aufteilen. Wer trinken muss, bekommt ein Pop-up. Man kann die Karte auch behalten und pokern, dass der Wert weiter oben noch mal kommt.</p>
    <h3>3. Busfahren</h3><p>Wer am Ende die meisten Karten übrig hat, fährt Bus (Lenkrad-Symbol). Der mit den zweitmeisten ist Beifahrer (Sitz-Symbol) und trinkt jedes Mal mit. Haben mehrere gleich viele als Zweite, sucht sich der Busfahrer einen aus. Haben zwei gleich viele als Meiste, fahren beide Bus, dann gibt es keinen Beifahrer.</p>
-   <p>Vier Karten liegen verdeckt. Bei jeder Karte sagt der Busfahrer, ob die nächste Karte höher, tiefer oder gleich ist. Die neue Karte wird gezogen, die verdeckte umgedreht und die neue draufgelegt. Liegt er falsch, trinkt er an der ersten Karte 1 Schluck, an der zweiten 2, an der dritten 3, an der vierten 4. Je nach Einstellung geht es danach mit vier neuen Karten von vorn los oder er fährt weiter. Geschafft ist es, wenn er alle vier Karten hinter sich hat.</p>
+   <p>Vier Karten liegen verdeckt. Bei jeder Karte sagt der Busfahrer, ob die nächste Karte höher, tiefer oder gleich ist. Die neue Karte wird gezogen, die verdeckte umgedreht und die neue draufgelegt. Umgedreht wird immer, auch wenn er falsch liegt. Dann trinkt er an der ersten Karte 1 Schluck, an der zweiten 2, an der dritten 3, an der vierten 4, und fängt wieder bei Karte 1 an. Die Karten bleiben dabei liegen. Jetzt wird mit der obersten Karte auf dem Platz verglichen, und jede neue Karte kommt wieder obendrauf. Geschafft hat er es, wenn er alle vier Karten hintereinander richtig hat.</p>
   </details>
   <details class="rules"><summary>Spielregeln Grasobern</summary>
    <h3>Karten</h3><p>32 Karten im bayerischen Blatt, 4 Spieler, je 8 Karten. Rangfolge von hoch nach niedrig: Ass, König, Ober, Unter, 10, 9, 8, 7. Es gibt keinen Trumpf.</p>
@@ -1479,8 +1479,7 @@ function chicToast(){
 /* ===== Busfahrer (Trinkspiel, nur online) ===== */
 const BQ=()=>S.bf,bn=i=>BQ().pl[i].n,bf=c=>c%36;
 function blog(t){const g=BQ();g.log.unshift(du(t));g.log.length=Math.min(g.log.length,8)}
-const BDEF={mode:'normal',fail:'neu'};
-const cleanB=o=>({mode:o&&o.mode==='spritti'?'spritti':'normal',fail:o&&o.fail==='weiter'?'weiter':'neu'});
+const cleanB=o=>({mode:o&&o.mode==='spritti'?'spritti':'normal'});
 const BSUIT=['Eichel','Gras','Herz','Schellen'],RANKN=['6er','7er','8er','9er','10er','Unter','Ober','König','Ass'];
 const sl=n=>n===1?'1 Schluck':n+' Schlucke';
 const PROW=k=>k<5?1:k<9?2:k<12?3:k<14?4:5; // Schlucke je Pyramidenreihe (unten 1, Spitze 5)
@@ -1500,7 +1499,9 @@ function bStart(roster,cfg,hot){
   const g=S.bf;g.mult=g.cfg.mode==='spritti'?2:1;
   S.scr='bus';fx(g,'mischen');blog(`Busfahrer${g.cfg.mode==='spritti'?' (Spritti: alles doppelt)':''}. ${bn(0)} rät zuerst.`);render();
 }
-function bDraw(){const g=BQ();if(!g.deck.length){g.deck=shuffle(g.disc);g.disc=[];blog('Der Stapel ist leer, die abgelegten Karten werden neu gemischt.')}return g.deck.pop()}
+function bDraw(){const g=BQ();
+  if(!g.deck.length&&!g.disc.length&&g.row)g.row.forEach(x=>{if(x.on.length>1)g.disc.push(...x.on.splice(0,x.on.length-1))}); // nur Grundkarte und oberste Karte bleiben liegen
+  if(!g.deck.length){g.deck=shuffle(g.disc);g.disc=[];blog('Der Stapel ist leer, die abgelegten Karten werden neu gemischt.')}return g.deck.pop()}
 function bEv(to,from,n,k){const g=BQ();g.evN++;g.ev=g.ev.concat({id:g.evN,to,from,n,k}).slice(-40)}
 function bDrink(p,n,from,k){const g=BQ();g.pl[p].sips+=n;bEv(p,from,n,k)}
 const BOPT=[['Einfarbig (Herz, Gras)','Zweifarbig (Eichel, Schellen)'],['Höher','Tiefer'],['Innerhalb','Außerhalb','Gleich']];
@@ -1569,20 +1570,20 @@ function bDriveStart(){const g=BQ();g.phase='drive';g.di=0;g.pl.forEach(q=>{g.di
 function bNewRow(){const g=BQ();if(g.row)g.row.forEach(x=>g.disc.push(x.c,...x.on));g.row=[0,1,2,3].map(()=>({c:bDraw(),open:false,on:[]}));g.st=0;g.tries=(g.tries||0)+1;fx(g,'karten')}
 function bDrive(p,o){
   const g=BQ();if(g.phase!=='drive'||g.drivers[g.di]!==p||!(o>=0&&o<3))return;
-  const slot=g.row[g.st],a=cr(bf(slot.c)),nc=bDraw(),b=cr(bf(nc));
+  const slot=g.row[g.st],top=slot.on.length?slot.on[slot.on.length-1]:slot.c,a=cr(bf(top)),nc=bDraw(),b=cr(bf(nc));
   slot.open=true;slot.on.push(nc);fx(g,'karte');
   const ok=o===0?b>a:o===1?b<a:b===a,n=(g.st+1)*g.mult;
-  g.dlast={o,a:slot.c,b:nc,ok,st:g.st};
-  blog(`${bn(p)} sagt ${['höher','tiefer','gleich'][o]}: ${cn(bf(slot.c))}, dann ${cn(bf(nc))}. ${ok?'Durch!':'Falsch, '+sl(n)+'.'}`);
+  g.dlast={o,a:top,b:nc,ok,st:g.st};
+  blog(`${bn(p)} sagt ${['höher','tiefer','gleich'][o]}: ${cn(bf(top))}, dann ${cn(bf(nc))}. ${ok?'Durch!':'Falsch, '+sl(n)+'.'}`);
   if(!ok){bDrink(p,n,null,'bus');if(g.bei!=null&&g.drivers.length===1)bDrink(g.bei,n,null,'bei')}
-  if(!ok&&g.cfg.fail==='neu'){g.wait='neu';return render()}
+  if(!ok){g.wait='neu';return render()}
   g.st++;
   if(g.st>=4){g.wait='durch';return render()}
   render();
 }
 function bAfter(){ // nach einer kurzen Pause: neue Reihe oder nächster Fahrer
   const g=BQ();const w=g.wait;g.wait=null;if(g.phase!=='drive')return;
-  if(w==='neu'){blog('Von vorn! Neue Karten.');bNewRow();return render()}
+  if(w==='neu'){blog('Zurück zu Karte 1. Die Karten bleiben liegen.');g.st=0;g.tries++;return render()}
   if(w==='durch'){
     blog(`${bn(g.drivers[g.di])} ist durch!`);g.di++;
     if(g.di<g.drivers.length){g.tries=0;bNewRow();return render()}
@@ -1640,8 +1641,8 @@ function busScr(){
       const d=g.drivers[g.di],mine=d===M,D=g.dlast;
       center=`<p class="msg">${ICON_BUS} ${mine&&!H?'Du fährst Bus':esc(bn(d))+' fährt Bus'}${g.bei!=null&&g.drivers.length===1?` · ${ICON_BEI} ${esc(bn(g.bei))} fährt mit`:''}</p>
         <div class="brow">${g.row.map((x,k)=>`<div class="bslot${k===g.st&&!g.wait?' cur':''}"><span>${sl((k+1)*g.mult)}</span>${x.open?card(bf(x.c))+(x.on.length?card(bf(x.on[x.on.length-1]),{cls:'onp'}):''):card(0,{back:1})}</div>`).join('')}</div>
-        ${g.wait?`<p class="msg">${g.wait==='durch'?'Durch!':'Falsch! Von vorn …'}</p>`:D&&D.st===g.st-1&&D.ok?'<p class="sub">Richtig, weiter!</p>':''}
-        ${mine&&!g.wait?`<p class="sub">Karte ${g.st+1}: Ist die nächste Karte höher, tiefer oder gleich?</p><div class="row bopts"><button class="btn" data-act="bv" data-i="0">Höher</button><button class="btn" data-act="bv" data-i="1">Tiefer</button><button class="btn alt" data-act="bv" data-i="2">Gleich</button></div>`:''}
+        ${g.wait?`<p class="msg">${g.wait==='durch'?'Durch!':'Falsch! Zurück zu Karte 1 …'}</p>`:D&&D.st===g.st-1&&D.ok?'<p class="sub">Richtig, weiter!</p>':''}
+        ${mine&&!g.wait?`<p class="sub">Karte ${g.st+1}: Ist die nächste Karte höher, tiefer oder gleich${(()=>{const x=g.row[g.st];return x.open?' als '+esc(cn(bf(x.on.length?x.on[x.on.length-1]:x.c))):''})()}?</p><div class="row bopts"><button class="btn" data-act="bv" data-i="0">Höher</button><button class="btn" data-act="bv" data-i="1">Tiefer</button><button class="btn alt" data-act="bv" data-i="2">Gleich</button></div>`:''}
         <p class="sub">Versuch ${g.tries}${g.drivers.length>1?` · Fahrer ${g.di+1} von ${g.drivers.length}`:''}</p>`;
     }
   }
@@ -2356,8 +2357,7 @@ function bCfgUI(c,edit){
   const seg=(k,opts,lab)=>edit?`<label id="bl${k}">${lab}</label><div class="seg" role="group" aria-labelledby="bl${k}">${opts.map(([v,t])=>`<button data-act="bcfg" data-k="${k}" data-v="${v}" aria-pressed="${c[k]===v}">${t}</button>`).join('')}</div>`
     :`<p class="sub" style="text-align:left">${lab}: <b>${opts.find(o=>o[0]===c[k])[1]}</b></p>`;
   return seg('mode',[['normal','Normal'],['spritti','Spritti']],'Spielmodus')+(c.mode==='spritti'?'<p class="hint">Spritti ist für echte Säufer: Alle Schlucke zählen doppelt.</p>':'')
-    +seg('fail',[['neu','Von vorn'],['weiter','Weiterfahren']],'Busfahrer rät falsch')
-    +`<p class="hint">${c.fail==='neu'?'Nach einem Fehler gibt es vier neue verdeckte Karten, bis der Busfahrer alle vier auf einmal schafft.':'Nach einem Fehler wird getrunken und weitergefahren.'}</p>`;
+    ;
 }
 function lobby(){
   const n=S.net;if(!n){S.scr='menu';return menu()}
@@ -2496,8 +2496,8 @@ document.addEventListener('click',async e=>{
   else if(a==='joincode'){const c=(S.codeIn||'').toLowerCase().replace(/[^a-z0-9]/g,'');S.netErr='';if(c.length!==6){S.codeErr=true;render();return}S.codeErr=false;S.joinCode=c;joinTable()}
   else if(a==='rejoin')joinTable();
   else if(a==='leave'){const wasGame=S.net&&S.net.started;closeNet();if(wasGame){S.g=null;S.gg=null;S.sk=null;S.ch=null;S.bf=null}S.scr='menu';render()}
-  else if(a==='bcfg'&&!S.net){const c=cleanB(S.bcfg||S_BCFG),k=b.dataset.k;if(k==='mode'||k==='fail')c[k]=b.dataset.v;S.bcfg=cleanB(c);try{localStorage.setItem('kr-bus',JSON.stringify(S.bcfg))}catch(e){}render()}
-  else if(a==='bcfg'&&S.net&&S.net.host&&!S.net.started){const c=S.net.bcfg,k=b.dataset.k,v=b.dataset.v;if(k==='mode'||k==='fail')c[k]=v;S.net.bcfg=cleanB(c);S.bcfg={...S.net.bcfg};try{localStorage.setItem('kr-bus',JSON.stringify(S.bcfg))}catch(e){}sendLobby();render()}
+  else if(a==='bcfg'&&!S.net){const c=cleanB(S.bcfg||S_BCFG),k=b.dataset.k;if(k==='mode')c[k]=b.dataset.v;S.bcfg=cleanB(c);try{localStorage.setItem('kr-bus',JSON.stringify(S.bcfg))}catch(e){}render()}
+  else if(a==='bcfg'&&S.net&&S.net.host&&!S.net.started){const c=S.net.bcfg,k=b.dataset.k,v=b.dataset.v;if(k==='mode')c[k]=v;S.net.bcfg=cleanB(c);S.bcfg={...S.net.bcfg};try{localStorage.setItem('kr-bus',JSON.stringify(S.bcfg))}catch(e){}sendLobby();render()}
   else if(a==='ba'&&S.bAl){const v=+b.dataset.v;S.bAl.a[i]=Math.max(0,(S.bAl.a[i]||0)+v);render()}
   else if(a==='bdo'&&S.bAl){act('bd',Object.entries(S.bAl.a).filter(x=>x[1]>0).map(([q,n])=>[+q,n]));S.bAl.a={}}
   else if(a==='ai'&&S.net&&S.net.host){S.net.ai=i;sendLobby();render()}
