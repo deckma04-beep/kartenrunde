@@ -101,6 +101,16 @@ input{font:inherit;font-size:16px;min-height:44px;border-radius:10px;border:2px 
 .calc{border-collapse:collapse;margin:12px auto 0;font-size:16px;min-width:260px}.calc td{padding:4px 10px;text-align:left;border-bottom:1px solid #ffffff1a}.calc td+td{text-align:right;font-weight:700}.calc tr.sum td{border-top:2px solid var(--gold);border-bottom:0;color:var(--gold)}
 .pbox.wide{max-width:720px}.lwrap{overflow:auto;max-height:60vh;margin-top:8px}
 .list{border-collapse:collapse;font-size:14px;width:100%}.list th,.list td{padding:3px 6px;text-align:right;border-bottom:1px solid #ffffff14;white-space:nowrap}.list th{position:sticky;top:0;background:var(--felt)}.list .gl{text-align:left;white-space:normal;color:var(--muted)}.list tr.sum td{border-top:2px solid var(--gold);font-weight:700;color:var(--ink)}.list tr.sep td{text-align:left;color:var(--gold);font-weight:700;padding-top:10px}
+.opp.badge{padding:6px 8px;gap:2px}.opp.badge .st.said{color:var(--gold);font-weight:700}
+.pile{position:relative;width:min(320px,86vw);height:clamp(240px,64vw,320px);margin:4px auto 0}
+.pile .card{--w:clamp(66px,20vw,96px);position:absolute;left:50%;top:50%;transform:translate(-50%,-50%) translate(var(--x),var(--y)) rotate(var(--r));box-shadow:0 4px 12px #0007}
+.pile .card.fly{animation:fly .32s cubic-bezier(.2,.8,.3,1)}
+@keyframes fly{from{transform:translate(-50%,-50%) translate(calc(var(--x) * 5),calc(var(--y) * 5)) rotate(calc(var(--r) * 3));opacity:.3}}
+.pile .card.win{box-shadow:0 0 0 4px var(--gold),0 6px 14px #0008}
+.tcount{color:var(--muted);font-size:14px;display:flex;gap:10px;justify-content:center;align-items:center;flex-wrap:wrap;margin:6px 0 0}
+.lastb{min-height:36px;padding:0 12px;font-size:14px}
+.ltrick{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:10px}.lt{display:flex;flex-direction:column;align-items:center;gap:4px;font-size:14px}.lt .card{--w:clamp(60px,18vw,84px)}.lt.win .card{box-shadow:0 0 0 4px var(--gold)}.lt.win span{color:var(--gold);font-weight:700}
+@media (prefers-reduced-motion:reduce){.pile .card.fly{animation:none}}
 .kopts{display:flex;flex-direction:column;gap:8px;align-items:center;margin-top:8px}.kopts .btn{min-height:40px;padding:0 12px;font-size:15px}
 .krow{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;align-items:center}.krow>span{font-weight:700;min-width:84px;text-align:right;margin-right:4px}
 .switch.kt{align-items:center;font-size:15px;margin-top:4px}
@@ -226,7 +236,7 @@ function card(c,o={}){
   if(o.back)return '<div class="card back"></div>';
   if(c==null)return '<div class="card empty"></div>';
   const tag=o.act?'button':'div',at=o.act?` data-act="${o.act}" data-i="${o.i}"${o.dis?' disabled':''}`:'';
-  return `<${tag} class="card face${o.sel?' sel':''}${o.dis?' dim':''}"${at} aria-label="${cn(c)}" title="${cn(c)}"${o.style?` style="${o.style}"`:''}><img src="karten/c${c}.webp" alt="${cn(c)}" draggable="false"></${tag}>`;
+  return `<${tag} class="card face${o.cls?' '+o.cls:''}${o.sel?' sel':''}${o.dis?' dim':''}"${at} aria-label="${cn(c)}" title="${cn(c)}"${o.style?` style="${o.style}"`:''}><img src="karten/c${c}.webp" alt="${cn(c)}" draggable="false"></${tag}>`;
 }
 
 let S={scr:'menu',name:'Du',n:3,g:null},timer=null;
@@ -478,6 +488,25 @@ function game(){
   return top+opps+`<div class="mid">${center}</div>`+meBox+quickBar()+`<ul class="log" aria-live="polite">${g.log.map(t=>`<li>${esc(t)}</li>`).join('')}</ul>`;
 }
 
+/* ===== Stich in der Tischmitte (Grasobern, Schafkopf) ===== */
+// Jede Karte fällt von der Seite ihres Spielers leicht verdreht in die Mitte.
+const FLY=new Set();
+function pile(trick,M,winP,key){
+  if(FLY.size>300)FLY.clear();
+  return `<div class="pile">${trick.map((t,i)=>{
+    const rel=(t.p-M+4)%4,x=[0,-1,0,1][rel],y=[1,0,-1,0][rel],r=((t.c*37+t.p*11)%23)-11,k=key+'-'+t.c,fly=!FLY.has(k);FLY.add(k);
+    return card(t.c,{cls:(fly?'fly':'')+(winP===t.p?' win':''),style:`--x:calc(var(--w) * ${x*.46});--y:calc(var(--w) * ${y*.6});--r:${r}deg;z-index:${i+1}`});
+  }).join('')}</div>`;
+}
+function lastPop(last,lastW,M,name){
+  if(!S.showLast||!last)return '';
+  const rel=p=>(p-M+4)%4,ord=last.slice().sort((a,b)=>[1,2,3,0][rel(a.p)]-[1,2,3,0][rel(b.p)]);
+  return `<div class="pop" role="dialog" aria-modal="true" aria-labelledby="lsh"><div class="pbox"><h2 id="lsh">Letzter Stich</h2><p class="sub">${du(esc(name(lastW))+' hat ihn gemacht.')}</p>
+   <div class="ltrick">${ord.map(t=>`<div class="lt${t.p===lastW?' win':''}">${card(t.c)}<span>${esc(name(t.p))}</span></div>`).join('')}</div>
+   <p class="sub">Zuerst gespielt: ${esc(name(last[0].p))}</p><div class="row" style="margin-top:10px"><button class="btn" data-act="last">Schließen</button></div></div></div>`;
+}
+const lastBtn=g=>g.last&&g.phase!=='announce'&&g.phase!=='bid'?'<button class="btn alt lastb" data-act="last">Letzter Stich</button>':'';
+
 /* ===== Grasobern ===== */
 const GO=15,MODE={normal:'Normales Spiel',bettel:'Bettel',mord:'Mord',schleicher:'Schleicher'};
 const GQ=()=>S.gg,gn=i=>GQ().pl[i].n;
@@ -492,7 +521,7 @@ function gRound(){
   const g=GQ();g.round++;
   const d=shuffle([...Array(36).keys()].filter(c=>cr(c)>0));
   g.hands=[0,1,2,3].map(i=>sortH(d.slice(i*8,i*8+8)));
-  Object.assign(g,{phase:'announce',at:(g.dealer+1)%4,asked:0,best:null,mode:'normal',solo:null,trick:[],tricks:[0,0,0,0],no:0,goBy:null,lastBy:null,played:[],full:false,res:null,said:{},cur:null});
+  Object.assign(g,{phase:'announce',at:(g.dealer+1)%4,asked:0,best:null,mode:'normal',solo:null,trick:[],tricks:[0,0,0,0],no:0,goBy:null,lastBy:null,played:[],full:false,res:null,said:{},cur:null,last:null,lastW:null});
   fx(g,'mischen');
   glog(`Spiel ${g.round}: ${gn(g.dealer)} gibt.`);render();
 }
@@ -530,7 +559,7 @@ function gCollect(){
   const g=GQ(),w=winner().p,go=g.trick.some(t=>t.c===GO);
   g.full=false;g.no++;g.tricks[w]++;fx(g,'karten');if(go)g.goBy=w;if(g.no===8)g.lastBy=w;
   glog(`${gn(w)} macht den ${g.no}. Stich${go?' mit dem Gras-Ober':''}${g.no===8?' (letzter Stich)':''}.`);
-  g.trick=[];g.cur=w;
+  g.last=g.trick.slice();g.lastW=w;g.trick=[];g.cur=w;
   if(g.mode==='bettel'&&w===g.solo)return gEnd();
   if((g.mode==='mord'||g.mode==='schleicher')&&w!==g.solo)return gEnd();
   if(g.no===8)return gEnd();
@@ -596,7 +625,7 @@ function gras(){
   const top=topBar('Grasobern','Spiel '+g.round);
   const tags=i=>`${i===g.dealer?'<span class="tag">Geber</span>':''}${g.solo===i?`<span class="tag">${MODE[g.mode]}</span>`:''}`;
   const on=i=>(g.phase==='announce'&&g.at===i)||(g.phase==='play'&&!g.full&&g.cur===i);
-  const box=i=>{const q=g.pl[i];return `<div class="opp${on(i)?' on':''}">${bub(q.n)}<div><b>${esc(q.n)}</b>${tags(i)}</div><div class="st"><b>${q.pts}</b> Pkt · ${g.tricks[i]} St.</div><div class="stack">${g.hands[i].map(()=>card(0,{back:1})).join('')}</div><div class="st">${esc(g.said[i]||'')}</div></div>`};
+  const box=i=>{const q=g.pl[i];return `<div class="opp badge${on(i)?' on':''}">${bub(q.n)}<div><b>${esc(q.n)}</b>${tags(i)}</div><div class="st"><b>${q.pts}</b> Pkt · ${g.tricks[i]} St.</div>${g.said[i]?`<div class="st said">${esc(g.said[i])}</div>`:''}</div>`};
   const modeLine={normal:'Normales Spiel: Meide den Gras-Ober-Stich und den letzten Stich.',bettel:`${esc(gn(g.solo??0))} spielt Bettel und darf keinen Stich machen. Stechzwang!`,mord:`${esc(gn(g.solo??0))} spielt Mord und muss alle Stiche machen.`,schleicher:`${esc(gn(g.solo??0))} hat geklopft (Schleicher) und muss alle Stiche machen.`}[g.mode];
   let center='';
   if(g.phase==='announce'){
@@ -605,19 +634,18 @@ function gras(){
       :`<p class="msg">${esc(gn(g.at))} überlegt …</p><p class="sub">Reihum darf jeder Bettel oder Mord ansagen.</p>`;
   }else if(g.phase==='done'){
     const rows=g.pl.map((q,i)=>`<tr><td>${esc(q.n)}</td><td class="${g.res.d[i]>0?'pos':'neg'}">${g.res.d[i]>0?'+':''}${g.res.d[i]}</td><td><b>${q.pts}</b></td></tr>`).join('');
-    center=`<div class="banner"><h2>${esc(g.res.txt)}</h2><table class="score"><tr><th>Spieler</th><th>Spiel</th><th>Gesamt</th></tr>${rows}</table>${isHost()?'<div class="row" style="margin-top:12px"><button class="btn" data-act="gnext">Nächstes Spiel</button></div>':waitHost()}</div>`;
+    center=`<div class="banner"><h2>${esc(g.res.txt)}</h2><table class="score"><tr><th>Spieler</th><th>Spiel</th><th>Gesamt</th></tr>${rows}</table><div class="row" style="margin-top:12px">${isHost()?'<button class="btn" data-act="gnext">Nächstes Spiel</button>':''}${lastBtn(g)}</div>${isHost()?'':waitHost()}</div>`;
   }else{
     const w=g.trick.length?winner().p:null;
-    const seat=p=>{const t=g.trick.find(x=>x.p===p);return `<div class="seat${g.full&&w===p?' win':''}" style="grid-area:${'bltr'[(p-M+4)%4]}">${t?card(t.c):card(null)}<span>${esc(gn(p))}</span></div>`};
     center=`<p class="msg">${g.phase==='knock'?(g.kp===M?'Du hast alle fünf Stiche gemacht!':esc(gn(g.kp))+' überlegt, ob geklopft wird …'):my?'Du bist dran.':g.full?esc(gn(w))+' gewinnt den Stich.':esc(gn(g.cur))+' ist dran …'}</p>
-      <div class="trick">${[0,1,2,3].map(seat).join('')}<div style="grid-area:c;color:var(--muted);font-size:14px">Stich ${Math.min(g.no+1,8)}/8</div></div>
+      ${pile(g.trick,M,g.full?w:null,'G'+g.gid+g.round+'-'+g.no)}<p class="tcount">Stich ${Math.min(g.no+1,8)}/8 ${lastBtn(g)}</p>
       ${g.phase==='knock'&&g.kp===M?'<div class="row" style="margin-top:12px"><button class="btn" data-act="gk" data-i="1">Klopfen (Schleicher)</button><button class="btn alt" data-act="gk" data-i="0">Normal weiterspielen</button></div><p class="sub">Klopfst du, musst du auch die letzten drei Stiche machen.</p>':`<p class="sub">${modeLine}</p>`}`;
   }
   const L=my?legal(M):[];
   const hint=my?(L.length<g.hands[M].length?(g.mode==='bettel'&&g.trick.length?'Hell markierte Karten sind erlaubt (Farbzwang, Stechzwang).':'Hell markierte Karten sind erlaubt.'):'Tippe eine Karte an, um sie zu spielen.'):'';
   const me=`<div class="me${on(M)?' on':''}">${bub(g.pl[M].n)}<div><b>${esc(g.pl[M].n)}</b>${tags(M)} · <b>${g.pl[M].pts}</b> Punkte · ${g.tricks[M]} Stiche</div>
     <div class="hand8">${g.hands[M].map(c=>card(c,my?{act:'g',i:c,dis:!L.includes(c)}:{})).join('')}</div><p class="hint">${hint}</p></div>`;
-  return top+`<div class="opps opps3">${[1,2,3].map(k=>box((M+k)%4)).join('')}</div><div class="mid">${center}</div>`+me+quickBar()+`<ul class="log" aria-live="polite">${g.log.map(t=>`<li>${esc(t)}</li>`).join('')}</ul>`;
+  return top+`<div class="opps opps3">${[1,2,3].map(k=>box((M+k)%4)).join('')}</div><div class="mid">${center}</div>`+me+quickBar()+`<ul class="log" aria-live="polite">${g.log.map(t=>`<li>${esc(t)}</li>`).join('')}</ul>`+lastPop(g.last,g.lastW,M,gn);
 }
 /* ===== Schafkopf ===== */
 const KDEF={karte:'lang',bid:'steigern',geier:true,fwenz:true,hochzeit:true,unbek:true,nogame:'ramsch',t:0};
@@ -789,7 +817,7 @@ function kPlay(p,c){
 function kCollect(){
   const g=KG(),w=kWin().p;
   g.full=false;g.no++;g.tricks[w]++;g.won[w].push(...g.trick.map(t=>t.c));fx(g,'karten');
-  g.last=g.trick.slice();g.trick=[];g.cur=w;
+  g.last=g.trick.slice();g.lastW=w;g.trick=[];g.cur=w;
   klog(`${kn(w)} macht den ${g.no}. Stich.`);
   if(g.no===kHS(g))return kEnd();
   render();
@@ -983,7 +1011,7 @@ function kopf(){
   const kv=S.net&&!S.net.host?(g.kv||{}):{k:kCanK(M),r:kCanRe(M)};
   const tags=i=>`${i===g.dealer?'<span class="tag">Geber</span>':''}${G&&G.t!=='ramsch'&&G.p===i?`<span class="tag">${esc(kshort(G))}</span>`:''}${G&&G.known&&G.partner===i?'<span class="tag">Partner</span>':''}${g.kontra===i?'<span class="tag">Kontra</span>':''}${g.re===i?'<span class="tag">Re</span>':''}`;
   const on=i=>(g.phase==='bid'&&g.at===i)||(g.phase==='hz'&&g.hzAt===i)||(g.phase==='hzgive'&&g.hzAcc===i)||(g.phase==='play'&&!g.full&&g.cur===i);
-  const box=i=>{const q=g.pl[i];return `<div class="opp${on(i)?' on':''}">${bub(q.n)}<div><b>${esc(q.n)}</b>${tags(i)}</div><div class="st"><b>${q.pts}</b> Pkt · ${g.tricks[i]} St.</div><div class="stack">${g.hands[i].map(()=>card(0,{back:1})).join('')}</div><div class="st">${esc(g.said[i]||'')}</div></div>`};
+  const box=i=>{const q=g.pl[i];return `<div class="opp badge${on(i)?' on':''}">${bub(q.n)}<div><b>${esc(q.n)}</b>${tags(i)}</div><div class="st"><b>${q.pts}</b> Pkt · ${g.tricks[i]} St.</div>${g.said[i]?`<div class="st said">${esc(g.said[i])}</div>`:''}</div>`};
   let center='',give=[];
   if(g.phase==='bid'){
     center=g.at===M?`<p class="msg">${g.best?`${esc(kn(g.best.p))} spielt ${esc(kshort(g.best))}. Gehst du drüber?`:'Was spielst du?'}</p>${kBidUI(M)}`
@@ -997,13 +1025,12 @@ function kopf(){
   }else if(g.phase==='redeal'){
     center='<p class="msg">Keiner spielt. Zammgschmissn, neu geben …</p>';
   }else{
-    const show=g.trick.length?g.trick:g.phase==='done'&&g.last?g.last:[];
-    const w=g.trick.length?kWin().p:null;
-    const seat=p=>{const t=show.find(x=>x.p===p);return `<div class="seat${g.full&&w===p?' win':''}" style="grid-area:${'bltr'[(p-M+4)%4]}">${t?card(t.c):card(null)}<span>${esc(kn(p))}</span></div>`};
+    const done=g.phase==='done'||g.phase==='final',show=g.trick.length?g.trick:done&&g.last?g.last:[];
+    const w=g.trick.length?kWin().p:done?g.lastW:null;
     const kbtn=kv.k?'<button class="btn" data-act="kk">Kontra!</button>':kv.r?'<button class="btn" data-act="kr">Re!</button>':'';
     center=`<p class="msg">${g.phase==='final'?'Turnier beendet.':g.phase==='done'?esc(g.res.title):my?'Du bist dran.':g.full?esc(kn(w))+' macht den Stich.':esc(kn(g.cur))+' ist dran …'}</p>
-      <div class="trick">${[0,1,2,3].map(seat).join('')}<div style="grid-area:c;color:var(--muted);font-size:14px">Stich ${Math.min(g.no+(g.phase==='done'?0:1),kHS(g))}/${kHS(g)}</div></div>
-      <p class="sub">${du(G.t==='ramsch'?'Ramsch: Wer die meisten Augen hat, verliert.':G.t==='kreuz'?`Kreuzspiel: ${esc(kn(0))} und ${esc(kn(2))} gegen ${esc(kn(1))} und ${esc(kn(3))}.`:esc(kn(G.p))+' spielt '+esc(kname(G))+(G.known&&G.partner!=null?' mit '+esc(kn(G.partner)):'')+'.')}${g.kontra!=null?' Kontra'+(g.re!=null?' und Re':'')+'.':''}</p>
+      ${pile(show,M,g.full||done?w:null,'K'+g.gid+g.round+'-'+(g.trick.length?g.no:g.no-1))}<p class="tcount">Stich ${Math.min(g.no+(done?0:1),kHS(g))}/${kHS(g)} ${lastBtn(g)}</p>
+      <p class="sub">${du(G.t==='ramsch'?'Ramsch: Wer die meisten Augen hat, verliert.':G.t==='kreuz'?`Kreuzspiel: ${esc(kn(0))} und ${esc(kn(2))} gegen ${esc(kn(1))} und ${esc(kn(3))}.`:esc(kn(G.p))+' spielt '+esc(kname(G))+(G.known&&G.partner!=null?' mit '+(G.partner===M?'dir':esc(kn(G.partner))):'')+'.')}${g.kontra!=null?' Kontra'+(g.re!=null?' und Re':'')+'.':''}</p>
       ${kbtn?`<div class="row">${kbtn}</div>`:''}
       ${g.phase==='done'?`<div class="row">${isHost()?`<button class="btn" data-act="knext">${g.over?'Endwertung':'Nächstes Spiel'}</button>`:''}<button class="btn alt" data-act="kpopo">Abrechnung</button></div>`:''}
       ${g.phase==='final'?`<div class="row">${isHost()?'<button class="btn" data-act="kagain">Neues Turnier</button>':''}<button class="btn alt" data-act="kfino">Endwertung</button></div>`:''}
@@ -1014,7 +1041,7 @@ function kopf(){
   const hand=g.hands[M].map(c=>card(c,my?{act:'kc',i:c,dis:!L.includes(c)}:give.length?{act:'kgive',i:c,dis:!give.includes(c)}:{})).join('');
   const me=`<div class="me${on(M)?' on':''}">${bub(g.pl[M].n)}<div><b>${esc(g.pl[M].n)}</b>${tags(M)} · <b>${g.pl[M].pts}</b> Punkte · ${g.tricks[M]} Stiche${g.said[M]?' · '+esc(g.said[M]):''}</div>
     <div class="hand8">${hand}</div><p class="hint">${hint}</p></div>`;
-  return top+`<div class="opps opps3">${[1,2,3].map(k=>box((M+k)%4)).join('')}</div><div class="mid">${center}</div>`+me+`<ul class="log" aria-live="polite">${g.log.map(t=>`<li>${esc(t)}</li>`).join('')}</ul>`+kPop(g,M)+kFinal(g,M)+kList(g);
+  return top+`<div class="opps opps3">${[1,2,3].map(k=>box((M+k)%4)).join('')}</div><div class="mid">${center}</div>`+me+`<ul class="log" aria-live="polite">${g.log.map(t=>`<li>${esc(t)}</li>`).join('')}</ul>`+kPop(g,M)+kFinal(g,M)+kList(g)+lastPop(g.last,g.lastW,M,kn);
 }
 
 /* ===== Online-Spiel (PeerJS) ===== */
@@ -1587,6 +1614,7 @@ document.addEventListener('click',async e=>{
   else if(a==='kpopo'||a==='kfino'){S.kHide=null;render()}
   else if(a==='kfin'){S.kHide=S.sk&&S.sk.gid+'F';render()}
   else if(a==='klist'){S.kList=!S.kList;render()}
+  else if(a==='last'){S.showLast=!S.showLast;render()}
   else if(a==='ktout'){S.ktout=!S.ktout;render()}
   else if(a==='kcfg'){
     const lob=S.net&&S.net.host&&!S.net.started,c=lob?S.net.skc:kcfg(),k=b.dataset.k,v=b.dataset.v;
