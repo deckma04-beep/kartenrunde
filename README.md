@@ -1,6 +1,6 @@
 # Kartenrunde
 
-Bayerische Kartenspiele im Browser: **Schnauz** (2 bis 9 Spieler) und **Grasobern** (4 Spieler).
+Bayerische Kartenspiele im Browser: **Schnauz** (2 bis 9 Spieler), **Grasobern** (4 Spieler) und **Schafkopf** (4 Spieler).
 Man spielt allein gegen Computer-Gegner oder online mit Freunden.
 
 ## Online spielen
@@ -26,6 +26,19 @@ und gibt denselben Namen ein, sitzt er wieder auf seinem Platz.
 - Spielmodus (auf der Schnauz-Kachel, online wählt ihn der Gastgeber):
   - **Bis zum Sieger**: Gespielt wird, bis nur noch einer übrig ist. Der gewinnt.
   - **Bis zum ersten Verlierer**: Das Spiel endet, sobald der Erste ganz raus ist. Der hat verloren, alle anderen gewinnen.
+
+## Schafkopf
+
+Einstellungen (auf der Schafkopf-Kachel, online wählt sie der Gastgeber):
+
+- Lange Karte (32 Karten, je 8) oder kurze Karte (24 Karten, je 6).
+- Ansagen „Mit Steigern“ oder „1. ist 1.“ (jeder sagt einmal an, kein Erhöhen, wer zuerst ein Solo ansagt, spielt).
+- Immer dabei: Sauspiel, Solo, Wenz. Zuschaltbar: Geier, Farbwenz, Hochzeit, unbekanntes Sauspiel, Ramsch.
+
+Rangfolge: Sauspiel < Hochzeit < Solo (alle Soli gleich). Kontra bis zur ersten Karte, Re auf die erste oder zweite Karte danach.
+
+Tarif: Sauspiel 5, Solo 10, Hochzeit 20, Schneider +5, Schwarz +10, jeder Laufende +5. Tout, Kontra und Re je ×2.
+Nach jedem Spiel zeigt ein Fenster die Abrechnung.
 
 ## Online: Chat, Kurzrufe und Ton
 
