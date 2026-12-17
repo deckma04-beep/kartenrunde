@@ -165,6 +165,10 @@ button.die{cursor:pointer}
 .rollb{font-size:21px;min-height:58px;padding:0 30px;border-radius:16px;box-shadow:0 5px 0 #9a7418,0 10px 18px #0005}.rollb:active{transform:translateY(3px);box-shadow:0 2px 0 #9a7418}
 .rollb span{display:inline-block;animation:shake 1.6s ease-in-out infinite}@keyframes shake{0%,70%,100%{transform:none}75%{transform:rotate(-18deg)}85%{transform:rotate(16deg)}92%{transform:rotate(-8deg)}}
 .dicebtns{margin-top:6px}
+.die.sm{--s:24px;border-radius:6px;padding:3px;box-shadow:inset 0 -1px 2px #0006,0 1px 0 #3d0610}.die.sm i.p{margin:12%}.die.sm.incup .cupq{font-size:14px}
+.throws{display:flex;flex-direction:column;gap:4px;align-items:center;margin:6px 0 2px;font-size:14px;color:var(--muted)}
+.thr{display:flex;gap:5px;align-items:center}.thr span{min-width:86px;text-align:right;margin-right:4px}.thr.last{color:var(--ink);font-weight:700}
+.mdice{display:inline-flex;gap:3px;vertical-align:middle;margin-right:6px}
 .dtable{display:flex;flex-direction:column;align-items:center;gap:6px;margin:8px 0 4px}
 .heldrow{display:flex;gap:10px;align-items:center;min-height:calc(clamp(44px,12.5vw,58px) + 6px);color:var(--muted);font-size:14px}.heldrow span{margin-right:2px}
 .cwrap{position:relative;width:min(300px,74vw);aspect-ratio:1;margin:10px auto 0;perspective:900px}
@@ -472,7 +476,7 @@ function menu(){
    <ul><li><b>Chic auf 1:</b> drei Einser auf den ersten Wurf. Der Spieler ist sofort raus, seine Bierfilze kommen aus dem Spiel.</li>
    <li><b>Chic auf 2 oder 3:</b> drei Einser nach 2 oder 3 Würfen zählen 300. Der Spieler muss das Ende der Runde abwarten.</li>
    <li><b>Sechser:</b> Zwei Sechser kann man zu einer 1 umdrehen, der andere kommt zurück in den Becher. Oder man lässt sie als 120 liegen. Drei Sechser auf einen Wurf werden zu zwei Einsern, der dritte Würfel kommt in den Becher. Ein einzelner Sechser darf auch stehen bleiben.</li></ul>
-   <h3>Ablauf</h3><p>Der Vorleger würfelt bis zu dreimal. Einser und Sechser dürfen liegen bleiben, die anderen Würfel kommen zurück in den Becher. Wie oft er gewürfelt hat, so oft dürfen die anderen höchstens würfeln. Sie dürfen aufhören, sobald es ihnen reicht. „Mit ist Shit“: Wer nur gleichzieht, ist selbst tief.</p>
+   <h3>Ablauf</h3><p>Der Vorleger würfelt bis zu dreimal. Nach jedem Wurf wählt man selbst aus, welche Einser und Sechser liegen bleiben. Alle anderen Würfel kommen zurück in den Becher. Wie oft er gewürfelt hat, so oft dürfen die anderen höchstens würfeln. Sie dürfen aufhören, sobald es ihnen reicht. „Mit ist Shit“: Wer nur gleichzieht, ist selbst tief.</p>
    <h3>Bierfilze</h3><p>Im Topf liegen so viele Bierfilze wie Spieler plus einer. Wer am Ende einer Runde tief ist, nimmt einen und legt die nächste Runde vor. Sind alle verteilt, ist frei, wer keinen hat. Dann wird runtergespielt: Wer hoch ist, legt einen Filz ab. Wer zuletzt noch Filze hat, zahlt die Runde.</p>
   </details>
   <details class="rules"><summary>Spielregeln Grasobern</summary>
@@ -1157,7 +1161,7 @@ function cRound(lead){
 }
 function cTurn(){
   const g=CQ();g.cur=g.order[g.ti];g.stage='roll';
-  Object.assign(g,{dice:[0,0,0],held:[false,false,false],lock:[false,false,false],cup:[true,true,true],t:0});
+  Object.assign(g,{dice:[0,0,0],held:[false,false,false],lock:[false,false,false],cup:[true,true,true],t:0,throws:[]});
   render();
 }
 const cMax=g=>g.limit||3;
@@ -1165,7 +1169,7 @@ function cRoll(){
   const g=CQ();if(g.t>=cMax(g)||(g.t>0&&g.held.every(Boolean)))return;
   g.t++;g.rollN++;g.rolled=[];
   for(let i=0;i<3;i++)if(!g.held[i]){g.dice[i]=1+(Math.random()*6|0);g.cup[i]=false;g.rolled.push(i)}
-  g.lock=g.held.slice();fx(g,'wuerfel');
+  g.lock=g.held.slice();fx(g,'wuerfel');g.throws=(g.throws||[]).concat([g.dice.slice()]);
   const d=g.dice;
   // Chic auf 1: drei Einser auf einen Wurf
   if(g.t===1&&d.every(x=>x===1))return cChic1();
@@ -1175,7 +1179,6 @@ function cRoll(){
     if(g.t<cMax(g)){g.cup[2]=true;g.dice[2]=0;clog(`${cnm(g.cur)} würfelt drei Sechser: zwei Einser, der dritte kommt in den Becher.`)}
     else clog(`${cnm(g.cur)} würfelt drei Sechser: zwei Einser und ein Sechser.`);
   }
-  for(let i=0;i<3;i++)if(g.dice[i]===1&&!g.cup[i])g.held[i]=true; // Einser bleiben liegen
   g.lastV={n:g.rollN,v:cVal(g.dice),p:g.cur};
   if(g.dice.every(x=>x===1)||(g.t>=cMax(g)&&!g.cup.some(Boolean))){g.autoStop=true;return cStop()}
   render();
@@ -1279,6 +1282,7 @@ function aiChic(){
   const g=CQ();if(g.stage!=='roll')return;
   if(g.t===0||g.cup.some(Boolean))return aiRoll();
   if(cCanConv(g))return cConv();
+  for(let i=0;i<3;i++)if(g.dice[i]===1&&!g.lock[i]&&!g.cup[i])g.held[i]=true; // Einser stehen lassen
   // Einzelnen Sechser stehen lassen, solange noch ein anderer Würfel in den Becher geht
   for(let i=0;i<3;i++)if(g.dice[i]===6&&!g.lock[i]&&!g.cup[i]&&!g.held[i]&&[0,1,2].some(j=>j!==i&&!g.held[j]))g.held[i]=true;
   const v=cVal(g.dice),A=g.order.length;
@@ -1307,7 +1311,7 @@ function chicScr(){
     if(q.chic)return '<b style="color:var(--gold)">Chic! Raus</b>';
     if(g.stage==='over'&&g.loser===i)return '<b style="color:var(--red)">Zahlt die Runde</b>';
     if(q.safe)return 'Frei, zahlt nicht';
-    if(r)return `<b>${cLab(r)}</b>${g.hoch&&g.hoch.p===i?' · hoch':''}${g.tief&&g.tief.p===i?' · tief':''}`;
+    if(r)return `${r.d&&!r.chic1?`<span class="mdice">${r.d.map(x=>die(x,{sm:true})).join('')}</span>`:''}<b>${cLab(r)}</b>${g.hoch&&g.hoch.p===i?' · hoch':''}${g.tief&&g.tief.p===i?' · tief':''}`;
     if(g.stage==='roll'&&g.order.includes(i))return g.cur===i?'würfelt …':'wartet';
     return '';};
   const tags=i=>`${g.order&&g.order[0]===i&&g.stage!=='over'?'<span class="tag">Vorleger</span>':''}`;
@@ -1335,9 +1339,9 @@ function chicScr(){
     if(mine&&!te){
       const canR=g.t<cMax(g)&&(g.t===0||!g.held.every(Boolean)),canS=g.t>=1&&!g.cup.some(Boolean),need=g.limit==null?'':g.phase==='p1'?`Du musst ${esc(cLab(g.res[g.tief.p]))} von ${esc(cnm(g.tief.p))} überbieten, sonst bist du tief.`:`Überbiete ${esc(cLab(g.res[g.hoch.p]))}, dann darfst du einen Bierfilz ablegen.`;
       ctl=`<div class="${ast?'dpop':''}" style="${ast||''}"><div class="row dicebtns">${canR?`<button class="btn rollb" data-act="cr"><span aria-hidden="true">🎲</span> Würfeln</button>`:''}${canS?`<button class="btn alt" data-act="cs">${g.limit==null?'Stehen lassen und weitergeben':'Stehen lassen'}</button>`:''}${cCanConv(g)?'<button class="btn alt" data-act="cc">Zwei 6er zu einer 1</button>':''}</div>
-      <p class="hint">${g.t?'Einser bleiben liegen. Sechser kannst du auch stehen lassen: Tipp einen Einser oder Sechser an, um ihn liegen zu lassen oder wieder in den Becher zu nehmen.':''} ${need}</p></div>`;
+      <p class="hint">${g.t?'Tipp Einser oder Sechser an, die du stehen lassen willst. Alles andere kommt beim nächsten Wurf wieder in den Becher.':''} ${need}</p></div>`;
     }
-    center=`<p class="msg${te&&ast?' dpop':''}" style="${te&&ast?ast:''}">${du(who)}</p>${coasterHTML(g,M,mine&&!te)}${te?'':now}${ctl}`;
+    center=`<p class="msg${te&&ast?' dpop':''}" style="${te&&ast?ast:''}">${du(who)}</p>${coasterHTML(g,M,mine&&!te)}${te?'':now}${throwsHTML(g,ast)}${ctl}`;
   }
   const meBox=`<div class="me${mine?' on':''}">${bub(me.n)}<div><b>${esc(me.n)}</b>${tags(M)}</div><div class="coins" style="justify-content:center">${filzRow(me.filz)}</div><div class="st">${du(st(M).replace(/^würfelt …$/,'Du würfelst.'))}</div></div>`;
   return top+opps+`<div class="mid chicmid"><p class="tcount">${info.join(' · ')}</p>${center}</div>`+meBox+`<ul class="log" aria-live="polite">${g.log.map(t=>`<li>${esc(t)}</li>`).join('')}</ul>`;
@@ -1391,6 +1395,10 @@ function coasterHTML(g,M,mine){
     <div class="coaster${run?' cin':''}" style="${st||''}"><img src="bilder/bierfilzl.webp" alt="" draggable="false">${onDice}</div>
     ${run?`<div class="cupanim" style="${st}">${CUPSVG(true,true)}</div>`:idle?`<div class="cupidle">${CUPSVG(false,false)}</div>`:''}
   </div></div>`;
+}
+function throwsHTML(g,ast){
+  const T=g.throws||[];if(!T.length)return '';
+  return `<div class="throws">${T.map((d,k)=>{const last=k===T.length-1;return `<div class="thr${last?' last':''}${last&&ast?' dpop':''}" style="${last&&ast?ast:''}"><span>${last?'Letzter Wurf':(k+1)+'. Wurf'}</span>${d.map(x=>die(x,{sm:true})).join('')}</div>`}).join('')}</div>`;
 }
 /* Einblendungen: 107, 108, Fisch, Chic */
 let chicSeen='';
