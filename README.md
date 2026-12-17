@@ -60,6 +60,7 @@ Nach Chicago, mit drei Würfeln und Bierfilzen.
 - Der Vorleger würfelt bis zu dreimal, die anderen höchstens so oft wie er und dürfen vorher aufhören. „Mit ist Shit“: Gleichstand heißt tief.
 - Verteilen: Wer tief ist, nimmt einen Bierfilz aus dem Topf (Spieler + 1) und legt vor. Runterspielen: Wer hoch ist, legt einen ab. Wer zuletzt Filze hat, zahlt die Runde.
 - Würfeln: Eine Hand hält Lederbecher und Bierfilzl zusammen, schüttelt, dreht um und hebt den Becher ab. Die Würfel liegen dann auf dem Bierfilzl (`bilder/bierfilzl.webp`), liegen gelassene Würfel daneben.
+- Eigene Kurzrufe nur am Chic-Tisch: „Chic ihr fotzen!“, „Wer hat denn dir as würfln glernt!“, „Lo steh!“, „Fischyyyy!“.
 - Einblendungen: „107 is gspiem!“, „108 die lacht!“, Fisch, Fischerrunde (Fisch auf 1 vom Vorleger) und Chic.
 
 ## Online: Chat, Kurzrufe und Ton
@@ -72,7 +73,7 @@ Nach Chicago, mit drei Würfeln und Bierfilzen.
 
 ## Geräusche
 
-`sounds/karte.mp3` (Karte legen) und `sounds/mischen.mp3` (Karten mischen) sind eigene Aufnahmen.
+`sounds/karte.mp3` (Karte legen), `sounds/mischen.mp3` (Karten mischen) und `sounds/wuerfel1.mp3`/`wuerfel2.mp3` (Würfeln, abwechselnd) sind eigene Aufnahmen.
 Fehlen sie oder laden sie nicht, erzeugt die App die Geräusche wie bisher selbst.
 
 ## Dateien

@@ -1781,7 +1781,7 @@ function ac(){
   return AC;
 }
 /* Aufgenommene Geräusche: Karte legen und Karten mischen */
-const SAMPLES={karte:'sounds/karte.mp3',mischen:'sounds/mischen.mp3'},BUF={};let samplesLoading=false;
+const SAMPLES={karte:'sounds/karte.mp3',mischen:'sounds/mischen.mp3',wurf1:'sounds/wuerfel1.mp3',wurf2:'sounds/wuerfel2.mp3'},BUF={};let samplesLoading=false;
 function loadSamples(){
   if(samplesLoading||!AC)return;samplesLoading=true;
   for(const k in SAMPLES)fetch(SAMPLES[k]).then(r=>r.ok?r.arrayBuffer():Promise.reject()).then(a=>new Promise((ok,no)=>AC.decodeAudioData(a,ok,no))).then(b=>{BUF[k]=b}).catch(()=>{});
@@ -1817,6 +1817,7 @@ function thump(c,t,freq,gain,dur){
   g.gain.setValueAtTime(gain,t);g.gain.exponentialRampToValueAtTime(.001,t+dur);
   o.connect(g);g.connect(c.destination);o.start(t);o.stop(t+dur+.02);
 }
+let wurfN=0; // die beiden Würfelgeräusche wechseln sich ab
 const SFX={
   karte(c,t){if(sample(c,t,'karte',.9,.96+Math.random()*.08))return;noise(c,t,.09,2600,.8,.9);noise(c,t+.004,.05,900,1,.45);thump(c,t,150,.22,.07)},
   karten(c,t){if(BUF.karte){for(let k=0;k<2;k++)sample(c,t+k*.11,'karte',.7,.9+k*.12);return}for(let k=0;k<3;k++)SFX.karte(c,t+k*.085+Math.random()*.02)},
@@ -1826,7 +1827,7 @@ const SFX={
     noise(c,t+1.2,.22,1600,.6,.7);noise(c,t+1.45,.08,2400,.8,.6);
   },
   klopf(c,t){for(const d of [0,.17]){thump(c,t+d,105,.9,.13);noise(c,t+d,.03,500,1,.7)}},
-  wuerfel(c,t){for(let k=0;k<9;k++)noise(c,t+k*.045+Math.random()*.02,.025,2600+Math.random()*2200,1.6,.35);for(let k=0;k<3;k++){const d=.5+k*.08+Math.random()*.04;thump(c,t+d,170+k*20,.35,.05);noise(c,t+d,.03,1800,1.2,.4)}}
+  wuerfel(c,t){wurfN++;if(sample(c,t,wurfN%2?'wurf1':'wurf2',1)||sample(c,t,'wurf1',1))return;for(let k=0;k<9;k++)noise(c,t+k*.045+Math.random()*.02,.025,2600+Math.random()*2200,1.6,.35);for(let k=0;k<3;k++){const d=.5+k*.08+Math.random()*.04;thump(c,t+d,170+k*20,.35,.05);noise(c,t+d,.03,1800,1.2,.4)}}
 };
 function play(k,delay=0){if(!soundOn()||!SFX[k])return;const c=ac();if(!c)return;try{SFX[k](c,c.currentTime+.02+delay)}catch(e){}}
 function speak(x){
@@ -1866,7 +1867,7 @@ function renderRec(){
   const v=myVoices(),can=!!(navigator.mediaDevices&&navigator.mediaDevices.getUserMedia&&window.MediaRecorder);
   l.innerHTML=QUICK.map((q,i)=>{
     const on=recState.i===i;
-    return `<div class="rrow"><b>${esc(q)}</b>${v[i]?'<span class="ok">aufgenommen</span>':''}
+    return `<div class="rrow"><b>${esc(q)}</b>${QONLY[i]?' <span class="tag">nur '+esc(GNAME[QONLY[i]])+'</span>':''}${v[i]?'<span class="ok">aufgenommen</span>':''}
       <button class="btn ${on?'rec-on':'alt'}" data-act="rrec" data-i="${i}"${can&&(recState.i===null||on)?'':' disabled'}>${on?'Stopp':'Aufnehmen'}</button>
       ${v[i]?`<button class="btn alt" data-act="rplay" data-i="${i}">Anhören</button><button class="btn alt" data-act="rdel" data-i="${i}">Löschen</button>`:''}</div>`;
   }).join('');
@@ -2002,7 +2003,9 @@ function checkToast(){
 }
 
 /* Chat und Kurzrufe */
-const QUICK=['Schneller!','A geh weida!','Gruzefix!','Danksche!','I hab ned bastard gsagt du bastard!','Hosn obi, bippi aussa!','Papi Pap Cruised!','Gabelstapler Wwwwww!','Bist du hässlich!'];
+const QUICK=['Schneller!','A geh weida!','Gruzefix!','Danksche!','I hab ned bastard gsagt du bastard!','Hosn obi, bippi aussa!','Papi Pap Cruised!','Gabelstapler Wwwwww!','Bist du hässlich!','Chic ihr fotzen!','Wer hat denn dir as würfln glernt!','Lo steh!','Fischyyyy!'];
+const QONLY={9:'chic',10:'chic',11:'chic',12:'chic'}; // Kurzrufe nur für ein Spiel
+const qShow=i=>!QONLY[i]||(S.net&&S.net.game===QONLY[i]);
 const chatOn=()=>!!(S.net&&(S.net.host?S.net.status==='open':['lobby','game'].includes(S.net.status)));
 function bub(n){const b=S.net&&S.net.bub&&S.net.bub[n];const age=b?Date.now()-b.ts:1e9;return age<5000?`<div class="bubble${age<300?' new':''}" role="status">${esc(b.x)}</div>`:''}
 function quickBar(){return ''}
@@ -2044,7 +2047,7 @@ function renderChat(){
   document.getElementById('cbtn').hidden=!!N.chatOpen;
   badge.hidden=!N.unread;badge.textContent=N.unread||'';
   const rm=document.getElementById('rmenu');
-  if(!rm.childElementCount)rm.innerHTML=QUICK.map((t,i)=>`<button data-act="qc" data-i="${i}" type="button">${esc(t)}</button>`).join('');
+  const rg=N.game||'';if(rm.dataset.g!==rg){rm.dataset.g=rg;rm.innerHTML=QUICK.map((t,i)=>qShow(i)?`<button data-act="qc" data-i="${i}" type="button">${esc(t)}</button>`:'').join('')}
   rm.hidden=!N.shoutOpen;document.getElementById('rbtn').setAttribute('aria-expanded',!!N.shoutOpen);
   list.replaceChildren(...(N.chat||[]).map(m=>{const li=document.createElement('li'),b=document.createElement('b');b.textContent=m.n+': ';li.append(b,m.x);li.className=(m.n===N.myName?'mine':'')+(m.q?' ruf':'');return li}));
   if(!(N.chat||[]).length){const li=document.createElement('li');li.textContent='Noch keine Nachrichten. Sag Servus!';li.style.color='var(--muted)';list.append(li)}
@@ -2194,7 +2197,7 @@ document.addEventListener('click',async e=>{
   else if(a==='leave'){const wasGame=S.net&&S.net.started;closeNet();if(wasGame){S.g=null;S.gg=null;S.sk=null;S.ch=null}S.scr='menu';render()}
   else if(a==='ai'&&S.net&&S.net.host){S.net.ai=i;sendLobby();render()}
   else if(a==='hstart')hostStart();
-  else if(a==='qc'&&QUICK[i]){shout(i);if(S.net){S.net.shoutOpen=false;renderChat()}}
+  else if(a==='qc'&&QUICK[i]&&qShow(i)){shout(i);if(S.net){S.net.shoutOpen=false;renderChat()}}
   else if(a==='shout'&&S.net){S.net.shoutOpen=!S.net.shoutOpen;renderChat()}
   else if(a==='settings'){openSettings()}
   else if(a==='sclose'){closeSettings()}
