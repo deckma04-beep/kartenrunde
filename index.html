@@ -130,6 +130,24 @@ input{font:inherit;font-size:16px;min-height:44px;border-radius:10px;border:2px 
 .bubble::after{content:"";position:absolute;left:50%;bottom:-6px;margin-left:-6px;border:6px solid transparent;border-bottom:0;border-top-color:#fff}
 @keyframes pop{from{transform:translate(-50%,-80%) scale(.7);opacity:0}}
 .opps{padding-top:8px}
+/* Runder Tisch: Spieler im Uhrzeigersinn ab dir (unten) */
+.ring{position:relative;width:100%;max-width:640px;margin:4px auto 6px;--sw:31%}
+.ring.n6,.ring.n7{--sw:28%}.ring.n8,.ring.n9{--sw:25%}.ring.n2,.ring.n3{--sw:42%}
+.ring .tisch{position:absolute;left:19%;right:19%;top:20%;bottom:20%;border-radius:50%;background:radial-gradient(ellipse at 50% 40%,#2f7a4c,#1d5535 70%);border:6px solid #6b4423;box-shadow:inset 0 0 18px #0008,0 4px 14px #0006;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;color:#ffffffd0;font-size:13px;text-align:center;padding:6px}
+.ring .tisch svg{width:38px;height:38px;opacity:.75}
+.ring .tisch b{display:block;color:#fff;font-size:14px;line-height:1.15}
+.rseat{position:absolute;width:var(--sw);transform:translate(-50%,-50%);z-index:1}
+.rseat .opp{padding:4px 5px;gap:1px;background:#1b2a22e8;box-shadow:0 2px 8px #0005}
+.rseat .opp b{font-size:14px}
+.rseat .st{font-size:12px;min-height:0;line-height:1.2}
+.rseat .coins{min-height:0;font-size:11px;flex-wrap:wrap;justify-content:center}
+.rseat .coins .deckel{width:13px;height:13px}
+.rseat .tag{font-size:10px;padding:0 4px}
+.rseat .mini{min-height:0;gap:2px}.rseat .mini .card{--w:22px}.rseat .opp.show .mini .card{--w:26px}
+.rseat .bhand .card{--w:20px}
+.rseat .mdice .die{transform:scale(.8)}
+.rseat.rme .opp{padding:3px 8px;border-style:dashed;border-color:#ffffff40}.rseat.rme .opp.on{border-style:solid;border-color:var(--gold)}
+.rnum{position:absolute;left:-4px;top:-6px;background:#6b4423;color:#fff;font-size:10px;font-weight:700;border-radius:9px;min-width:17px;height:17px;line-height:17px;text-align:center;z-index:2}
 .quick{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-top:12px}
 .quick button{min-height:40px;padding:0 14px;border-radius:99px;border:2px solid #ffffff44;background:#ffffff14;color:var(--ink);font-weight:700;cursor:pointer}
 .quick button:hover{background:#ffffff26}
@@ -213,6 +231,8 @@ button.die{cursor:pointer}
 #rmenu[hidden]{display:none}
 #rmenu button{min-height:44px;font-size:17px}
 #cmsgs li.ruf{font-style:italic}
+#regeln{position:fixed;inset:0;z-index:41;background:#000a;display:grid;place-items:center;padding:16px}#regeln[hidden]{display:none}
+.rgb{display:flex;flex-direction:column;gap:6px}.rgb h3{margin:10px 0 0}.rgb ul{margin:2px 0 6px;padding-left:20px}.qbtn{font-size:22px;font-weight:700}
 #settings{position:fixed;inset:0;z-index:40;background:#000a;display:grid;place-items:center;padding:16px}
 #settings[hidden]{display:none}
 .sbox{background:var(--felt);border-radius:18px;padding:22px;max-width:480px;width:100%;max-height:calc(100vh - 32px);overflow-y:auto;display:flex;flex-direction:column;gap:16px;box-shadow:0 20px 50px #000c}
@@ -274,6 +294,7 @@ button.die{cursor:pointer}
 <body>
 <div id="app"><p>Kartenrunde wird geladen …</p></div>
 <div id="toast" aria-live="assertive"></div>
+<div id="regeln" hidden role="dialog" aria-modal="true" aria-labelledby="rgh"><div class="sbox"><h2 id="rgh">Spielregeln</h2><div id="rgb" class="rgb"></div><button class="btn" id="rgx">Schließen</button></div></div>
 <div id="settings" hidden role="dialog" aria-modal="true" aria-labelledby="sth">
  <div class="sbox">
   <h2 id="sth">Einstellungen</h2>
@@ -545,63 +566,18 @@ function menu(){
     <div class="row" style="justify-content:flex-start;margin-top:auto">${S.bf&&S.bf.hot&&S.bf.phase!=='over'&&!S.net?'<button class="btn" data-act="bresume">Weiterspielen</button><button class="btn alt" data-act="bstart">Neues Spiel</button>':'<button class="btn" data-act="bstart">Spiel starten</button>'}</div></article>
    ${onlineTile()}
   </section>
-  <details class="rules"><summary>Spielregeln Schnauz</summary>
-   <h3>Karten und Geben</h3><p>36 Karten im bayerischen Blatt (6er bis Ass), 2 bis 9 Spieler, jeder startet mit drei Bierdeckeln. Jeder bekommt drei Karten, der Geber zwei Stapel. Er schaut einen Stapel an und behält ihn, oder er legt ihn offen in die Mitte und muss den zweiten nehmen.</p>
-   <h3>Ein Zug</h3><ul><li>Eine Karte mit einer Karte aus der Mitte tauschen, oder</li><li>alle drei Karten mit der Mitte tauschen, oder</li><li>schieben (nichts tun, aber nur einmal pro Runde), oder</li><li>klopfen: Danach darf jeder andere noch einmal tauschen oder nachklopfen (Karten behalten, auch wenn er schon geschoben hat), dann werden die Karten aufgedeckt.</li></ul>
-   <p>Schieben alle hintereinander, kommen drei neue Karten vom Talon in die Mitte.</p>
-   <h3>Punkte</h3><p>Ass 11, König, Ober, Unter und 10er je 10, die übrigen nach Augen. Es zählen nur die Karten der besten Farbe. Drei Gleiche zählen 30½, egal ob drei 6er oder drei Asse. Schnauz (Ass, 10er und König, Ober oder Unter einer Farbe) zählt 31 und beendet die Runde sofort.</p>
-   <h3>Zahlen und Schwimmen</h3><p>Wer die wenigsten Punkte hat, gibt einen Bierdeckel ab, bei Gleichstand alle Betroffenen. Nur der Erste, der seinen letzten Bierdeckel verliert, darf schwimmen, und beim nächsten Verlust ist er abgesoffen. Wer danach seinen letzten Bierdeckel verliert, ist sofort raus. Verlieren zwei gleichzeitig ihren letzten Deckel, schwimmt keiner, und beide sind raus. Im Modus „Bis zum Sieger“ gewinnt, wer als Letzter übrig ist. Im Modus „Bis zum ersten Verlierer“ endet das Spiel, sobald der Erste ganz raus ist.</p>
-  </details>
-  <details class="rules"><summary>Spielregeln Chic</summary>
-   <h3>Würfelwerte</h3><p>Ein Einser zählt 100, ein Sechser 60, 2 bis 5 ihren Wert. Die Werte werden zusammengezählt, z. B. 1-1-4 = 204. Zeigt keiner der drei Würfel eine 1 oder 6, ist es ein Fisch, das Niedrigste überhaupt.</p>
-   <ul><li><b>Chic auf 1:</b> drei Einser auf den ersten Wurf. Der Spieler ist sofort raus, seine Bierfilze kommen aus dem Spiel.</li>
-   <li><b>Chic auf 2 oder 3:</b> drei Einser nach 2 oder 3 Würfen zählen 300. Der Spieler muss das Ende der Runde abwarten.</li>
-   <li><b>Sechser:</b> Zwei Sechser kann man zu einer 1 umdrehen, der andere kommt zurück in den Becher. Oder man lässt sie als 120 liegen. Drei Sechser auf einen Wurf werden zu zwei Einsern, der dritte Würfel kommt in den Becher. Ein einzelner Sechser darf auch stehen bleiben.</li></ul>
-   <h3>Ablauf</h3><p>Der Vorleger würfelt bis zu dreimal. Nach jedem Wurf wählt man selbst aus, welche Einser und Sechser liegen bleiben. Alle anderen Würfel kommen zurück in den Becher. Wie oft er gewürfelt hat, so oft dürfen die anderen höchstens würfeln. Sie dürfen aufhören, sobald es ihnen reicht. „Mit is schid“: Bei Gleichstand gewinnt, wer zuerst dran war. Wer nur gleichzieht, ist also selbst tief.</p>
-   <h3>Bierfilze</h3><p>Im Topf liegen so viele Bierfilze wie Spieler plus einer. Wer am Ende einer Runde tief ist, nimmt einen und legt die nächste Runde vor. Sind alle verteilt, ist frei, wer keinen hat. Dann wird runtergespielt: Wer hoch ist, legt einen Filz ab. Wer zuletzt noch Filze hat, zahlt die Runde.</p>
-  </details>
-  <details class="rules"><summary>Spielregeln Luing</summary>
-   <p>Ab zwei Spielern, mit zwei Würfeln, Becher und Bierfilzl. Online, gegen Computer oder zu mehreren auf einem Gerät.</p>
-   <h3>Werte</h3><p>Höchster Wurf ist der <b>Moia</b> (2 und 1). Dann die Pasche von 6-6 bis 1-1, dann die Hausnummern, immer die größere Zahl zuerst: 65, 64, 63, 62, 61, 54, 53, 52, 51, 43, 42, 41, 32, 31.</p>
-   <h3>Ablauf</h3><p>Wer dran ist, würfelt, schaut heimlich unter den Becher und sagt einen Wert an. Er muss mehr ansagen als sein Vorgänger und darf dabei lügen. Der Nächste entscheidet:</p>
-   <ul><li><b>Aufdecken:</b> Ist der Wurf niedriger als angesagt, hat der Ansager gelogen und kriegt einen Bierdeckel. Stimmt er oder ist er sogar höher, kriegt der Aufdecker einen.</li>
-   <li><b>Glauben und neu würfeln:</b> Er würfelt, schaut und sagt mehr an.</li>
-</ul><p>Den Becher mit den Würfeln des Vorgängers ungesehen weitergeben geht nicht. Wer glaubt, würfelt immer selbst neu.</p>
-   <p><b>Mindestens mit:</b> Statt mehr anzusagen, darf man „mindestens mit“ sagen, nachdem man selbst gewürfelt und unter den Becher geschaut hat. „Mit“ heißt: mindestens so viel wie zuletzt angesagt. Man kann die Würfel dann so lassen oder blind neu würfeln und weitergeben. „Mit“ darf beliebig oft hintereinander kommen. Wer danach aufdeckt, muss den ursprünglichen Wert nennen. Liegt er dabei falsch, kriegt er den Bierdeckel. Gleich viel zählt bei Luing als richtig, anders als bei Chic.</p>
-   <p>Nach dem Moia geht nur noch Moia (oder „mit“). Wird beim Moia aufgedeckt, kriegt der Verlierer zwei Bierdeckel. Wer verloren hat, fängt die nächste Runde an.</p>
-   <h3>Bierdeckel</h3><p>Wer die Grenze erreicht (3, 5 oder 7, vorher einstellbar), schwimmt. Beim nächsten Verlieren ist er tot. Je nach Spielmodus geht es weiter, bis nur noch einer lebt, oder das Spiel endet beim ersten Toten, und der zahlt.</p>
-  </details>
-  <details class="rules"><summary>Spielregeln Busfahrer (Trinkspiel)</summary>
-   <p>Online oder auf einem Gerät, 2 bis 9 Leute. Auf einem Gerät wird das Handy in der Pyramide weitergegeben, damit jeder seine Karten heimlich anschauen kann. Gespielt wird mit dem bayerischen Blatt (6 bis Ass). Reicht ein Stapel nicht, kommt ein zweiter dazu. Vorher wählt man <b>Normal</b> oder <b>Spritti</b> (für echte Säufer: alle Schlucke doppelt).</p>
-   <h3>1. Raten</h3><p>Reihum zieht jeder drei Karten. Erst wird geraten, dann liegt die Karte verdeckt da und wird mit einem Tipp umgedreht:</p>
-   <ul><li><b>Karte 1:</b> einfarbig (Herz, Gras) oder zweifarbig (Eichel, Schellen)? Falsch = 1 Schluck.</li>
-   <li><b>Karte 2:</b> höher oder tiefer als die erste? Falsch (auch bei gleich) = 2 Schlucke.</li>
-   <li><b>Karte 3:</b> innerhalb, außerhalb der ersten beiden oder gleich einer der beiden? Falsch = 3 Schlucke.</li></ul>
-   <p>Nur wer falsch rät, trinkt. Die drei Karten nimmt man mit in die Pyramide und kann sie dort ablegen.</p>
-   <h3>2. Pyramide</h3><p>15 Karten liegen verdeckt als Pyramide 5-4-3-2-1. Sie werden von unten nach oben einzeln aufgedeckt. Wer den gleichen Wert auf der Hand hat, darf die Karte ablegen und Schlucke verteilen: unterste Reihe 1, dann 2, 3, 4, an der Spitze 5 pro Karte. Die Schlucke darf man auf mehrere Leute aufteilen. Wer trinken muss, bekommt ein Pop-up. Man kann die Karte auch behalten und pokern, dass der Wert weiter oben noch mal kommt.</p>
-   <h3>3. Busfahren</h3><p>Wer am Ende die meisten Karten übrig hat, fährt Bus (Lenkrad-Symbol). Der mit den zweitmeisten ist Beifahrer (Sitz-Symbol) und trinkt jedes Mal mit. Haben mehrere gleich viele als Zweite, sucht sich der Busfahrer einen aus. Haben zwei gleich viele als Meiste, fahren beide Bus, dann gibt es keinen Beifahrer.</p>
-   <p>Vier Karten liegen verdeckt. Bei jeder Karte sagt der Busfahrer, ob die nächste Karte höher, tiefer oder gleich ist. Die neue Karte wird gezogen, die verdeckte umgedreht und die neue draufgelegt. Umgedreht wird immer, auch wenn er falsch liegt. Dann trinkt er an der ersten Karte 1 Schluck, an der zweiten 2, an der dritten 3, an der vierten 4, und fängt wieder bei Karte 1 an. Die Karten bleiben dabei liegen. Jetzt wird mit der obersten Karte auf dem Platz verglichen, und jede neue Karte kommt wieder obendrauf. Geschafft hat er es, wenn er alle vier Karten hintereinander richtig hat.</p>
-  </details>
-  <details class="rules"><summary>Spielregeln Grasobern</summary>
-   <h3>Karten</h3><p>32 Karten im bayerischen Blatt, 4 Spieler, je 8 Karten. Rangfolge von hoch nach niedrig: Ass, König, Ober, Unter, 10, 9, 8, 7. Es gibt keinen Trumpf.</p>
-   <h3>Stiche</h3><p>Die ausgespielte Farbe muss bedient werden. Wer nicht bedienen kann, wirft eine beliebige Karte ab, muss aber den Gras-Ober abwerfen, wenn er ihn hat. Die höchste Karte der ausgespielten Farbe gewinnt den Stich, und der Gewinner kommt als Nächstes raus.</p>
-   <h3>Ansagen</h3><ul><li><b>Normales Spiel:</b> Wer weder den Gras-Ober-Stich noch den letzten Stich macht, bekommt +10. Wer einen davon macht, bekommt −10, wer beide macht −30.</li><li><b>Bettel:</b> Der Ansager darf keinen Stich machen. Es gilt Stechzwang: Wer bedient, muss höher legen, wenn er kann.</li><li><b>Mord:</b> Der Ansager muss alle 8 Stiche machen. Mord geht vor Bettel.</li><li><b>Schleicher:</b> Wer im normalen Spiel die ersten fünf Stiche gemacht hat, darf klopfen. Dann gilt Mord.</li></ul>
-   <p>Gewonnener Bettel bringt dem Ansager +30, jeder andere bekommt −10. Verloren ist es umgekehrt. Bei Mord und Schleicher sind es ±60 und ∓20.</p>
-  </details>
-  <details class="rules"><summary>Spielregeln Schafkopf</summary>
-   <h3>Karten</h3><p>4 Spieler. Lange Karte: 32 Karten, je 8. Kurze Karte: 24 Karten ohne 7er und 8er, je 6. Augen: Sau 11, Zehner 10, König 4, Ober 3, Unter 2. Wer 61 Augen hat, gewinnt.</p>
-   <h3>Trumpf</h3><p>Sauspiel, Hochzeit und Ramsch: alle Ober, dann alle Unter (Eichel, Gras, Herz, Schellen), dann Herz. Solo: Ober, Unter und die Solofarbe. Wenz: nur die Unter. Farbwenz: Unter und eine Farbe. Geier: nur die Ober.</p>
-   <h3>Ansagen</h3><p>Reihum ab dem Spieler links vom Geber. Rangfolge: Sauspiel, dann Hochzeit, dann alle Soli (Farbsolo, Wenz, Farbwenz, Geier), die gleich viel zählen. Mit Steigern darf, wer vorne sitzt, ein gleich hohes Spiel nachziehen. Bei „1. ist 1.“ sagt jeder einmal an, erhöhen geht nicht, und wer zuerst ein Solo ansagt, spielt.</p>
-   <ul><li><b>Sauspiel:</b> Du rufst eine Sau, die du nicht hast, aber von deren Farbe du eine Karte hast. Wer sie hat, spielt heimlich mit dir. Die gerufene Sau muss kommen, wenn die Farbe gespielt wird, und darf vorher nicht abgeworfen werden. Nur wer beim allerersten Stich rauskommt und mindestens drei Karten der Farbe hat (mit der Sau), darf davonlaufen. Beim Ansagen sieht man nur, dass jemand spielen will, nicht was.</li>
-   <li><b>Unbekanntes Sauspiel:</b> Wer gesperrt ist und keine Sau rufen dürfte, darf eine Sau einer Farbe rufen, die er nicht hat.</li>
-   <li><b>Hochzeit:</b> Wer genau einen Trumpf hat, bietet ihn an. Wer annimmt, bekommt ihn, gibt eine Karte zurück und spielt mit.</li>
-   <li><b>Tout:</b> Wer ein Solo Tout ansagt, muss alle Stiche machen.</li>
-   <li><b>Spielt keiner:</b> je nach Einstellung Ramsch (wer die meisten Augen hat, verliert), neu mischen (der Nächste gibt) oder Kreuzspiel (die Spieler, die sich diagonal gegenübersitzen, spielen zusammen, Trumpf wie beim Sauspiel, zählt wie ein Sauspiel).</li></ul>
-   <h3>Turnier</h3><p>Nach den Regeln vom Schafkopfrennen: 32 Spiele oder 2 Runden zu 32, lange Karte, Rufspiel, Solo und Wenz, Farbwenz und Geier zuschaltbar. Gereizt wird Rufspiel – Farbwenz – Geier – Wenz – Solo, ein angesagtes Spiel kann nicht erhöht werden. Kein Kontra, kein Tout, keine Hochzeit. Spielt keiner, wird über Kreuz gespielt. Der Spieler ist mit 31 schneiderfrei, die Gegenspieler mit 30. Es werden Plus- und Minuspunkte geschrieben: Rufspiel je ±1, Schneider ±2, Schwarz ±3. Solo, Wenz, Farbwenz und Geier: Spieler ±6, jeder Gegner ∓2, Schneider 9/3, Schwarz 12/4. Sieger ist, wer am Ende die meisten Punkte hat, bei Gleichstand zählen die Punkte aus Runde 1, dann das Los.</p>
-   <h3>Kontra und Re</h3><p>Die Gegenspieler dürfen bis zur ersten ausgespielten Karte Kontra geben. Die Spieler dürfen danach noch auf die erste oder zweite Karte Re geben. Beides verdoppelt.</p>
-   <h3>Tarif</h3><p>Sauspiel 5, Solo (alle Arten) 10, Hochzeit 20. Schneider (Verlierer höchstens 30 Augen) +5, Schwarz (Verlierer ohne Stich) +10 statt Schneider, jeder Laufende +5 (ab 3, bei Wenz und Geier ab 2). Tout, Kontra und Re je ×2. Beim Sauspiel und bei der Hochzeit zahlt jeder Verlierer einem Gewinner, beim Solo zahlen bzw. bekommen alle drei Gegner. Ramsch: Der Verlierer zahlt jedem anderen 5, jede Jungfrau verdoppelt. Wer alle Stiche macht (Durchmarsch), gewinnt.</p>
-  </details>`;
+  ${Object.keys(RULES).map(k=>`<details class="rules"><summary>Spielregeln ${RULES[k][0]}</summary>
+${RULES[k][1]}</details>`).join('\n')}`;
 }
+function ring(n,M,box,o={}){ // Spieler im Uhrzeigersinn rund um den Tisch, du unten
+  const rx=n<=3?33:n<=5?34:37,ry=n<=3?34:n<=5?36:38,H=n<=2?230:n<=3?290:n<=5?310:n<=7?370:420;let h='';
+  for(let j=0;j<n;j++){const i=(M+j)%n,a=Math.PI/2+j*2*Math.PI/n,x=50+rx*Math.cos(a),y=50+ry*Math.sin(a),me=j===0&&!o.full;
+    h+=`<div class="rseat${me?' rme':''}" style="left:${x.toFixed(1)}%;top:${y.toFixed(1)}%">${me?'':`<span class="rnum">${j+1}</span>`}${me?o.me:box(i)}</div>`}
+  const c=o.cur;
+  const mid=c==null||c<0?(o.mid||''):isMe(c)?'<b>Du bist dran</b>':`<b>${esc(o.nm(c))}</b>ist dran`;
+  return `<div class="ring n${Math.min(n,9)}" style="height:${H}px"><div class="tisch"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M19 12a7 7 0 1 1-2.05-4.95"/><path fill="currentColor" d="M20.5 3.5v6h-6z"/></svg><span>${mid}</span></div>${h}</div>`;
+}
+function meSeat(n,on,extra=''){return `<div class="opp badge${on?' on':''}">${bub(n)}<div><b>${HOT()?esc(n):'Du'}</b></div>${extra}</div>`}
 function oppBox(i){
   const g=G(),q=g.pl[i],show=g.phase==='reveal'||g.phase==='over',r=g.res;
   const on=(g.phase==='play'&&g.cur===i)||(g.phase==='choose'&&g.dealer===i);
@@ -618,14 +594,67 @@ function oppBox(i){
   return `<div class="opp${on?' on':''}${q.out&&!lose?' out':''}${lose?' lose':''}${show?' show':''}">${bub(q.n)}<div><b>${esc(q.n)}</b>${i===g.dealer?'<span class="tag">Geber</span>':''}</div><div class="coins">${coins(q)}</div><div class="mini">${mini}</div><div class="st">${st}</div></div>`;
 }
 const gearBtn='<button class="icon" data-act="settings" aria-label="Einstellungen" title="Einstellungen"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path fill="currentColor" d="M19.4 13a7.7 7.7 0 0 0 0-2l2.1-1.6-2-3.5-2.5 1a7.6 7.6 0 0 0-1.7-1L15 3.3h-4l-.4 2.6a7.6 7.6 0 0 0-1.7 1l-2.5-1-2 3.5L6.6 11a7.7 7.7 0 0 0 0 2l-2.1 1.6 2 3.5 2.5-1a7.6 7.6 0 0 0 1.7 1l.4 2.6h4l.4-2.6a7.6 7.6 0 0 0 1.7-1l2.5 1 2-3.5zM12 15.5a3.5 3.5 0 1 1 0-7 3.5 3.5 0 0 1 0 7z"/></svg></button>';
-function topBar(title,sub){return `<div class="top">${S.net?'<button class="btn alt" data-act="leave">Verlassen</button>':'<button class="btn alt" data-act="menu">Menü</button>'}<h1>${title}</h1><span class="tr"><span>${sub}</span>${gearBtn}</span></div>`}
+const RULES={
+Schnauz:['Schnauz',`   <h3>Karten und Geben</h3><p>36 Karten im bayerischen Blatt (6er bis Ass), 2 bis 9 Spieler, jeder startet mit drei Bierdeckeln. Jeder bekommt drei Karten, der Geber zwei Stapel. Er schaut einen Stapel an und behält ihn, oder er legt ihn offen in die Mitte und muss den zweiten nehmen.</p>
+   <h3>Ein Zug</h3><ul><li>Eine Karte mit einer Karte aus der Mitte tauschen, oder</li><li>alle drei Karten mit der Mitte tauschen, oder</li><li>schieben (nichts tun, aber nur einmal pro Runde), oder</li><li>klopfen: Danach darf jeder andere noch einmal tauschen oder nachklopfen (Karten behalten, auch wenn er schon geschoben hat), dann werden die Karten aufgedeckt.</li></ul>
+   <p>Schieben alle hintereinander, kommen drei neue Karten vom Talon in die Mitte.</p>
+   <h3>Punkte</h3><p>Ass 11, König, Ober, Unter und 10er je 10, die übrigen nach Augen. Es zählen nur die Karten der besten Farbe. Drei Gleiche zählen 30½, egal ob drei 6er oder drei Asse. Schnauz (Ass, 10er und König, Ober oder Unter einer Farbe) zählt 31 und beendet die Runde sofort.</p>
+   <h3>Zahlen und Schwimmen</h3><p>Wer die wenigsten Punkte hat, gibt einen Bierdeckel ab, bei Gleichstand alle Betroffenen. Nur der Erste, der seinen letzten Bierdeckel verliert, darf schwimmen, und beim nächsten Verlust ist er abgesoffen. Wer danach seinen letzten Bierdeckel verliert, ist sofort raus. Verlieren zwei gleichzeitig ihren letzten Deckel, schwimmt keiner, und beide sind raus. Im Modus „Bis zum Sieger“ gewinnt, wer als Letzter übrig ist. Im Modus „Bis zum ersten Verlierer“ endet das Spiel, sobald der Erste ganz raus ist.</p>
+`],
+Chic:['Chic',`   <h3>Würfelwerte</h3><p>Ein Einser zählt 100, ein Sechser 60, 2 bis 5 ihren Wert. Die Werte werden zusammengezählt, z. B. 1-1-4 = 204. Zeigt keiner der drei Würfel eine 1 oder 6, ist es ein Fisch, das Niedrigste überhaupt.</p>
+   <ul><li><b>Chic auf 1:</b> drei Einser auf den ersten Wurf. Der Spieler ist sofort raus, seine Bierfilze kommen aus dem Spiel.</li>
+   <li><b>Chic auf 2 oder 3:</b> drei Einser nach 2 oder 3 Würfen zählen 300. Der Spieler muss das Ende der Runde abwarten.</li>
+   <li><b>Sechser:</b> Zwei Sechser kann man zu einer 1 umdrehen, der andere kommt zurück in den Becher. Oder man lässt sie als 120 liegen. Drei Sechser auf einen Wurf werden zu zwei Einsern, der dritte Würfel kommt in den Becher. Ein einzelner Sechser darf auch stehen bleiben.</li></ul>
+   <h3>Ablauf</h3><p>Der Vorleger würfelt bis zu dreimal. Nach jedem Wurf wählt man selbst aus, welche Einser und Sechser liegen bleiben. Alle anderen Würfel kommen zurück in den Becher. Wie oft er gewürfelt hat, so oft dürfen die anderen höchstens würfeln. Sie dürfen aufhören, sobald es ihnen reicht. „Mit is schid“: Bei Gleichstand gewinnt, wer zuerst dran war. Wer nur gleichzieht, ist also selbst tief.</p>
+   <h3>Bierfilze</h3><p>Im Topf liegen so viele Bierfilze wie Spieler plus einer. Wer am Ende einer Runde tief ist, nimmt einen und legt die nächste Runde vor. Sind alle verteilt, ist frei, wer keinen hat. Dann wird runtergespielt: Wer hoch ist, legt einen Filz ab. Wer zuletzt noch Filze hat, zahlt die Runde.</p>
+`],
+Luing:['Luing',`   <p>Ab zwei Spielern, mit zwei Würfeln, Becher und Bierfilzl. Online, gegen Computer oder zu mehreren auf einem Gerät.</p>
+   <h3>Werte</h3><p>Höchster Wurf ist der <b>Moia</b> (2 und 1). Dann die Pasche von 6-6 bis 1-1, dann die Hausnummern, immer die größere Zahl zuerst: 65, 64, 63, 62, 61, 54, 53, 52, 51, 43, 42, 41, 32, 31.</p>
+   <h3>Ablauf</h3><p>Wer dran ist, würfelt, schaut heimlich unter den Becher und sagt einen Wert an. Er muss mehr ansagen als sein Vorgänger und darf dabei lügen. Der Nächste entscheidet:</p>
+   <ul><li><b>Aufdecken:</b> Ist der Wurf niedriger als angesagt, hat der Ansager gelogen und kriegt einen Bierdeckel. Stimmt er oder ist er sogar höher, kriegt der Aufdecker einen.</li>
+   <li><b>Glauben und neu würfeln:</b> Er würfelt, schaut und sagt mehr an.</li>
+</ul><p>Den Becher mit den Würfeln des Vorgängers ungesehen weitergeben geht nicht. Wer glaubt, würfelt immer selbst neu.</p>
+   <p><b>Mindestens mit:</b> Statt mehr anzusagen, darf man „mindestens mit“ sagen, nachdem man selbst gewürfelt und unter den Becher geschaut hat. „Mit“ heißt: mindestens so viel wie zuletzt angesagt. Man kann die Würfel dann so lassen oder blind neu würfeln und weitergeben. „Mit“ darf beliebig oft hintereinander kommen. Wer danach aufdeckt, muss den ursprünglichen Wert nennen. Liegt er dabei falsch, kriegt er den Bierdeckel. Gleich viel zählt bei Luing als richtig, anders als bei Chic.</p>
+   <p>Nach dem Moia geht nur noch Moia (oder „mit“). Wird beim Moia aufgedeckt, kriegt der Verlierer zwei Bierdeckel. Wer verloren hat, fängt die nächste Runde an.</p>
+   <h3>Bierdeckel</h3><p>Wer die Grenze erreicht (3, 5 oder 7, vorher einstellbar), schwimmt. Beim nächsten Verlieren ist er tot. Je nach Spielmodus geht es weiter, bis nur noch einer lebt, oder das Spiel endet beim ersten Toten, und der zahlt.</p>
+`],
+Busfahrer:['Busfahrer (Trinkspiel)',`   <p>Online oder auf einem Gerät, 2 bis 9 Leute. Auf einem Gerät wird das Handy in der Pyramide weitergegeben, damit jeder seine Karten heimlich anschauen kann. Gespielt wird mit dem bayerischen Blatt (6 bis Ass). Reicht ein Stapel nicht, kommt ein zweiter dazu. Vorher wählt man <b>Normal</b> oder <b>Spritti</b> (für echte Säufer: alle Schlucke doppelt).</p>
+   <h3>1. Raten</h3><p>Reihum zieht jeder drei Karten. Erst wird geraten, dann liegt die Karte verdeckt da und wird mit einem Tipp umgedreht:</p>
+   <ul><li><b>Karte 1:</b> einfarbig (Herz, Gras) oder zweifarbig (Eichel, Schellen)? Falsch = 1 Schluck.</li>
+   <li><b>Karte 2:</b> höher oder tiefer als die erste? Falsch (auch bei gleich) = 2 Schlucke.</li>
+   <li><b>Karte 3:</b> innerhalb, außerhalb der ersten beiden oder gleich einer der beiden? Falsch = 3 Schlucke.</li></ul>
+   <p>Nur wer falsch rät, trinkt. Die drei Karten nimmt man mit in die Pyramide und kann sie dort ablegen.</p>
+   <h3>2. Pyramide</h3><p>15 Karten liegen verdeckt als Pyramide 5-4-3-2-1. Sie werden von unten nach oben einzeln aufgedeckt. Wer den gleichen Wert auf der Hand hat, darf die Karte ablegen und Schlucke verteilen: unterste Reihe 1, dann 2, 3, 4, an der Spitze 5 pro Karte. Die Schlucke darf man auf mehrere Leute aufteilen. Wer trinken muss, bekommt ein Pop-up. Man kann die Karte auch behalten und pokern, dass der Wert weiter oben noch mal kommt.</p>
+   <h3>3. Busfahren</h3><p>Wer am Ende die meisten Karten übrig hat, fährt Bus (Lenkrad-Symbol). Der mit den zweitmeisten ist Beifahrer (Sitz-Symbol) und trinkt jedes Mal mit. Haben mehrere gleich viele als Zweite, sucht sich der Busfahrer einen aus. Haben zwei gleich viele als Meiste, fahren beide Bus, dann gibt es keinen Beifahrer.</p>
+   <p>Vier Karten liegen verdeckt. Bei jeder Karte sagt der Busfahrer, ob die nächste Karte höher, tiefer oder gleich ist. Die neue Karte wird gezogen, die verdeckte umgedreht und die neue draufgelegt. Umgedreht wird immer, auch wenn er falsch liegt. Dann trinkt er an der ersten Karte 1 Schluck, an der zweiten 2, an der dritten 3, an der vierten 4, und fängt wieder bei Karte 1 an. Die Karten bleiben dabei liegen. Jetzt wird mit der obersten Karte auf dem Platz verglichen, und jede neue Karte kommt wieder obendrauf. Geschafft hat er es, wenn er alle vier Karten hintereinander richtig hat.</p>
+`],
+Grasobern:['Grasobern',`   <h3>Karten</h3><p>32 Karten im bayerischen Blatt, 4 Spieler, je 8 Karten. Rangfolge von hoch nach niedrig: Ass, König, Ober, Unter, 10, 9, 8, 7. Es gibt keinen Trumpf.</p>
+   <h3>Stiche</h3><p>Die ausgespielte Farbe muss bedient werden. Wer nicht bedienen kann, wirft eine beliebige Karte ab, muss aber den Gras-Ober abwerfen, wenn er ihn hat. Die höchste Karte der ausgespielten Farbe gewinnt den Stich, und der Gewinner kommt als Nächstes raus.</p>
+   <h3>Ansagen</h3><ul><li><b>Normales Spiel:</b> Wer weder den Gras-Ober-Stich noch den letzten Stich macht, bekommt +10. Wer einen davon macht, bekommt −10, wer beide macht −30.</li><li><b>Bettel:</b> Der Ansager darf keinen Stich machen. Es gilt Stechzwang: Wer bedient, muss höher legen, wenn er kann.</li><li><b>Mord:</b> Der Ansager muss alle 8 Stiche machen. Mord geht vor Bettel.</li><li><b>Schleicher:</b> Wer im normalen Spiel die ersten fünf Stiche gemacht hat, darf klopfen. Dann gilt Mord.</li></ul>
+   <p>Gewonnener Bettel bringt dem Ansager +30, jeder andere bekommt −10. Verloren ist es umgekehrt. Bei Mord und Schleicher sind es ±60 und ∓20.</p>
+`],
+Schafkopf:['Schafkopf',`   <h3>Karten</h3><p>4 Spieler. Lange Karte: 32 Karten, je 8. Kurze Karte: 24 Karten ohne 7er und 8er, je 6. Augen: Sau 11, Zehner 10, König 4, Ober 3, Unter 2. Wer 61 Augen hat, gewinnt.</p>
+   <h3>Trumpf</h3><p>Sauspiel, Hochzeit und Ramsch: alle Ober, dann alle Unter (Eichel, Gras, Herz, Schellen), dann Herz. Solo: Ober, Unter und die Solofarbe. Wenz: nur die Unter. Farbwenz: Unter und eine Farbe. Geier: nur die Ober.</p>
+   <h3>Ansagen</h3><p>Reihum ab dem Spieler links vom Geber. Rangfolge: Sauspiel, dann Hochzeit, dann alle Soli (Farbsolo, Wenz, Farbwenz, Geier), die gleich viel zählen. Mit Steigern darf, wer vorne sitzt, ein gleich hohes Spiel nachziehen. Bei „1. ist 1.“ sagt jeder einmal an, erhöhen geht nicht, und wer zuerst ein Solo ansagt, spielt.</p>
+   <ul><li><b>Sauspiel:</b> Du rufst eine Sau, die du nicht hast, aber von deren Farbe du eine Karte hast. Wer sie hat, spielt heimlich mit dir. Die gerufene Sau muss kommen, wenn die Farbe gespielt wird, und darf vorher nicht abgeworfen werden. Nur wer beim allerersten Stich rauskommt und mindestens drei Karten der Farbe hat (mit der Sau), darf davonlaufen. Beim Ansagen sieht man nur, dass jemand spielen will, nicht was.</li>
+   <li><b>Unbekanntes Sauspiel:</b> Wer gesperrt ist und keine Sau rufen dürfte, darf eine Sau einer Farbe rufen, die er nicht hat.</li>
+   <li><b>Hochzeit:</b> Wer genau einen Trumpf hat, bietet ihn an. Wer annimmt, bekommt ihn, gibt eine Karte zurück und spielt mit.</li>
+   <li><b>Tout:</b> Wer ein Solo Tout ansagt, muss alle Stiche machen.</li>
+   <li><b>Spielt keiner:</b> je nach Einstellung Ramsch (wer die meisten Augen hat, verliert), neu mischen (der Nächste gibt) oder Kreuzspiel (die Spieler, die sich diagonal gegenübersitzen, spielen zusammen, Trumpf wie beim Sauspiel, zählt wie ein Sauspiel).</li></ul>
+   <h3>Turnier</h3><p>Nach den Regeln vom Schafkopfrennen: 32 Spiele oder 2 Runden zu 32, lange Karte, Rufspiel, Solo und Wenz, Farbwenz und Geier zuschaltbar. Gereizt wird Rufspiel – Farbwenz – Geier – Wenz – Solo, ein angesagtes Spiel kann nicht erhöht werden. Kein Kontra, kein Tout, keine Hochzeit. Spielt keiner, wird über Kreuz gespielt. Der Spieler ist mit 31 schneiderfrei, die Gegenspieler mit 30. Es werden Plus- und Minuspunkte geschrieben: Rufspiel je ±1, Schneider ±2, Schwarz ±3. Solo, Wenz, Farbwenz und Geier: Spieler ±6, jeder Gegner ∓2, Schneider 9/3, Schwarz 12/4. Sieger ist, wer am Ende die meisten Punkte hat, bei Gleichstand zählen die Punkte aus Runde 1, dann das Los.</p>
+   <h3>Kontra und Re</h3><p>Die Gegenspieler dürfen bis zur ersten ausgespielten Karte Kontra geben. Die Spieler dürfen danach noch auf die erste oder zweite Karte Re geben. Beides verdoppelt.</p>
+   <h3>Tarif</h3><p>Sauspiel 5, Solo (alle Arten) 10, Hochzeit 20. Schneider (Verlierer höchstens 30 Augen) +5, Schwarz (Verlierer ohne Stich) +10 statt Schneider, jeder Laufende +5 (ab 3, bei Wenz und Geier ab 2). Tout, Kontra und Re je ×2. Beim Sauspiel und bei der Hochzeit zahlt jeder Verlierer einem Gewinner, beim Solo zahlen bzw. bekommen alle drei Gegner. Ramsch: Der Verlierer zahlt jedem anderen 5, jede Jungfrau verdoppelt. Wer alle Stiche macht (Durchmarsch), gewinnt.</p>
+`]};
+function openRules(k){const R=RULES[k];if(!R)return;document.getElementById('rgh').textContent='Spielregeln '+R[0];document.getElementById('rgb').innerHTML=R[1];const d=document.getElementById('regeln');lastFocus=document.activeElement;d.hidden=false;document.getElementById('rgx').focus({preventScroll:true});d.querySelector('.sbox').scrollTop=0}
+function closeRules(){document.getElementById('regeln').hidden=true;try{lastFocus&&lastFocus.focus()}catch(e){}}
+function topBar(title,sub){return `<div class="top">${S.net?'<button class="btn alt" data-act="leave">Verlassen</button>':'<button class="btn alt" data-act="menu">Menü</button>'}<h1>${title}</h1><span class="tr"><span>${sub}</span><button class="icon qbtn" data-act="regeln" data-g="${title}" aria-label="Spielregeln" title="Spielregeln">?</button>${gearBtn}</span></div>`}
 const isHost=()=>!S.net||S.net.host;
 const waitHost=()=>`<p class="sub">Warte auf ${esc(S.net&&S.net.hostName||'den Gastgeber')} …</p>`;
 function game(){
   const g=G(),M=M_(),me=g.pl[M],mine=g.phase==='play'&&g.cur===M,n=g.pl.length;
   if(!mine)SEL.h=SEL.t=null;
   const top=topBar('Schnauz','Runde '+g.round+(g.mode==='verlierer'?' · bis zum Verlierer':''));
-  const opps=`<div class="opps${n>5?' many':''}">${[...Array(n-1)].map((_,k)=>oppBox((M+1+k)%n)).join('')}</div>`;
+  const opps=ring(n,M,oppBox,{me:meSeat(me.n,g.phase==='play'&&g.cur===M||g.phase==='choose'&&g.dealer===M,`<div class="coins">${coins(me)}</div>`),cur:g.phase==='play'?g.cur:g.phase==='choose'?g.dealer:null,nm:nm});
   let center='',meArea='';
   const talon=`<div class="talon">${g.deck.length?card(0,{back:1}):card(null)}<span>Talon ${g.deck.length}</span></div>`;
   if(g.phase==='choose'){
@@ -1422,7 +1451,7 @@ function chicScr(){
   const tags=i=>`${g.order&&g.order[0]===i&&g.stage!=='over'?'<span class="tag">Vorleger</span>':''}`;
   const box=i=>{const q=g.pl[i],on=g.stage==='roll'&&g.cur===i,lose=g.stage==='over'&&g.loser===i;
     return `<div class="opp badge${on?' on':''}${q.out||q.safe?' out':''}${lose?' lose':''}">${bub(q.n)}<div><b>${esc(q.n)}</b>${tags(i)}</div><div class="coins">${filzRow(q.filz)}</div><div class="st">${st(i)}</div></div>`};
-  const opps=`<div class="opps">${g.pl.map((q,i)=>i).filter(i=>i!==M).map(box).join('')}</div>`;
+  const opps=ring(g.pl.length,M,box,{me:meSeat(me.n,mine,`<div class="coins">${filzRow(me.filz)}</div>`),cur:g.stage==='roll'?g.cur:null,nm:cnm});
   let info=[];
   if(g.phase==='p1')info.push(`Im Topf: <b>${g.pot}</b> Bierfilz${g.pot===1?'':'e'}`);
   if(g.stage==='roll'){
@@ -1656,7 +1685,7 @@ function busScr(){
   const on=i=>(g.phase==='guess'&&g.at===i)||(g.phase==='drive'&&g.drivers[g.di]===i)||(g.phase==='pick'&&g.drivers[0]===i)||(g.phase==='pyr'&&g.dec[i]&&g.dec[i].st!=='done');
   const showH=g.phase==='guess';
   const box=i=>{const q=g.pl[i];return `<div class="opp badge${on(i)?' on':''}">${bub(q.n)}<div><b>${esc(q.n)}</b>${busTag(g,i)}</div><div class="bhand">${showH?q.hand.map(c=>card(bf(c))).join(''):q.hand.length?`${q.hand.length} Karte${q.hand.length>1?'n':''}`:''}</div><div class="st">🍺 ${q.sips}</div></div>`};
-  const opps=`<div class="opps">${g.pl.map((q,i)=>i).filter(i=>hideMe||i!==M).map(box).join('')}</div>`;
+  const ac=bActive(),opps=ring(g.pl.length,hideMe?0:M,box,{full:hideMe,me:meSeat(me.n,on(M),`<div class="st">🍺 ${me.sips}</div>`),cur:g.phase==='pyr'||g.phase==='pyrwait'?null:ac,nm:bn,mid:g.phase==='pyr'?'Alle entscheiden':''});
   let center='',meArea='';
   if(g.phase==='guess'){
     const p=g.at,mine=p===M,L=g.last;
@@ -1834,7 +1863,7 @@ function luScr(){
   const st=i=>{const h=[...g.hist].reverse().find(x=>x.p===i);if(g.phase==='reveal'&&g.res.los===i)return `<b style="color:var(--red)">+${g.res.n} Bierdeckel</b>`;if(g.phase==='over'&&g.fin&&(g.fin.loser===i))return '<b style="color:var(--red)">Zahlt!</b>';if(g.phase==='over'&&g.fin&&g.fin.winner===i)return '<b style="color:var(--gold)">Gewinnt!</b>';
     if((g.phase==='decide'||g.phase==='announce')&&cp===i)return g.phase==='decide'?'ist dran':'schaut …';return h?`sagt ${esc(hv(h))}`:''};
   const box=i=>{const q=g.pl[i];return `<div class="opp badge${cp===i&&g.phase!=='reveal'&&g.phase!=='over'?' on':''}${q.out?' out':''}">${bub(q.n)}<div><b>${esc(q.n)}</b>${tags(i)}</div><div class="coins">${filzRow(q.deckel)}</div><div class="st">${st(i)}</div></div>`};
-  const opps=`<div class="opps">${g.pl.map((q,i)=>i).filter(i=>i!==M).map(box).join('')}</div>`;
+  const opps=ring(g.pl.length,M,box,{me:meSeat(me.n,cp===M&&(g.phase==='decide'||g.phase==='announce'),`<div class="coins">${filzRow(me.deckel)}</div>`),cur:g.phase==='decide'||g.phase==='announce'?cp:null,nm:lnm});
   const hist=g.hist.length?`<div class="lhist">${g.hist.slice(-4).map(h=>`<span><b>${esc(lnm(h.p))}:</b> ${esc(hv(h))}${h.kind==='pass'?' <i>ungesehen</i>':h.kind==='blind'?' <i>blind neu</i>':''}</span>`).join('')}</div>`:'';
   const rk=g.dice?g.gid+'-l'+g.rollN:null,canSee=g.phase==='reveal'||(g.phase==='announce'&&g.seen===M&&cp===M&&!lock);
   const rkUse=(g.phase==='announce'&&g.justRolled)||(g.phase==='decide'&&g.blindRoll===g.rollN)?rk:null;
@@ -2349,6 +2378,8 @@ for(const k of ['ruf','sfx']){
   v.addEventListener('change',e=>{SND[k].vol=+e.target.value/100;sndSave();ac();sndApply();sndUI();SNDTEST[k]()});
 }
 document.getElementById('settings').addEventListener('click',e=>{if(e.target.id==='settings')closeSettings()});
+document.getElementById('regeln').addEventListener('click',e=>{if(e.target.id==='regeln'||e.target.id==='rgx')closeRules()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!document.getElementById('regeln').hidden)closeRules()});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!document.getElementById('settings').hidden)closeSettings()});
 
 
@@ -2752,6 +2783,7 @@ document.addEventListener('click',async e=>{
   else if(a==='qc'&&QUICK[i]&&qShow(i)){shout(i);if(S.net){S.net.shoutOpen=false;renderChat()}}
   else if(a==='shout'&&S.net){S.net.shoutOpen=!S.net.shoutOpen;renderChat()}
   else if(a==='settings'){openSettings()}
+  else if(a==='regeln'){openRules(b.dataset.g)}
   else if(a==='sclose'){closeSettings()}
   else if(a==='rrec'&&QUICK[i]){if(recState.i===i){try{recState.rec.stop()}catch(e){}}else if(recState.i===null){ac();startRec(i)}}
   else if(a==='rplay'){const v=myVoices()[i];if(v){ac();if(!sndOn('ruf'))recErr('Die Zwischenrufe sind aus. Schalte sie oben ein, um die Aufnahme zu hören.');else playData(v)}}
