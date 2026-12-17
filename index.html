@@ -155,16 +155,45 @@ body.chatting #app{padding-bottom:90px}
 #toast .fish{display:block;line-height:0;margin:-6px auto 4px;animation:swim 1.4s ease-in-out infinite alternate}#toast .fish svg{width:clamp(120px,30vw,190px);height:auto}
 @keyframes swim{from{transform:translateX(-14px) rotate(-4deg)}to{transform:translateX(14px) rotate(4deg)}}
 .dice{display:flex;gap:clamp(12px,4vw,22px);justify-content:center;margin:16px 0 10px;min-height:96px;align-items:center}
-.die{--s:clamp(64px,18vw,86px);width:var(--s);height:var(--s);background:linear-gradient(145deg,#fffdf6,#e9e2d0);border:0;border-radius:calc(var(--s) * .2);display:grid;grid-template:repeat(3,1fr)/repeat(3,1fr);padding:calc(var(--s) * .13);box-shadow:0 3px 0 #b9ae95,0 10px 18px #0006;transition:transform .2s,box-shadow .2s;flex:none;color:inherit}
+.die{--s:clamp(44px,12.5vw,58px);width:var(--s);height:var(--s);background:radial-gradient(circle at 30% 22%,#c8384f,#8c1426 45%,#5a0915 100%);border:0;border-radius:calc(var(--s) * .2);display:grid;grid-template:repeat(3,1fr)/repeat(3,1fr);padding:calc(var(--s) * .13);box-shadow:inset 0 -3px 6px #0006,inset 0 2px 3px #ffffff40,0 3px 0 #3d0610,0 8px 14px #0007;transition:transform .2s,box-shadow .2s;flex:none;color:inherit}
 button.die{cursor:pointer}
-.die i{display:block}.die i.p{background:radial-gradient(circle at 35% 35%,#444,#111);border-radius:50%;margin:16%}.die i.p.r{background:radial-gradient(circle at 35% 35%,#ff5a6e,#b0102a);margin:6%}
-.die.held{transform:translateY(-8px);box-shadow:0 0 0 4px var(--gold),0 3px 0 #b9ae95,0 14px 22px #0007}
+.die i{display:block}.die i.p{background:radial-gradient(circle at 35% 35%,#fff0b8,#e2b24a 55%,#9c7020);border-radius:50%;margin:16%;box-shadow:inset 0 1px 1px #0005}.die i.p.r{margin:4%}
+.die.held{box-shadow:0 0 0 3px var(--gold),0 3px 0 #3d0610,0 8px 14px #0007}
 .die.incup{background:#ffffff14;box-shadow:inset 0 0 0 3px #ffffff33;display:flex;align-items:center;justify-content:center}.die .cupq{font-size:calc(var(--s) * .45);color:var(--muted);font-weight:800}
 .die.roll{animation:tumble .8s cubic-bezier(.2,.8,.3,1) var(--d) both}
 @keyframes tumble{0%{transform:translate(-60px,-90px) rotate(-320deg) scale(.5);opacity:0}45%{transform:translate(10px,6px) rotate(40deg) scale(1.08);opacity:1}65%{transform:translate(-4px,-10px) rotate(-12deg)}82%{transform:translate(2px,0) rotate(4deg)}100%{transform:none}}
 .rollb{font-size:21px;min-height:58px;padding:0 30px;border-radius:16px;box-shadow:0 5px 0 #9a7418,0 10px 18px #0005}.rollb:active{transform:translateY(3px);box-shadow:0 2px 0 #9a7418}
 .rollb span{display:inline-block;animation:shake 1.6s ease-in-out infinite}@keyframes shake{0%,70%,100%{transform:none}75%{transform:rotate(-18deg)}85%{transform:rotate(16deg)}92%{transform:rotate(-8deg)}}
 .dicebtns{margin-top:6px}
+.dtable{display:flex;flex-direction:column;align-items:center;gap:6px;margin:8px 0 4px}
+.heldrow{display:flex;gap:10px;align-items:center;min-height:calc(clamp(44px,12.5vw,58px) + 6px);color:var(--muted);font-size:14px}.heldrow span{margin-right:2px}
+.cwrap{position:relative;width:min(300px,74vw);aspect-ratio:1;margin:10px auto 0;perspective:900px}
+.coaster{position:absolute;inset:0;transform:rotateX(22deg);transform-origin:50% 60%;filter:drop-shadow(0 10px 14px #0007)}
+.coaster img{width:100%;height:100%;display:block;user-select:none;-webkit-user-drag:none}
+.dpos{position:absolute;transform:translate(-50%,-50%) rotate(var(--r))}
+.cupanim,.cupidle{position:absolute;left:50%;top:50%;width:62%;pointer-events:none;transform-origin:50% 50%}
+.cupidle{left:auto;right:-14%;top:auto;bottom:-6%;width:40%;transform:rotate(8deg);filter:drop-shadow(0 8px 10px #0008)}
+.cupsvg{width:100%;height:auto;display:block;overflow:visible;filter:drop-shadow(0 12px 14px #0009)}
+.cupanim{animation:cupgo 2.4s both;translate:-50% -62%}
+.cupanim .hand{animation:handgo 2.4s both;animation-delay:var(--ad,0s)}
+.cupanim .lid{animation:lidgo 2.4s both;animation-delay:var(--ad,0s)}
+@keyframes cupgo{
+ 0%{transform:translateY(-40px) scale(.9);opacity:0}
+ 6%{transform:translateY(-34px) rotate(0);opacity:1}
+ 11%{transform:translate(-10px,-46px) rotate(-14deg)}16%{transform:translate(10px,-30px) rotate(13deg)}
+ 21%{transform:translate(-10px,-48px) rotate(-14deg)}26%{transform:translate(10px,-30px) rotate(13deg)}
+ 31%{transform:translate(-10px,-48px) rotate(-14deg)}36%{transform:translate(10px,-30px) rotate(13deg)}
+ 41%{transform:translate(-8px,-44px) rotate(-10deg)}46%{transform:translate(0,-40px) rotate(0)}
+ 58%{transform:translateY(12px) rotate(180deg)}
+ 63%{transform:translateY(40px) rotate(180deg)}66%{transform:translateY(34px) rotate(180deg)}
+ 78%{transform:translateY(34px) rotate(180deg);opacity:1}
+ 100%{transform:translate(30px,-120px) rotate(195deg);opacity:0}}
+@keyframes handgo{0%,56%{opacity:1}64%,100%{opacity:0}}
+@keyframes lidgo{0%,60%{opacity:1}62%,100%{opacity:0}}
+.coaster.cin{animation:cin 2.4s both}
+@keyframes cin{0%,58%{opacity:0;transform:rotateX(22deg) scale(.9)}64%,100%{opacity:1;transform:rotateX(22deg) scale(1)}}
+.dpop{animation:dpop 2.4s both}
+@keyframes dpop{0%,76%{opacity:0}88%{opacity:1;scale:1.12}100%{opacity:1;scale:1}}
 #toast .lose{background:#c8102e;color:#fff}
 #toast .info{background:#fff;color:#14365c}
 #toast small{display:block;font-family:'Alegreya Sans',sans-serif;font-weight:700;font-size:clamp(16px,4vw,22px);margin-top:6px}
@@ -199,7 +228,7 @@ button.die{cursor:pointer}
 .rrow .rec-on{background:var(--red);color:#fff;animation:blink 1s infinite}
 .rrow .ok{color:#8fd694;font-size:14px}
 @keyframes blink{50%{opacity:.6}}
-@media(prefers-reduced-motion:reduce){.die.roll,.rollb span,#toast .fish{animation:none}#toast div{animation:fade 2.8s forwards}@keyframes fade{0%,85%{opacity:1}100%{opacity:0}}}
+@media(prefers-reduced-motion:reduce){.die.roll,.rollb span,#toast .fish{animation:none}.cupanim{display:none}.coaster.cin,.dpop{animation-duration:.01s}#toast div{animation:fade 2.8s forwards}@keyframes fade{0%,85%{opacity:1}100%{opacity:0}}}
 @media(prefers-reduced-motion:reduce){.card{transition:none}}
 </style>
 </head>
@@ -382,7 +411,8 @@ function tick(){
   if(S.net&&!S.net.host)return;
   const c=S.ch;
   if(S.scr==='chic'&&c){
-    if(c.stage==='roll'&&c.pl[c.cur].ai)timer=setTimeout(aiChic,c.t===0?1100:950);
+    if(c.stage==='roll'&&c.pl[c.cur].ai)timer=setTimeout(aiChic,c.t===0?1100:c.rolled&&c.rolled.length&&!c.cup.some(Boolean)?ROLLMS+500:900);
+    else if(c.stage==='turnEnd')timer=setTimeout(cAfter,c.endWait||1400);
     else if(c.stage==='end')timer=setTimeout(cNext,c.toP2?5200:3600);
     return;
   }
@@ -1126,7 +1156,7 @@ function cRound(lead){
   cTurn();
 }
 function cTurn(){
-  const g=CQ();g.cur=g.order[g.ti];
+  const g=CQ();g.cur=g.order[g.ti];g.stage='roll';
   Object.assign(g,{dice:[0,0,0],held:[false,false,false],lock:[false,false,false],cup:[true,true,true],t:0});
   render();
 }
@@ -1147,7 +1177,7 @@ function cRoll(){
   }
   for(let i=0;i<3;i++)if(g.dice[i]===1&&!g.cup[i])g.held[i]=true; // Einser bleiben liegen
   g.lastV={n:g.rollN,v:cVal(g.dice),p:g.cur};
-  if(g.dice.every(x=>x===1)||(g.t>=cMax(g)&&!g.cup.some(Boolean)))return cStop();
+  if(g.dice.every(x=>x===1)||(g.t>=cMax(g)&&!g.cup.some(Boolean))){g.autoStop=true;return cStop()}
   render();
 }
 function cCanConv(g){return g.t>=1&&g.t<cMax(g)&&!g.cup.some(Boolean)&&[0,1,2].filter(i=>!g.lock[i]&&g.dice[i]===6).length>=2}
@@ -1170,7 +1200,11 @@ function cChic1(){
   q.out=true;q.chic=true;const f=q.filz;q.filz=0;g.gone+=f;
   g.res[p]={v:301,t:1,chic1:true,d:[1,1,1]};g.big={n:g.rollN,k:'chic',p};
   fx(g,'klopf');clog(`CHIC auf 1! ${cnm(p)} ist sofort raus${f?` und ${f} Bierfilz${f>1?'e':''} sind aus dem Spiel`:''}.`);
-  if(cCheckEnd())return render();
+  g.stage='turnEnd';g.pendEnd=true;g.endWait=ROLLMS+1600;render();
+}
+function cAfter(){
+  const g=CQ();if(g.stage!=='turnEnd')return;
+  if(g.pendEnd){g.pendEnd=false;if(cCheckEnd())return render()}
   cNextTurn();
 }
 function cStop(){
@@ -1182,7 +1216,7 @@ function cStop(){
   clog(`${cnm(p)}: ${cLab(r)}.`);
   if(v===0)g.big={n:g.rollN,k:g.ti===0&&g.t===1?'fischer':'fisch',p};
   else if(v===107||v===108)g.big={n:g.rollN,k:'v'+v,p};
-  cNextTurn();
+  g.stage='turnEnd';g.endWait=g.autoStop?ROLLMS+1400:1400;g.autoStop=false;render();
 }
 function cNextTurn(){
   const g=CQ();g.ti++;
@@ -1284,19 +1318,69 @@ function chicScr(){
   }else if(g.stage==='end'){
     center=`<div class="banner"><h2>${du(esc(g.end?g.end.txt:''))}</h2>${g.toP2?'<p>Alle Bierfilze sind verteilt. Jetzt wird runtergespielt: Wer hoch ist, darf einen ablegen.</p>':''}<p class="sub">Gleich geht's weiter …</p></div>`;
   }else{
-    const cp=g.cur,who=mine?'Du bist dran.':esc(cnm(cp))+' würfelt …',v=g.t?cVal(g.dice):null;
-    const dice=g.dice.map((x,i)=>die(g.cup[i]?0:x,{held:g.held[i]&&!g.cup[i],key:x&&g.rolled&&g.rolled.includes(i)?g.gid+'-'+g.rollN+'-'+i:null,act:mine&&g.t&&!g.lock[i]&&!g.cup[i]&&(x===1||x===6)?'ch':null,i,dl:i*90})).join('');
-    const now=g.t?`<p class="pts">${g.cup.some(Boolean)?'Ein Würfel liegt im Becher.':v===300?'Drei Einser: 300!':v===0?'Fisch':`${v}`} <small>nach ${g.t} Wurf${g.t>1?'en':''}${g.limit?` von ${g.limit}`:''}</small></p>`:'<p class="pts"><small>Noch nicht gewürfelt.</small></p>';
+    const cp=g.cur,te=g.stage==='turnEnd',who=te?(cp===M?'Du':esc(cnm(cp)))+': '+(g.res[cp]?esc(cLab(g.res[cp])):'')+(g.res[cp]&&g.res[cp].chic1?' – sofort raus!':''):mine?'Du bist dran.':esc(cnm(cp))+' würfelt …',v=g.t?cVal(g.dice):null;
+    const rk=g.t&&g.rolled&&g.rolled.length?g.gid+'-'+g.rollN:null,ast=animStyle(rk);
+    const now=g.t?`<p class="pts${ast?' dpop':''}" style="${ast||''}">${g.cup.some(Boolean)?'Ein Würfel liegt im Becher.':v===300?'Drei Einser: 300!':v===0?'Fisch':`${v}`} <small>nach ${g.t} Wurf${g.t>1?'en':''}${g.limit?` von ${g.limit}`:''}</small></p>`:'<p class="pts"><small>Noch nicht gewürfelt.</small></p>';
     let ctl='';
-    if(mine){
+    if(mine&&!te){
       const canR=g.t<cMax(g)&&(g.t===0||!g.held.every(Boolean)),canS=g.t>=1&&!g.cup.some(Boolean),need=g.limit==null?'':g.phase==='p1'?`Du musst ${esc(cLab(g.res[g.tief.p]))} von ${esc(cnm(g.tief.p))} überbieten, sonst bist du tief.`:`Überbiete ${esc(cLab(g.res[g.hoch.p]))}, dann darfst du einen Bierfilz ablegen.`;
-      ctl=`<div class="row dicebtns">${canR?`<button class="btn rollb" data-act="cr"><span aria-hidden="true">🎲</span> Würfeln</button>`:''}${canS?`<button class="btn alt" data-act="cs">${g.limit==null?'Stehen lassen und weitergeben':'Stehen lassen'}</button>`:''}${cCanConv(g)?'<button class="btn alt" data-act="cc">Zwei 6er zu einer 1</button>':''}</div>
-      <p class="hint">${g.t?'Einser bleiben liegen. Tipp einen Würfel an, um ihn liegen zu lassen oder wieder in den Becher zu nehmen. Zwei Sechser kannst du als 120 liegen lassen.':''} ${need}</p>`;
+      ctl=`<div class="${ast?'dpop':''}" style="${ast||''}"><div class="row dicebtns">${canR?`<button class="btn rollb" data-act="cr"><span aria-hidden="true">🎲</span> Würfeln</button>`:''}${canS?`<button class="btn alt" data-act="cs">${g.limit==null?'Stehen lassen und weitergeben':'Stehen lassen'}</button>`:''}${cCanConv(g)?'<button class="btn alt" data-act="cc">Zwei 6er zu einer 1</button>':''}</div>
+      <p class="hint">${g.t?'Einser bleiben liegen. Tipp einen Würfel an, um ihn liegen zu lassen oder wieder in den Becher zu nehmen. Zwei Sechser kannst du als 120 liegen lassen.':''} ${need}</p></div>`;
     }
-    center=`<p class="msg">${who}</p><div class="dice">${dice}</div>${now}${ctl}`;
+    center=`<p class="msg${te&&ast?' dpop':''}" style="${te&&ast?ast:''}">${du(who)}</p>${coasterHTML(g,M,mine&&!te)}${te?'':now}${ctl}`;
   }
   const meBox=`<div class="me${mine?' on':''}">${bub(me.n)}<div><b>${esc(me.n)}</b>${tags(M)}</div><div class="coins" style="justify-content:center">${filzRow(me.filz)}</div><div class="st">${du(st(M).replace(/^würfelt …$/,'Du würfelst.'))}</div></div>`;
   return top+opps+`<div class="mid chicmid"><p class="tcount">${info.join(' · ')}</p>${center}</div>`+meBox+`<ul class="log" aria-live="polite">${g.log.map(t=>`<li>${esc(t)}</li>`).join('')}</ul>`;
+}
+/* Würfelbecher aus braunem Leder, Hand und Bierfilzl */
+const CUPSVG=(hand,lid)=>`<svg class="cupsvg" viewBox="-14 -44 148 200" aria-hidden="true">
+<defs>
+ <linearGradient id="lb" x1="0" x2="1"><stop offset="0" stop-color="#3a1f0d"/><stop offset=".22" stop-color="#6e3f1d"/><stop offset=".42" stop-color="#a0643a"/><stop offset=".58" stop-color="#83502a"/><stop offset=".85" stop-color="#4f2c13"/><stop offset="1" stop-color="#341b0a"/></linearGradient>
+ <radialGradient id="li" cx=".5" cy=".4" r=".7"><stop offset="0" stop-color="#7a4a26"/><stop offset="1" stop-color="#3d210d"/></radialGradient>
+ <linearGradient id="sk" x1="0" x2="1"><stop offset="0" stop-color="#d9a07a"/><stop offset=".5" stop-color="#f3c7a3"/><stop offset="1" stop-color="#d79b74"/></linearGradient>
+ <filter id="grain" x="0" y="0" width="1" height="1"><feTurbulence type="fractalNoise" baseFrequency="1.1" numOctaves="2" seed="4"/><feColorMatrix values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 .55 0"/><feComposite in2="SourceGraphic" operator="in"/></filter>
+</defs>
+<g class="cupbody">
+ <path d="M14 20 L21 136 Q60 150 99 136 L106 20 Z" fill="url(#lb)"/>
+ <path d="M14 20 L21 136 Q60 150 99 136 L106 20 Z" fill="#000" filter="url(#grain)" opacity=".35"/>
+ <path d="M17 34 Q60 46 103 34" fill="none" stroke="#2a1507" stroke-width="1.2" opacity=".6"/>
+ <path d="M17 31 Q60 43 103 31" fill="none" stroke="#f2e6cf" stroke-width="1.3" stroke-dasharray="3.2 2.6" stroke-linecap="round"/>
+ <path d="M20 124 Q60 136 100 124" fill="none" stroke="#f2e6cf" stroke-width="1.3" stroke-dasharray="3.2 2.6" stroke-linecap="round"/>
+ <path d="M34 26 L38 140" stroke="#2a1507" stroke-width="1.6" opacity=".7"/>
+ <path d="M31 30 L35 136" stroke="#f2e6cf" stroke-width="1.1" stroke-dasharray="2.6 2.6" stroke-linecap="round"/>
+ <path d="M37 30 L41 137" stroke="#f2e6cf" stroke-width="1.1" stroke-dasharray="2.6 2.6" stroke-linecap="round"/>
+ <path d="M21 136 Q60 150 99 136" fill="none" stroke="#24120a" stroke-width="2.2"/>
+ <ellipse cx="60" cy="20" rx="46" ry="9" fill="url(#li)" stroke="#24120a" stroke-width="2.4"/>
+ <ellipse cx="60" cy="21.5" rx="40" ry="6" fill="#2c170a" opacity=".55"/>
+</g>
+${lid?`<g class="lid"><rect x="6" y="9" width="108" height="7" rx="2.5" fill="#f4eddd" stroke="#b5413a" stroke-width="1"/><rect x="6" y="14" width="108" height="2.4" fill="#d9cdb5"/></g>`:''}
+${hand?`<g class="hand">
+ <path d="M78 -40 L112 -40 L108 -6 L74 -4 Z" fill="url(#sk)" stroke="#8a5434" stroke-width="1.2"/>
+ <path d="M16 6 Q18 -12 46 -14 L96 -14 Q114 -12 112 4 L110 10 L16 12 Z" fill="url(#sk)" stroke="#8a5434" stroke-width="1.2"/>
+ <path d="M4 4 Q-2 18 6 40 Q10 50 16 44 Q20 36 18 14 Z" fill="url(#sk)" stroke="#8a5434" stroke-width="1.2"/>
+ ${[34,52,70,88].map((x,k)=>`<rect x="${x}" y="2" width="15" height="${44-Math.abs(k-1.5)*6}" rx="7.5" fill="url(#sk)" stroke="#8a5434" stroke-width="1.2"/><path d="M${x+3} ${20-Math.abs(k-1.5)*2} q4.5 2 9 0" fill="none" stroke="#b7795a" stroke-width="1"/><ellipse cx="${x+7.5}" cy="${40-Math.abs(k-1.5)*6}" rx="4.6" ry="3.4" fill="#f7dcc6" opacity=".8"/>`).join('')}
+</g>`:''}
+</svg>`;
+const ROLLMS=2400;const ANIM={};let animEnd=0;
+// Läuft eine Animation schon, setzt ein neues Zeichnen sie an derselben Stelle fort
+function animStyle(key){
+  if(!key)return null;
+  const now=performance.now();if(!(key in ANIM)){ANIM[key]=now;animEnd=Date.now()+ROLLMS-150;const ks=Object.keys(ANIM);if(ks.length>60)delete ANIM[ks[0]]}
+  const el=Math.round(now-ANIM[key]);return el<ROLLMS?`--ad:${-el}ms;animation-delay:${-el}ms`:null;
+}
+function coasterHTML(g,M,mine){
+  const rollKey=g.t&&g.rolled&&g.rolled.length?g.gid+'-'+g.rollN:null,st=animStyle(rollKey),run=!!st;
+  const onC=[0,1,2].filter(i=>!g.held[i]||g.cup[i]),held=[0,1,2].filter(i=>g.held[i]&&!g.cup[i]);
+  const seed=g.rollN*7+3,rnd=k=>{const x=Math.sin(seed*91.7+k*13.3)*43758.5;return x-Math.floor(x)};
+  const slots=[[24,38],[52,62],[77,34],[40,78],[70,74]];
+  const onDice=g.t?onC.map((i,k)=>{const sl=slots[(k+(g.rollN%3))%slots.length],x=sl[0]+(rnd(k)-.5)*10,y=sl[1]+(rnd(k+5)-.5)*10,r=(rnd(k+9)-.5)*60;
+    return `<div class="dpos${run?' dpop':''}" style="left:${x}%;top:${y}%;--r:${r}deg;${st||''}">${die(g.cup[i]?0:g.dice[i],{held:false,act:mine&&g.stage==='roll'&&!g.lock[i]&&!g.cup[i]&&(g.dice[i]===1||g.dice[i]===6)?'ch':null,i})}</div>`}).join(''):'';
+  const heldRow=held.length?`<div class="heldrow"><span>liegen lassen</span>${held.map(i=>die(g.dice[i],{held:true,act:mine&&g.stage==='roll'&&!g.lock[i]?'ch':null,i})).join('')}</div>`:'<div class="heldrow empty"></div>';
+  const idle=g.stage==='roll'&&g.t===0;
+  return `<div class="dtable">${heldRow}<div class="cwrap">
+    <div class="coaster${run?' cin':''}" style="${st||''}"><img src="bilder/bierfilzl.webp" alt="" draggable="false">${onDice}</div>
+    ${run?`<div class="cupanim" style="${st}">${CUPSVG(true,true)}</div>`:idle?`<div class="cupidle">${CUPSVG(false,false)}</div>`:''}
+  </div></div>`;
 }
 /* Einblendungen: 107, 108, Fisch, Chic */
 let chicSeen='';
@@ -1306,9 +1390,10 @@ function chicToast(){
   const B=g.big;let key='',m=null;
   if(B&&B.n===g.rollN){key='B'+g.gid+B.n+B.k;const who=B.p===M_()?'Du':cnm(B.p);
     m=B.k==='v107'?['107 is gspiem!','win',du(`${who}: ${cLab(g.res[B.p])}`)]:B.k==='v108'?['108 die lacht!','win',du(`${who}: ${cLab(g.res[B.p])}`)]:B.k==='chic'?['Chic!','win',du(`${who} ${B.p===M_()?'bist':'ist'} sofort raus!`)]:B.k==='fischer'?['Fischerrunde!','info',du(`${who} leg${B.p===M_()?'st':'t'} einen Fisch auf 1 vor.`),FISH]:['Fisch!','info',du(`${who} ha${B.p===M_()?'st':'t'} an Fisch.`),FISH]}
-  if(key&&key!==chicSeen){chicSeen=key;const t=document.getElementById('toast');if(!t)return;
+  if(key&&key!==chicSeen){chicSeen=key;const wait=Math.max(0,animEnd-Date.now());
+    setTimeout(()=>{const t=document.getElementById('toast');if(!t)return;
     t.innerHTML=`<div class="${m[1]}">${m[3]?`<span class="fish">${m[3]}</span>`:''}${esc(m[0])}${m[2]?`<small>${esc(m[2])}</small>`:''}</div>`;clearTimeout(toastT);toastT=setTimeout(()=>{t.innerHTML=''},2900);
-    if(m[0].startsWith('10'))speak(m[0].replace(' is gspiem',' is gschbiem'));}
+    if(m[0].startsWith('10'))speak(m[0].replace(' is gspiem',' is gschbiem'));},wait)}
 }
 
 /* ===== Online-Spiel (PeerJS) ===== */

@@ -58,6 +58,7 @@ Nach Chicago, mit drei Würfeln und Bierfilzen.
 - Zwei Sechser: zu einer 1 umdrehen (der andere Würfel kommt in den Becher) oder als 120 liegen lassen. Drei Sechser auf einen Wurf werden zu zwei Einsern.
 - Der Vorleger würfelt bis zu dreimal, die anderen höchstens so oft wie er und dürfen vorher aufhören. „Mit ist Shit“: Gleichstand heißt tief.
 - Verteilen: Wer tief ist, nimmt einen Bierfilz aus dem Topf (Spieler + 1) und legt vor. Runterspielen: Wer hoch ist, legt einen ab. Wer zuletzt Filze hat, zahlt die Runde.
+- Würfeln: Eine Hand hält Lederbecher und Bierfilzl zusammen, schüttelt, dreht um und hebt den Becher ab. Die Würfel liegen dann auf dem Bierfilzl (`bilder/bierfilzl.webp`), liegen gelassene Würfel daneben.
 - Einblendungen: „107 is gspiem!“, „108 die lacht!“, Fisch, Fischerrunde (Fisch auf 1 vom Vorleger) und Chic.
 
 ## Online: Chat, Kurzrufe und Ton
