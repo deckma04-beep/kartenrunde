@@ -39,6 +39,10 @@ Einstellungen (auf der Schafkopf-Kachel, online wählt sie der Gastgeber):
 
 Rangfolge: Sauspiel < Hochzeit < Solo (alle Soli gleich). Kontra bis zur ersten Karte, Re auf die erste oder zweite Karte danach.
 
+Sauspiel: Wird die gerufene Farbe angespielt, muss der Partner die Sau zugeben. Davonlaufen (die Farbe ohne die Sau anspielen) darf er nur,
+wenn er beim allerersten Stich rauskommt und mindestens drei Karten der Farbe hat (die Sau mitgezählt).
+Beim Ansagen sieht man nur, wer spielen will, nicht welches Spiel. Angezeigt wird nur das Spiel, das am Ende gespielt wird (Hochzeit wird offen angeboten).
+
 Tarif: Sauspiel 5, Solo 10, Hochzeit 20, Schneider +5, Schwarz +10, jeder Laufende +5. Tout, Kontra und Re je ×2.
 Nach jedem Spiel zeigt ein Fenster die Abrechnung.
 

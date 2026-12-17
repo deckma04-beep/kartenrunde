@@ -425,7 +425,7 @@ function menu(){
    <h3>Karten</h3><p>4 Spieler. Lange Karte: 32 Karten, je 8. Kurze Karte: 24 Karten ohne 7er und 8er, je 6. Augen: Sau 11, Zehner 10, König 4, Ober 3, Unter 2. Wer 61 Augen hat, gewinnt.</p>
    <h3>Trumpf</h3><p>Sauspiel, Hochzeit und Ramsch: alle Ober, dann alle Unter (Eichel, Gras, Herz, Schellen), dann Herz. Solo: Ober, Unter und die Solofarbe. Wenz: nur die Unter. Farbwenz: Unter und eine Farbe. Geier: nur die Ober.</p>
    <h3>Ansagen</h3><p>Reihum ab dem Spieler links vom Geber. Rangfolge: Sauspiel, dann Hochzeit, dann alle Soli (Farbsolo, Wenz, Farbwenz, Geier), die gleich viel zählen. Mit Steigern darf, wer vorne sitzt, ein gleich hohes Spiel nachziehen. Bei „1. ist 1.“ sagt jeder einmal an, erhöhen geht nicht, und wer zuerst ein Solo ansagt, spielt.</p>
-   <ul><li><b>Sauspiel:</b> Du rufst eine Sau, die du nicht hast, aber von deren Farbe du eine Karte hast. Wer sie hat, spielt heimlich mit dir. Die gerufene Sau muss kommen, wenn die Farbe gespielt wird, und darf vorher nicht abgeworfen werden. Wer vier Karten der Farbe hat, darf davonlaufen.</li>
+   <ul><li><b>Sauspiel:</b> Du rufst eine Sau, die du nicht hast, aber von deren Farbe du eine Karte hast. Wer sie hat, spielt heimlich mit dir. Die gerufene Sau muss kommen, wenn die Farbe gespielt wird, und darf vorher nicht abgeworfen werden. Nur wer beim allerersten Stich rauskommt und mindestens drei Karten der Farbe hat (mit der Sau), darf davonlaufen. Beim Ansagen sieht man nur, dass jemand spielen will, nicht was.</li>
    <li><b>Unbekanntes Sauspiel:</b> Wer gesperrt ist und keine Sau rufen dürfte, darf eine Sau einer Farbe rufen, die er nicht hat.</li>
    <li><b>Hochzeit:</b> Wer genau einen Trumpf hat, bietet ihn an. Wer annimmt, bekommt ihn, gibt eine Karte zurück und spielt mit.</li>
    <li><b>Tout:</b> Wer ein Solo Tout ansagt, muss alle Stiche machen.</li>
@@ -728,7 +728,7 @@ function kDeal(){
 function kBid(p,code){
   const g=KG();
   if(!code){g.inBid[p]=false;g.said[p]='weiter';klog(`${kn(p)} sagt weiter.`)}
-  else{const G=kdec(code);g.best={...G,p};g.said[p]=kshort(G);klog(G.t==='hochzeit'?`${kn(p)} bietet eine Hochzeit an.`:`${kn(p)} ${g.r2?'hält mit':'sagt an'}: ${kshort(G)}.`)}
+  else{const G=kdec(code),hz=G.t==='hochzeit';g.best={...G,p};g.said[p]=hz?'Hochzeit':'will spielen';klog(hz?`${kn(p)} bietet eine Hochzeit an.`:`${kn(p)} will spielen.`)}
   g.q.shift();
   if(!g.q.length&&g.cfg.bid==='steigern'&&g.best){
     // Steigern: Wer schon spielen wollte und vor dem Höchstbietenden sitzt, darf gleichziehen oder erhöhen
@@ -770,7 +770,7 @@ function kGive(p,c){
   kPlayStart({t:'hochzeit',p:o,partner:p,known:true});
 }
 function kPlayStart(G){
-  const g=KG();g.game=G;g.hands.forEach(h=>ksort(h,G));g.orig=g.hands.map(h=>h.slice());
+  const g=KG();g.game=G;g.said={};g.hands.forEach(h=>ksort(h,G));g.orig=g.hands.map(h=>h.slice());
   Object.assign(g,{phase:'play',cur:(g.dealer+1)%4,trick:[],no:0,cards:0,hzAt:null});
   if(G.t!=='ramsch'&&G.t!=='kreuz')klog(`${kn(G.p)} spielt ${kname(G)}.${G.unbek?' (unbekannt)':''}`);
   klog(`${kn(g.cur)} kommt raus.`);
@@ -792,7 +792,7 @@ function kLegal(p){
   if(!g.trick.length){
     if(free)return h.slice();
     const cnt=h.filter(c=>cs(c)===G.s&&!ktr(c,G)).length;
-    if(cnt>=4)return h.slice(); // davonlaufen
+    if(g.no===0&&cnt>=3)return h.slice(); // davonlaufen: nur beim allerersten Stich, mit mind. 3 Karten der Farbe (inkl. Sau)
     return h.filter(c=>!(cs(c)===G.s&&!ktr(c,G)&&c!==ace));
   }
   const L=keff(g.trick[0].c,G),f=h.filter(c=>keff(c,G)===L);
@@ -809,14 +809,15 @@ function kWin(){
 function kPlay(p,c){
   const g=KG(),G=g.game;g.hands[p].splice(g.hands[p].indexOf(c),1);g.trick.push({p,c});g.cards++;fx(g,'karte');
   if(G.t==='sau'){
-    if(g.trick.length===1&&!G.gesucht&&cs(c)===G.s&&!ktr(c,G))G.gesucht=true;
     if(c===G.s*9+8&&!G.known)G.known=true; // nur intern (Computer-Spieler), angezeigt wird es nicht
   }
   if(g.trick.length===4)g.full=true;else g.cur=(p+1)%4;
   render();
 }
 function kCollect(){
-  const g=KG(),w=kWin().p;
+  const g=KG(),w=kWin().p,G=g.game,l0=g.trick[0].c;
+  // Erst wenn der Stich fertig ist, gilt die gerufene Farbe als gesucht: der Partner muss die Sau in diesem Stich zugeben
+  if(G.t==='sau'&&!G.gesucht&&cs(l0)===G.s&&!ktr(l0,G))G.gesucht=true;
   g.full=false;g.no++;g.tricks[w]++;g.won[w].push(...g.trick.map(t=>t.c));fx(g,'karten');
   g.last=g.trick.slice();g.lastW=w;g.trick=[];g.cur=w;
   klog(`${kn(w)} macht den ${g.no}. Stich.`);
@@ -919,33 +920,52 @@ function kFriends(p){
   return G.known?[0,1,2,3].filter(i=>i!==p&&i!==G.p&&i!==G.partner):[];
 }
 function kTopLeft(G,g,c){const p=kpow(c,G);return kdeck(g.cfg).filter(x=>ktr(x,G)&&kpow(x,G)>p).every(x=>g.won.some(w=>w.includes(x))||g.trick.some(t=>t.c===x)||g.hands[g.cur].includes(x))}
+// Was der Computer wissen darf: eigene Karten und alles, was schon gespielt wurde
+function kOut(G,g,p){const seen=new Set([...g.won.flat(),...g.trick.map(t=>t.c),...g.hands[p]]);return kdeck(g.cfg).filter(c=>!seen.has(c))}
+function kBoss(G,g,p,c){
+  const out=kOut(G,g,p),e=keff(c,G),hi=out.filter(x=>keff(x,G)===e&&kpow(x,G)>kpow(c,G));
+  if(hi.length)return false;if(e===4)return true;
+  // Farbkarte: sicher nur, solange die Farbe noch nicht gelaufen ist (sonst wird gestochen)
+  const gone=g.won.flat().filter(x=>keff(x,G)===e).length;return gone===0&&out.filter(x=>keff(x,G)===e).length>=2;
+}
 function aiKCard(){
   const g=KG(),G=g.game,p=g.cur,L=kLegal(p);let c;
-  const lowV=a=>a.reduce((x,y)=>(aug(y)*3+kpow(y,G)/40)<(aug(x)*3+kpow(x,G)/40)?y:x);
+  const val=x=>aug(x)*3+kpow(x,G)/40+(ktr(x,G)?4:0)+(cr(x)===8?3:0);
+  const lowV=a=>a.reduce((x,y)=>val(y)<val(x)?y:x);
   const hiP=a=>a.reduce((x,y)=>kpow(y,G)>kpow(x,G)?y:x),loP=a=>a.reduce((x,y)=>kpow(y,G)<kpow(x,G)?y:x);
+  const outTr=kOut(G,g,p).filter(x=>ktr(x,G)).length;
   if(L.length===1)c=L[0];
   else if(G.t==='ramsch'){
     if(!g.trick.length)c=loP(L);
-    else{const w=kWin(),safe=L.filter(x=>{g.trick.push({p,c:x});const ww=kWin().p!==p;g.trick.pop();return ww});
+    else{const safe=L.filter(x=>{g.trick.push({p,c:x});const ww=kWin().p!==p;g.trick.pop();return ww});
       c=safe.length?safe.reduce((x,y)=>aug(y)>aug(x)?y:x):hiP(L)}
   }else if(!g.trick.length){
-    const tr=L.filter(x=>ktr(x,G)),nt=L.filter(x=>!ktr(x,G)),aces=nt.filter(x=>cr(x)===8&&!(G.t==='sau'&&cs(x)===G.s&&!G.gesucht&&p===G.partner));
+    const tr=L.filter(x=>ktr(x,G)),nt=L.filter(x=>!ktr(x,G));
+    const aces=nt.filter(x=>cr(x)===8&&!(G.t==='sau'&&cs(x)===G.s&&!G.gesucht&&p===G.partner));
+    const boss=tr.filter(x=>kBoss(G,g,p,x));
     if(kParty(p)){
-      const top=tr.filter(x=>kTopLeft(G,g,x));
-      if(G.t==='sau'&&p===G.p&&!G.gesucht&&nt.some(x=>cs(x)===G.s))c=loP(nt.filter(x=>cs(x)===G.s));
-      else if(top.length)c=hiP(top);
-      else if(tr.length>=3)c=loP(tr);
-      else c=aces.length?aces[0]:nt.length?lowV(nt):loP(L);
+      if(G.t==='sau'&&p===G.p&&!G.gesucht&&nt.some(x=>cs(x)===G.s))c=loP(nt.filter(x=>cs(x)===G.s)); // Sau suchen
+      else if(tr.length&&outTr&&boss.length)c=hiP(boss);                                   // Trumpf ziehen mit dem Höchsten
+      else if(tr.length&&outTr&&tr.length>=3)c=loP(tr);
+      else if(aces.length)c=aces[0];
+      else if(!outTr&&nt.some(x=>kBoss(G,g,p,x)))c=hiP(nt.filter(x=>kBoss(G,g,p,x)));
+      else c=nt.length?lowV(nt):loP(L);
     }else{
       const called=G.t==='sau'&&!G.gesucht?nt.filter(x=>cs(x)===G.s):[];
+      // Gegner: gerufene Farbe anspielen, dann Asse, sonst klein
       c=called.length?lowV(called):aces.length?aces[0]:nt.length?lowV(nt):loP(L);
     }
   }else{
     const w=kWin(),fr=kFriends(p),last=g.trick.length===3,pts=augs(g.trick.map(t=>t.c));
     const beats=L.filter(x=>{g.trick.push({p,c:x});const ww=kWin().p===p;g.trick.pop();return ww});
-    if(fr.includes(w.p)&&(last||kpow(w.c,G)>=300||kTopLeft(G,g,w.c))){
-      const sm=L.filter(x=>!(ktr(x,G)&&kpow(x,G)>=200));c=(sm.length?sm:L).reduce((x,y)=>aug(y)>aug(x)?y:x);
-    }else if(beats.length&&!fr.includes(w.p)&&(last||pts>=10||kParty(p)))c=last?loP(beats):hiP(beats);
+    const foe=i=>G.t!=='sau'?!fr.includes(i):p===G.partner?i!==G.p:p===G.p?(G.known&&i!==G.partner):(i===G.p||(G.known&&i===G.partner));
+    const sure=beats.filter(x=>last||kBoss(G,g,p,x));
+    if(fr.includes(w.p)&&(last||kBoss(G,g,p,w.c))){
+      // Partner hat den Stich sicher: schmieren
+      const sm=L.filter(x=>!ktr(x,G));c=(sm.length?sm:L).reduce((x,y)=>aug(y)>aug(x)||(aug(y)===aug(x)&&val(y)<val(x))?y:x);
+    }else if(fr.includes(w.p))c=lowV(L);
+    else if(sure.length&&(pts>=4||last||kParty(p)||foe(w.p)))c=sure.reduce((x,y)=>{const ky=kpow(y,G)-aug(y)*8,kx=kpow(x,G)-aug(x)*8;return ky<kx?y:x}); // billigster sichere Stich, gern mit Augen
+    else if(beats.length&&foe(w.p)&&(pts>=10||kParty(p)))c=hiP(beats);
     else c=lowV(L);
   }
   kPlay(p,c);
@@ -967,7 +987,7 @@ function kCfgUI(cfg,edit){
 }
 const KCODES=[[1,'Sauspiel',[0,1,3],s=>SN[s]+'-Sau'],[2,'Hochzeit',[0],()=>'Hochzeit'],[3,'Solo',[0,1,2,3],s=>SN[s]],[4,'Wenz',[0],()=>'Wenz'],[5,'Farbwenz',[0,1,2,3],s=>SN[s]],[6,'Geier',[0],()=>'Geier']];
 function kBidUI(M){
-  const g=KG(),o=kOptions(M),t=S.ktout?100:0;
+  const g=KG(),o=S.net&&!S.net.host?(g.kopts||[0]):kOptions(M),t=S.ktout?100:0;
   let h='<div class="kopts"><div class="row"><button class="btn alt" data-act="kb" data-i="0">Weiter</button></div>';
   for(const [ty,lab,ss,f] of KCODES){
     const b=ss.map(s=>{const c=ty*10+s+(ty>=3?t:0);return o.includes(c)?`<button class="btn alt" data-act="kb" data-i="${c}">${f(s)}</button>`:''}).join('');
@@ -1016,8 +1036,9 @@ function kopf(){
   const box=i=>{const q=g.pl[i];return `<div class="opp badge${on(i)?' on':''}">${bub(q.n)}<div><b>${esc(q.n)}</b>${tags(i)}</div><div class="st"><b>${q.pts}</b> Pkt · ${g.tricks[i]} St.</div>${g.said[i]?`<div class="st said">${esc(g.said[i])}</div>`:''}</div>`};
   let center='',give=[];
   if(g.phase==='bid'){
-    center=g.at===M?`<p class="msg">${g.best?`${esc(kn(g.best.p))} spielt ${esc(kshort(g.best))}. Gehst du drüber?`:'Was spielst du?'}</p>${kBidUI(M)}`
-      :`<p class="msg">${esc(kn(g.at))} überlegt …</p><p class="sub">${g.best?esc(kn(g.best.p))+' spielt bisher '+esc(kshort(g.best))+'.':'Reihum sagt jeder an oder sagt weiter.'}</p>`;
+    const bt=b=>b.p===M?'Du spielst bisher '+esc(kshort(b))+'.':b.t==='hochzeit'?esc(kn(b.p))+' bietet eine Hochzeit an.':esc(kn(b.p))+' will spielen.';
+    center=g.at===M?`<p class="msg">${g.best?`${bt(g.best)} Gehst du drüber?`:'Was spielst du?'}</p>${kBidUI(M)}`
+      :`<p class="msg">${esc(kn(g.at))} überlegt …</p><p class="sub">${g.best?bt(g.best):'Reihum sagt jeder an oder sagt weiter.'}</p>`;
   }else if(g.phase==='hz'){
     center=g.hzAt===M?`<p class="msg">${esc(kn(g.best.p))} bietet eine Hochzeit an. Nimmst du sie?</p><p class="sub">Du bekommst den einzigen Trumpf von ${esc(kn(g.best.p))} und gibst eine Karte zurück. Dann spielt ihr zu zweit.</p><div class="row"><button class="btn" data-act="khz" data-i="1">Annehmen</button><button class="btn alt" data-act="khz" data-i="0">Nein</button></div>`
       :`<p class="msg">${esc(kn(g.best.p))} bietet eine Hochzeit an. ${esc(kn(g.hzAt))} überlegt …</p>`;
@@ -1209,6 +1230,7 @@ function viewFor(seat){
     delete g.orig;delete g.won;
     if(g.game&&g.game.t==='sau'&&g.phase!=='done'&&g.phase!=='final'){delete g.game.partner;delete g.game.known}
     g.kv={k:kCanK(seat),r:kCanRe(seat)};
+    if(g.phase==='bid'){if(g.at===seat)g.kopts=kOptions(seat);if(g.best&&g.best.p!==seat&&g.best.t!=='hochzeit')g.best={p:g.best.p,t:'?'}}
   }else if(sch){
     const show=g.phase==='reveal'||g.phase==='over';
     g.hands=g.hands.map((h,i)=>i===seat||show?h:hide(h));
