@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Kartenrunde</title>
-<meta name="claude:search" content="Eine Karten-App mit bayerischem Blatt (36 Karten), in der man Schnauz gegen einen bis acht Computer-Gegner spielt. Man tauscht Karten mit dem Tisch, klopft, schiebt und sammelt Punkte in einer Farbe; Schnauz beendet die Runde sofort, wer verliert, gibt einen Bierdeckel ab. Gespielt auf einem blauen Kartentisch mit echten bayerischen Kartenbildern von Eichel, Gras, Herz und Schellen. Dazu kommt Grasobern, ein Stichspiel zu viert mit 32 Karten, bei dem man den Gras-Ober-Stich und den letzten Stich meidet oder Bettel und Mord ansagt.">
+<meta name="claude:search" content="Eine Karten-App mit bayerischem Blatt (36 Karten), in der man Schnauz gegen einen bis acht Computer-Gegner spielt. Man tauscht Karten mit dem Tisch, klopft, schiebt und sammelt Punkte in einer Farbe; Schnauz beendet die Runde sofort, wer verliert, gibt einen Bierdeckel ab. Gespielt auf einem blauen Kartentisch mit echten bayerischen Kartenbildern von Eichel, Gras, Herz und Schellen. Dazu kommen Grasobern, Schafkopf und das Würfelspiel Chic (nach Chicago) mit Bierfilzen.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Alegreya:wght@700;800&family=Alegreya+Sans:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
@@ -152,6 +152,19 @@ body.chatting #app{padding-bottom:90px}
 #toast{position:fixed;left:50%;top:38%;transform:translate(-50%,-50%);z-index:30;pointer-events:none;text-align:center;width:max-content;max-width:92vw}
 #toast div{font-family:Alegreya,Georgia,serif;font-weight:800;font-size:clamp(34px,9vw,64px);line-height:1.05;padding:18px 28px;border-radius:22px;box-shadow:0 14px 40px #000b;animation:toast 2.8s ease-out forwards}
 #toast .win{background:var(--gold);color:#2a1d00}
+#toast .fish{display:block;line-height:0;margin:-6px auto 4px;animation:swim 1.4s ease-in-out infinite alternate}#toast .fish svg{width:clamp(120px,30vw,190px);height:auto}
+@keyframes swim{from{transform:translateX(-14px) rotate(-4deg)}to{transform:translateX(14px) rotate(4deg)}}
+.dice{display:flex;gap:clamp(12px,4vw,22px);justify-content:center;margin:16px 0 10px;min-height:96px;align-items:center}
+.die{--s:clamp(64px,18vw,86px);width:var(--s);height:var(--s);background:linear-gradient(145deg,#fffdf6,#e9e2d0);border:0;border-radius:calc(var(--s) * .2);display:grid;grid-template:repeat(3,1fr)/repeat(3,1fr);padding:calc(var(--s) * .13);box-shadow:0 3px 0 #b9ae95,0 10px 18px #0006;transition:transform .2s,box-shadow .2s;flex:none;color:inherit}
+button.die{cursor:pointer}
+.die i{display:block}.die i.p{background:radial-gradient(circle at 35% 35%,#444,#111);border-radius:50%;margin:16%}.die i.p.r{background:radial-gradient(circle at 35% 35%,#ff5a6e,#b0102a);margin:6%}
+.die.held{transform:translateY(-8px);box-shadow:0 0 0 4px var(--gold),0 3px 0 #b9ae95,0 14px 22px #0007}
+.die.incup{background:#ffffff14;box-shadow:inset 0 0 0 3px #ffffff33;display:flex;align-items:center;justify-content:center}.die .cupq{font-size:calc(var(--s) * .45);color:var(--muted);font-weight:800}
+.die.roll{animation:tumble .8s cubic-bezier(.2,.8,.3,1) var(--d) both}
+@keyframes tumble{0%{transform:translate(-60px,-90px) rotate(-320deg) scale(.5);opacity:0}45%{transform:translate(10px,6px) rotate(40deg) scale(1.08);opacity:1}65%{transform:translate(-4px,-10px) rotate(-12deg)}82%{transform:translate(2px,0) rotate(4deg)}100%{transform:none}}
+.rollb{font-size:21px;min-height:58px;padding:0 30px;border-radius:16px;box-shadow:0 5px 0 #9a7418,0 10px 18px #0005}.rollb:active{transform:translateY(3px);box-shadow:0 2px 0 #9a7418}
+.rollb span{display:inline-block;animation:shake 1.6s ease-in-out infinite}@keyframes shake{0%,70%,100%{transform:none}75%{transform:rotate(-18deg)}85%{transform:rotate(16deg)}92%{transform:rotate(-8deg)}}
+.dicebtns{margin-top:6px}
 #toast .lose{background:#c8102e;color:#fff}
 #toast .info{background:#fff;color:#14365c}
 #toast small{display:block;font-family:'Alegreya Sans',sans-serif;font-weight:700;font-size:clamp(16px,4vw,22px);margin-top:6px}
@@ -186,7 +199,7 @@ body.chatting #app{padding-bottom:90px}
 .rrow .rec-on{background:var(--red);color:#fff;animation:blink 1s infinite}
 .rrow .ok{color:#8fd694;font-size:14px}
 @keyframes blink{50%{opacity:.6}}
-@media(prefers-reduced-motion:reduce){#toast div{animation:fade 2.8s forwards}@keyframes fade{0%,85%{opacity:1}100%{opacity:0}}}
+@media(prefers-reduced-motion:reduce){.die.roll,.rollb span,#toast .fish{animation:none}#toast div{animation:fade 2.8s forwards}@keyframes fade{0%,85%{opacity:1}100%{opacity:0}}}
 @media(prefers-reduced-motion:reduce){.card{transition:none}}
 </style>
 </head>
@@ -367,6 +380,12 @@ function aiChoose(){const s=score(G().stacks[0]);choose(s>=20||(s>=17&&Math.rand
 function tick(){
   clearTimeout(timer);
   if(S.net&&!S.net.host)return;
+  const c=S.ch;
+  if(S.scr==='chic'&&c){
+    if(c.stage==='roll'&&c.pl[c.cur].ai)timer=setTimeout(aiChic,c.t===0?1100:950);
+    else if(c.stage==='end')timer=setTimeout(cNext,c.toP2?5200:3600);
+    return;
+  }
   const k=S.sk;
   if(S.scr==='kopf'&&k){
     if(k.phase==='bid'&&k.pl[k.at].ai)timer=setTimeout(aiBid,900);
@@ -393,7 +412,7 @@ const coins=q=>q.out?'ausgeschieden':q.chips?Array(q.chips).fill('<i class="deck
 function menu(){
   const fan=[35,17,7,26].map((c,i)=>card(c,{style:`transform:translateX(-50%) rotate(${(i-1.5)*14}deg)`})).join('');
   const going=S.g&&S.g.phase!=='over';
-  return `<div class="mtop">${gearBtn}</div><section class="hero"><div><h1>Kartenrunde</h1><p>Bayerische Kartenspiele mit 36 Karten. Spiel gegen Computer-Gegner, direkt im Browser.</p></div><div class="fan">${fan}</div></section>
+  return `<div class="mtop">${gearBtn}</div><section class="hero"><div><h1>Kartenrunde</h1><p>Bayerische Karten- und Würfelspiele. Spiel gegen Computer-Gegner oder online mit Freunden, direkt im Browser.</p></div><div class="fan">${fan}</div></section>
   <section class="games">
    <article class="tile"><h2>Schnauz</h2><p>Drei Karten, drei Bierdeckel, ein Tisch. Tausche, klopf und sammle Punkte in einer Farbe. Wer am Ende die wenigsten Punkte hat, zahlt.</p>
     <label for="nm">Dein Name</label><input id="nm" maxlength="16" value="${esc(S.name)}" autocomplete="off">
@@ -406,6 +425,9 @@ function menu(){
    <article class="tile"><h2>Schafkopf</h2><p>Zu viert mit dem bayerischen Blatt, du gegen drei Computer. Sauspiel, Solo und Wenz, dazu nach Wahl Geier, Farbwenz und Hochzeit. Freies Spiel oder Turnier mit Plus-Minus-Liste.</p>
     ${kCfgUI(kcfg(),true)}
     <div class="row" style="justify-content:flex-start;margin-top:auto">${S.sk&&!S.net?'<button class="btn" data-act="kresume">Weiterspielen</button><button class="btn alt" data-act="kstart">Neues Spiel</button>':'<button class="btn" data-act="kstart">Spiel starten</button>'}</div></article>
+   <article class="tile"><h2>Chic</h2><p>Das Würfelspiel aus der Kneipe, nach Chicago: drei Würfel, bis zu drei Würfe, Bierfilze. Wer tief ist, kassiert einen Filz, beim Runterspielen legt ab, wer hoch ist. Wer zuletzt noch einen Filz hat, zahlt die Runde.</p>
+    <label id="cnl">Computer-Gegner</label><div class="seg" role="group" aria-labelledby="cnl">${[1,2,3,4,5,6,7,8].map(n=>`<button data-act="cn" data-i="${n}" aria-pressed="${(S.cn||3)===n}">${n}</button>`).join('')}</div>
+    <div class="row" style="justify-content:flex-start;margin-top:auto">${S.ch&&S.ch.stage!=='over'&&!S.net?'<button class="btn" data-act="cresume">Weiterspielen</button><button class="btn alt" data-act="cstart">Neues Spiel</button>':'<button class="btn" data-act="cstart">Spiel starten</button>'}</div></article>
    ${onlineTile()}
   </section>
   <details class="rules"><summary>Spielregeln Schnauz</summary>
@@ -414,6 +436,14 @@ function menu(){
    <p>Schieben alle hintereinander, kommen drei neue Karten vom Talon in die Mitte.</p>
    <h3>Punkte</h3><p>Ass 11, König, Ober, Unter und 10er je 10, die übrigen nach Augen. Es zählen nur die Karten der besten Farbe. Drei Gleiche zählen 30½, egal ob drei 6er oder drei Asse. Schnauz (Ass, 10er und König, Ober oder Unter einer Farbe) zählt 31 und beendet die Runde sofort.</p>
    <h3>Zahlen und Schwimmen</h3><p>Wer die wenigsten Punkte hat, gibt einen Bierdeckel ab, bei Gleichstand alle Betroffenen. Nur der Erste, der seinen letzten Bierdeckel verliert, darf schwimmen, und beim nächsten Verlust ist er abgesoffen. Wer danach seinen letzten Bierdeckel verliert, ist sofort raus. Verlieren zwei gleichzeitig ihren letzten Deckel, schwimmt keiner, und beide sind raus. Im Modus „Bis zum Sieger“ gewinnt, wer als Letzter übrig ist. Im Modus „Bis zum ersten Verlierer“ endet das Spiel, sobald der Erste ganz raus ist.</p>
+  </details>
+  <details class="rules"><summary>Spielregeln Chic</summary>
+   <h3>Würfelwerte</h3><p>Ein Einser zählt 100, ein Sechser 60, 2 bis 5 ihren Wert. Die Werte werden zusammengezählt, z. B. 1-1-4 = 204. Zeigt keiner der drei Würfel eine 1 oder 6, ist es ein Fisch, das Niedrigste überhaupt.</p>
+   <ul><li><b>Chic auf 1:</b> drei Einser auf den ersten Wurf. Der Spieler ist sofort raus, seine Bierfilze kommen aus dem Spiel.</li>
+   <li><b>Chic auf 2 oder 3:</b> drei Einser nach 2 oder 3 Würfen zählen 300. Der Spieler muss das Ende der Runde abwarten.</li>
+   <li><b>Sechser:</b> Zwei Sechser kann man zu einer 1 umdrehen, der andere kommt zurück in den Becher. Oder man lässt sie als 120 liegen. Drei Sechser auf einen Wurf werden zu zwei Einsern, der dritte Würfel kommt in den Becher.</li></ul>
+   <h3>Ablauf</h3><p>Der Vorleger würfelt bis zu dreimal. Einser dürfen liegen bleiben, die anderen Würfel kommen zurück in den Becher. Wie oft er gewürfelt hat, so oft dürfen die anderen höchstens würfeln. Sie dürfen aufhören, sobald es ihnen reicht. „Mit ist Shit“: Wer nur gleichzieht, ist selbst tief.</p>
+   <h3>Bierfilze</h3><p>Im Topf liegen so viele Bierfilze wie Spieler plus einer. Wer am Ende einer Runde tief ist, nimmt einen und legt die nächste Runde vor. Sind alle verteilt, ist frei, wer keinen hat. Dann wird runtergespielt: Wer hoch ist, legt einen Filz ab. Wer zuletzt noch Filze hat, zahlt die Runde.</p>
   </details>
   <details class="rules"><summary>Spielregeln Grasobern</summary>
    <h3>Karten</h3><p>32 Karten im bayerischen Blatt, 4 Spieler, je 8 Karten. Rangfolge von hoch nach niedrig: Ass, König, Ober, Unter, 10, 9, 8, 7. Es gibt keinen Trumpf.</p>
@@ -1067,10 +1097,224 @@ function kopf(){
   return top+`<div class="opps opps3">${[1,2,3].map(k=>box((M+k)%4)).join('')}</div><div class="mid">${center}</div>`+me+`<ul class="log" aria-live="polite">${g.log.map(t=>`<li>${esc(t)}</li>`).join('')}</ul>`+kPop(g,M)+kFinal(g,M)+kList(g)+lastPop(g.last,g.lastW,M,kn);
 }
 
+/* ===== Chic (Würfelspiel, nach Chicago) ===== */
+const CQ=()=>S.ch,cnm=i=>CQ().pl[i].n;
+function clog(t){const g=CQ();g.log.unshift(du(t));g.log.length=Math.min(g.log.length,8)}
+const DV=[0,100,2,3,4,5,60];                       // Würfelwert: 1 = hundert, 6 = sechzig
+const cFish=d=>!d.some(x=>x===1||x===6);
+const cVal=d=>cFish(d)?0:d.reduce((s,x)=>s+DV[x],0);
+function cLab(r){
+  if(!r)return '';
+  if(r.chic1)return 'Chic auf 1';
+  if(r.v===300)return `Chic auf ${r.t}`;
+  if(r.v===0)return r.t===1?'Fisch auf 1':`Fisch auf ${r.t}`;
+  return `${r.v} auf ${r.t}`;
+}
+function cActive(g){return g.pl.map((q,i)=>i).filter(i=>!g.pl[i].out&&(g.phase==='p1'||g.pl[i].filz>0))}
+function cStart(roster=localRoster(S.cn||3)){
+  S.ch={pl:roster.map(r=>({n:r.n,ai:r.ai,id:r.id,dropped:r.dropped,filz:0,out:false,chic:false,safe:false})),phase:'p1',round:0,log:[],gid:Math.random().toString(36).slice(2),rollN:0};
+  const g=S.ch;g.pot=g.pl.length+1;g.gone=0;
+  const first=Math.random()*g.pl.length|0;
+  S.scr='chic';clog(`Ausgewürfelt: ${cnm(first)} fängt an. Im Topf liegen ${g.pot} Bierfilze.`);
+  cRound(first);
+}
+function cRound(lead){
+  const g=CQ(),A=cActive(g);g.round++;
+  if(!A.includes(lead))lead=A.find(i=>i>lead)??A[0];
+  const k=A.indexOf(lead);g.order=A.slice(k).concat(A.slice(0,k));
+  Object.assign(g,{stage:'roll',ti:0,limit:null,res:{},hoch:null,tief:null,end:null});
+  cTurn();
+}
+function cTurn(){
+  const g=CQ();g.cur=g.order[g.ti];
+  Object.assign(g,{dice:[0,0,0],held:[false,false,false],lock:[false,false,false],cup:[true,true,true],t:0});
+  render();
+}
+const cMax=g=>g.limit||3;
+function cRoll(){
+  const g=CQ();if(g.t>=cMax(g)||(g.t>0&&g.held.every(Boolean)))return;
+  g.t++;g.rollN++;g.rolled=[];
+  for(let i=0;i<3;i++)if(!g.held[i]){g.dice[i]=1+(Math.random()*6|0);g.cup[i]=false;g.rolled.push(i)}
+  g.lock=g.held.slice();fx(g,'wuerfel');
+  const d=g.dice;
+  // Chic auf 1: drei Einser auf einen Wurf
+  if(g.t===1&&d.every(x=>x===1))return cChic1();
+  // Drei Sechser auf einen Wurf: zwei werden zu Einsern, der dritte kommt in den Becher
+  if(g.rolled.length===3&&d.every(x=>x===6)){
+    g.dice=[1,1,6];g.held=[true,true,false];
+    if(g.t<cMax(g)){g.cup[2]=true;g.dice[2]=0;clog(`${cnm(g.cur)} würfelt drei Sechser: zwei Einser, der dritte kommt in den Becher.`)}
+    else clog(`${cnm(g.cur)} würfelt drei Sechser: zwei Einser und ein Sechser.`);
+  }
+  for(let i=0;i<3;i++)if(g.dice[i]===1&&!g.cup[i])g.held[i]=true; // Einser bleiben liegen
+  g.lastV={n:g.rollN,v:cVal(g.dice),p:g.cur};
+  if(g.dice.every(x=>x===1)||(g.t>=cMax(g)&&!g.cup.some(Boolean)))return cStop();
+  render();
+}
+function cCanConv(g){return g.t>=1&&g.t<cMax(g)&&!g.cup.some(Boolean)&&[0,1,2].filter(i=>!g.lock[i]&&g.dice[i]===6).length>=2}
+function cConv(){
+  const g=CQ();if(!cCanConv(g))return;
+  const s=[0,1,2].filter(i=>!g.lock[i]&&g.dice[i]===6);
+  g.dice[s[0]]=1;g.held[s[0]]=true;g.lock[s[0]]=true;g.dice[s[1]]=0;g.held[s[1]]=false;g.cup[s[1]]=true;
+  clog(`${cnm(g.cur)} dreht zwei Sechser zu einem Einser um.`);render();
+}
+function cHold(i){
+  const g=CQ();if(g.t<1||g.lock[i]||g.cup[i])return;
+  const v=g.dice[i];
+  if(v===1)g.held[i]=!g.held[i];
+  else if(v===6){const s=[0,1,2].filter(j=>!g.lock[j]&&!g.cup[j]&&g.dice[j]===6);if(s.length>=2){const on=!g.held[i],o=s.find(j=>j!==i&&g.held[j]===g.held[i])??s.find(j=>j!==i);g.held[i]=on;g.held[o]=on}}
+  render();
+}
+function cChic1(){
+  const g=CQ(),p=g.cur,q=g.pl[p];
+  g.lastV={n:g.rollN,v:300,p,chic:1};
+  q.out=true;q.chic=true;const f=q.filz;q.filz=0;g.gone+=f;
+  g.res[p]={v:301,t:1,chic1:true,d:[1,1,1]};g.big={n:g.rollN,k:'chic',p};
+  fx(g,'klopf');clog(`CHIC auf 1! ${cnm(p)} ist sofort raus${f?` und ${f} Bierfilz${f>1?'e':''} sind aus dem Spiel`:''}.`);
+  if(cCheckEnd())return render();
+  cNextTurn();
+}
+function cStop(){
+  const g=CQ(),p=g.cur;if(g.t<1||g.cup.some(Boolean))return;
+  const v=cVal(g.dice),r={v,t:g.t,d:g.dice.slice()};g.res[p]=r;
+  if(g.limit==null)g.limit=g.t;
+  if(!g.tief||v<=g.tief.v)g.tief={p,v,t:g.t};   // „Mit ist Shit": wer nur gleichzieht, ist tief
+  if(!g.hoch||v>g.hoch.v)g.hoch={p,v,t:g.t};
+  clog(`${cnm(p)}: ${cLab(r)}.`);
+  if(v===0)g.big={n:g.rollN,k:g.ti===0&&g.t===1?'fischer':'fisch',p};
+  else if(v===107||v===108)g.big={n:g.rollN,k:'v'+v,p};
+  cNextTurn();
+}
+function cNextTurn(){
+  const g=CQ();g.ti++;
+  while(g.ti<g.order.length&&g.pl[g.order[g.ti]].out)g.ti++;
+  if(g.ti<g.order.length)return cTurn();
+  cEndRound();
+}
+function cEndRound(){
+  const g=CQ();g.cur=null;g.stage='end';
+  if(!g.tief){if(!cCheckEnd())g.end={txt:'Keiner mehr da.'};return render()}
+  if(g.phase==='p1'){
+    const p=g.tief.p;g.pl[p].filz++;g.pot--;fx(g,'karte');
+    g.end={p,txt:`${cnm(p)} ist tief mit ${cLab(g.res[p])} und nimmt einen Bierfilz.`};clog(g.end.txt);
+    if(g.pot<=0){
+      g.pl.forEach(q=>{if(!q.out&&q.filz===0)q.safe=true});
+      const A=cActive({...g,phase:'p2'});
+      if(A.length<=1){cCheckEnd();return render()}
+      g.toP2=true;clog('Alle Bierfilze sind verteilt. Jetzt wird runtergespielt. Wer keinen hat, ist frei.');
+    }
+    g.next=p;
+  }else{
+    const p=g.hoch.p;g.pl[p].filz--;g.gone++;fx(g,'karte');
+    g.end={p,txt:`${cnm(p)} ist hoch mit ${cLab(g.res[p])} und legt einen Bierfilz ab.`};clog(g.end.txt);
+    if(g.pl[p].filz===0){g.pl[p].safe=true;clog(`${cnm(p)} hat keinen Bierfilz mehr und ist frei.`)}
+    g.next=g.tief.p;
+  }
+  cCheckEnd();render();
+}
+function cCheckEnd(){
+  const g=CQ(),A=g.pl.map((q,i)=>i).filter(i=>!g.pl[i].out&&!g.pl[i].safe);
+  const inP2=g.phase==='p2'||g.pot<=0;
+  const left=inP2?A.filter(i=>g.pl[i].filz>0):A;
+  if(left.length<=1){
+    g.stage='over';g.cur=null;g.loser=left.length?left[0]:null;
+    if(g.loser!=null)clog(`${cnm(g.loser)} hat verloren und zahlt die Runde!`);
+    return true;
+  }
+  return false;
+}
+function cNext(){
+  const g=CQ();if(g.stage!=='end')return;
+  if(g.toP2){
+    g.toP2=false;g.phase='p2';
+    const A=cActive(g),mx=Math.max(...A.map(i=>g.pl[i].filz)),top=A.filter(i=>g.pl[i].filz===mx),f=top[Math.random()*top.length|0];
+    clog(`Runterspielen: ${cnm(f)} hat die meisten Bierfilze und fängt an.${top.length>1?' (ausgewürfelt)':''}`);
+    return cRound(f);
+  }
+  cRound(g.next);
+}
+/* Computer-Spieler */
+function aiChic(){
+  const g=CQ();if(g.stage!=='roll')return;
+  if(g.t===0||g.cup.some(Boolean))return cRoll();
+  if(cCanConv(g))return cConv();
+  const v=cVal(g.dice),A=g.order.length;
+  if(g.limit==null){ // Vorleger
+    const stop=g.t===1?(v>=100||(v===0&&A>=6&&Math.random()<.25)):g.t===2?v>=255:true;
+    return stop?cStop():cRoll();
+  }
+  const tgt=g.phase==='p1'?g.tief.v:g.hoch.v; // muss überbieten
+  if(v>tgt||g.t>=cMax(g))return cStop();
+  cRoll();
+}
+/* Darstellung */
+const PIPS={1:[4],2:[0,8],3:[0,4,8],4:[0,2,6,8],5:[0,2,4,6,8],6:[0,2,3,5,6,8]};
+const DSEEN=new Set();
+function die(v,o={}){
+  const k=o.key,anim=k&&!DSEEN.has(k);if(k)DSEEN.add(k);if(DSEEN.size>400)DSEEN.clear();
+  const face=v?Array.from({length:9},(_,i)=>`<i${PIPS[v].includes(i)?` class="p${v===1?' r':''}"`:''}></i>`).join(''):'<span class="cupq">?</span>';
+  const tag=o.act?'button':'div',lab=v?`Würfel ${v}${o.held?', liegt':''}`:'Würfel im Becher';
+  return `<${tag} class="die${o.held?' held':''}${!v?' incup':''}${anim?' roll':''}${o.sm?' sm':''}"${o.act?` data-act="${o.act}" data-i="${o.i}"`:''} aria-label="${lab}" style="--d:${o.dl||0}ms">${face}</${tag}>`;
+}
+function filzRow(n){return n>5?`<i class="deckel" aria-hidden="true"></i><b>× ${n}</b><span class="sr">${n} Bierfilze</span>`:n?Array(n).fill('<i class="deckel" aria-hidden="true"></i>').join('')+`<span class="sr">${n} Bierfilz${n>1?'e':''}</span>`:''}
+function chicScr(){
+  const g=CQ(),M=M_(),mine=g.stage==='roll'&&g.cur===M,me=g.pl[M];
+  const top=topBar('Chic',`Runde ${g.round} · ${g.phase==='p1'?'Verteilen':'Runterspielen'}`);
+  const st=i=>{const q=g.pl[i],r=g.res[i];
+    if(q.chic)return '<b style="color:var(--gold)">Chic! Raus</b>';
+    if(g.stage==='over'&&g.loser===i)return '<b style="color:var(--red)">Zahlt die Runde</b>';
+    if(q.safe)return 'Frei, zahlt nicht';
+    if(r)return `<b>${cLab(r)}</b>${g.hoch&&g.hoch.p===i?' · hoch':''}${g.tief&&g.tief.p===i?' · tief':''}`;
+    if(g.stage==='roll'&&g.order.includes(i))return g.cur===i?'würfelt …':'wartet';
+    return '';};
+  const tags=i=>`${g.order&&g.order[0]===i&&g.stage!=='over'?'<span class="tag">Vorleger</span>':''}`;
+  const box=i=>{const q=g.pl[i],on=g.stage==='roll'&&g.cur===i,lose=g.stage==='over'&&g.loser===i;
+    return `<div class="opp badge${on?' on':''}${q.out||q.safe?' out':''}${lose?' lose':''}">${bub(q.n)}<div><b>${esc(q.n)}</b>${tags(i)}</div><div class="coins">${filzRow(q.filz)}</div><div class="st">${st(i)}</div></div>`};
+  const opps=`<div class="opps">${g.pl.map((q,i)=>i).filter(i=>i!==M).map(box).join('')}</div>`;
+  let info=[];
+  if(g.phase==='p1')info.push(`Im Topf: <b>${g.pot}</b> Bierfilz${g.pot===1?'':'e'}`);
+  if(g.stage==='roll'){
+    if(g.limit)info.push(`Würfe: höchstens <b>${g.limit}</b>`);
+    if(g.hoch)info.push(`Hoch: <b>${esc(cLab(g.res[g.hoch.p]))}</b>`);
+    if(g.tief&&g.order.length>1)info.push(`Tief: <b>${esc(cnm(g.tief.p))}</b> (${esc(cLab(g.res[g.tief.p]))})`);
+  }
+  let center='';
+  if(g.stage==='over'){
+    const L=g.loser;
+    center=`<div class="banner"><h2>${L==null?'Spiel vorbei':du(L===M?'Du zahlst die Runde!':esc(cnm(L))+' zahlt die Runde!')}</h2><p>${L==null?'Keiner hat mehr einen Bierfilz.':du(esc(cnm(L))+' hat als Letzter noch Bierfilze.')}</p>${isHost()?`<div class="row"><button class="btn" data-act="cagain">Neues Spiel</button>${S.net?'':'<button class="btn alt" data-act="menu">Menü</button>'}</div>`:waitHost()}</div>`;
+  }else if(g.stage==='end'){
+    center=`<div class="banner"><h2>${du(esc(g.end?g.end.txt:''))}</h2>${g.toP2?'<p>Alle Bierfilze sind verteilt. Jetzt wird runtergespielt: Wer hoch ist, darf einen ablegen.</p>':''}<p class="sub">Gleich geht's weiter …</p></div>`;
+  }else{
+    const cp=g.cur,who=mine?'Du bist dran.':esc(cnm(cp))+' würfelt …',v=g.t?cVal(g.dice):null;
+    const dice=g.dice.map((x,i)=>die(g.cup[i]?0:x,{held:g.held[i]&&!g.cup[i],key:x&&g.rolled&&g.rolled.includes(i)?g.gid+'-'+g.rollN+'-'+i:null,act:mine&&g.t&&!g.lock[i]&&!g.cup[i]&&(x===1||x===6)?'ch':null,i,dl:i*90})).join('');
+    const now=g.t?`<p class="pts">${g.cup.some(Boolean)?'Ein Würfel liegt im Becher.':v===300?'Drei Einser: 300!':v===0?'Fisch':`${v}`} <small>nach ${g.t} Wurf${g.t>1?'en':''}${g.limit?` von ${g.limit}`:''}</small></p>`:'<p class="pts"><small>Noch nicht gewürfelt.</small></p>';
+    let ctl='';
+    if(mine){
+      const canR=g.t<cMax(g)&&(g.t===0||!g.held.every(Boolean)),canS=g.t>=1&&!g.cup.some(Boolean),need=g.limit==null?'':g.phase==='p1'?`Du musst ${esc(cLab(g.res[g.tief.p]))} von ${esc(cnm(g.tief.p))} überbieten, sonst bist du tief.`:`Überbiete ${esc(cLab(g.res[g.hoch.p]))}, dann darfst du einen Bierfilz ablegen.`;
+      ctl=`<div class="row dicebtns">${canR?`<button class="btn rollb" data-act="cr"><span aria-hidden="true">🎲</span> Würfeln</button>`:''}${canS?`<button class="btn alt" data-act="cs">${g.limit==null?'Stehen lassen und weitergeben':'Stehen lassen'}</button>`:''}${cCanConv(g)?'<button class="btn alt" data-act="cc">Zwei 6er zu einer 1</button>':''}</div>
+      <p class="hint">${g.t?'Einser bleiben liegen. Tipp einen Würfel an, um ihn liegen zu lassen oder wieder in den Becher zu nehmen. Zwei Sechser kannst du als 120 liegen lassen.':''} ${need}</p>`;
+    }
+    center=`<p class="msg">${who}</p><div class="dice">${dice}</div>${now}${ctl}`;
+  }
+  const meBox=`<div class="me${mine?' on':''}">${bub(me.n)}<div><b>${esc(me.n)}</b>${tags(M)}</div><div class="coins" style="justify-content:center">${filzRow(me.filz)}</div><div class="st">${du(st(M).replace(/^würfelt …$/,'Du würfelst.'))}</div></div>`;
+  return top+opps+`<div class="mid chicmid"><p class="tcount">${info.join(' · ')}</p>${center}</div>`+meBox+`<ul class="log" aria-live="polite">${g.log.map(t=>`<li>${esc(t)}</li>`).join('')}</ul>`;
+}
+/* Einblendungen: 107, 108, Fisch, Chic */
+let chicSeen='';
+const FISH='<svg viewBox="0 0 120 70" width="180" height="105" aria-hidden="true"><path d="M8 35c18-26 58-30 82-8l18-14v44L90 43C66 65 26 61 8 35z" fill="#5fb3e6" stroke="#0d3b66" stroke-width="3"/><path d="M40 20c6 9 6 21 0 30" fill="none" stroke="#0d3b66" stroke-width="3"/><circle cx="24" cy="31" r="4" fill="#0d3b66"/><path d="M14 41c4 3 8 3 11 1" fill="none" stroke="#0d3b66" stroke-width="2.5"/></svg>';
+function chicToast(){
+  const g=S.ch;if(S.scr!=='chic'||!g)return;
+  const B=g.big;let key='',m=null;
+  if(B&&B.n===g.rollN){key='B'+g.gid+B.n+B.k;const who=B.p===M_()?'Du':cnm(B.p);
+    m=B.k==='v107'?['107 is gspiem!','win',du(`${who}: ${cLab(g.res[B.p])}`)]:B.k==='v108'?['108 die lacht!','win',du(`${who}: ${cLab(g.res[B.p])}`)]:B.k==='chic'?['Chic!','win',du(`${who} ${B.p===M_()?'bist':'ist'} sofort raus!`)]:B.k==='fischer'?['Fischerrunde!','info',du(`${who} leg${B.p===M_()?'st':'t'} einen Fisch auf 1 vor.`),FISH]:['Fisch!','info',du(`${who} ha${B.p===M_()?'st':'t'} an Fisch.`),FISH]}
+  if(key&&key!==chicSeen){chicSeen=key;const t=document.getElementById('toast');if(!t)return;
+    t.innerHTML=`<div class="${m[1]}">${m[3]?`<span class="fish">${m[3]}</span>`:''}${esc(m[0])}${m[2]?`<small>${esc(m[2])}</small>`:''}</div>`;clearTimeout(toastT);toastT=setTimeout(()=>{t.innerHTML=''},2900);
+    if(m[0].startsWith('10'))speak(m[0].replace(' is gspiem',' is gschbiem'));}
+}
+
 /* ===== Online-Spiel (PeerJS) ===== */
-const NETP='kartenrunde-v1-',MAXP={schnauz:9,gras:4,kopf:4},GNAME={schnauz:'Schnauz',gras:'Grasobern',kopf:'Schafkopf'};
-const netState=()=>S.net.game==='schnauz'?S.g:S.net.game==='gras'?S.gg:S.sk;
-const netLog=t=>(S.net.game==='schnauz'?log:S.net.game==='gras'?glog:klog)(t);
+const NETP='kartenrunde-v1-',MAXP={schnauz:9,gras:4,kopf:4,chic:9},GNAME={schnauz:'Schnauz',gras:'Grasobern',kopf:'Schafkopf',chic:'Chic'};
+const netState=()=>S.net.game==='schnauz'?S.g:S.net.game==='gras'?S.gg:S.net.game==='chic'?S.ch:S.sk;
+const netLog=t=>(S.net.game==='schnauz'?log:S.net.game==='gras'?glog:S.net.game==='chic'?clog:klog)(t);
 let peer=null,conns=[],hostConn=null,wake=null,joinTimer=null,p2pTimer=null,lastHost=0;
 setInterval(()=>{
   if(!S.net)return;
@@ -1233,7 +1477,7 @@ function hostTable(game){
   if(!netOk()){S.netErr='Das Online-Spiel funktioniert nur auf der Website-Version der Kartenrunde.';render();return}
   closeNet();
   const CA='abcdefghjkmnpqrstuvwxyz23456789',code=[...crypto.getRandomValues(new Uint8Array(6))].map(x=>CA[x%CA.length]).join('');
-  S.net={host:true,code,game,seat:0,hostName:n,myName:n,smode:S.smode||'sieger',skc:{...kcfg()},lobby:[{n,id:'host'}],ai:game==='schnauz'?1:3,status:'opening',started:false};
+  S.net={host:true,code,game,seat:0,hostName:n,myName:n,smode:S.smode||'sieger',skc:{...kcfg()},lobby:[{n,id:'host'}],ai:game==='schnauz'||game==='chic'?1:3,status:'opening',started:false};
   S.scr='lobby';render();
   S.net.voices={[n]:myVoices()};
   relayHost();if(!noP2P)hostPeer();
@@ -1327,7 +1571,7 @@ function hostDrop(c){
   netLog(`${pl[i].n} ist nicht mehr verbunden. Der Computer spielt für ${pl[i].n} weiter.`);
   render();
 }
-function fitAi(){const n=S.net;if(n.game!=='schnauz')n.ai=4-n.lobby.length;else n.ai=Math.max(n.lobby.length<2?1:0,Math.min(n.ai,9-n.lobby.length))}
+function fitAi(){const n=S.net;if(n.game!=='schnauz'&&n.game!=='chic')n.ai=4-n.lobby.length;else n.ai=Math.max(n.lobby.length<2?1:0,Math.min(n.ai,9-n.lobby.length))}
 function sendLobby(){
   const m={t:'lobby',game:S.net.game,hostName:S.net.hostName,players:S.net.lobby.map(p=>p.n),ai:S.net.ai,smode:S.net.smode||'sieger',skc:S.net.skc};
   for(const c of conns)try{const me=S.net.lobby.find(p=>p.id===c.peer);c.send({...m,you:me&&me.n})}catch(e){}
@@ -1339,7 +1583,7 @@ function hostStart(){
   const roster=humans.concat(free.slice(0,n.ai).map(a=>({n:a,ai:true})));
   if(roster.length<2)return;
   n.started=true;n.roster=roster;keepAwake();
-  if(n.game==='schnauz')newGame(roster);else if(n.game==='kopf')kStart(roster,n.skc);else gStart(roster);
+  if(n.game==='schnauz')newGame(roster);else if(n.game==='kopf')kStart(roster,n.skc);else if(n.game==='chic')cStart(roster);else gStart(roster);
 }
 function viewFor(seat){
   const sch=S.net.game==='schnauz',g=JSON.parse(JSON.stringify(netState())),hide=a=>a.map(()=>-1);
@@ -1349,6 +1593,7 @@ function viewFor(seat){
     if(g.game&&g.game.t==='sau'&&g.phase!=='done'&&g.phase!=='final'){delete g.game.partner;delete g.game.known}
     g.kv={k:kCanK(seat),r:kCanRe(seat)};
     if(g.phase==='bid'){if(g.at===seat)g.kopts=kOptions(seat);if(g.best&&g.best.p!==seat&&g.best.t!=='hochzeit')g.best={p:g.best.p,t:'?'}}
+  }else if(S.net.game==='chic'){/* Würfel sieht jeder */
   }else if(sch){
     const show=g.phase==='reveal'||g.phase==='over';
     g.hands=g.hands.map((h,i)=>i===seat||show?h:hide(h));
@@ -1410,7 +1655,7 @@ function clientMsg(d){
   if(d.t==='lobby'){if(d.you)S.net.myName=String(d.you);Object.assign(S.net,{status:'lobby',game:d.game,hostName:String(d.hostName||''),lobby:(d.players||[]).map(String),ai:d.ai|0,smode:d.smode==='verlierer'?'verlierer':'sieger',skc:cleanK(d.skc)});S.scr='lobby';render()}
   else if(d.t==='view'){
     Object.assign(S.net,{status:'game',started:true,seat:d.seat|0,game:d.game,hostName:String(d.hostName||'')});
-    if(d.game==='schnauz'){S.g=d.v;S.scr='game'}else if(d.game==='kopf'){S.sk=d.v;S.scr='kopf'}else{S.gg=d.v;S.scr='gras'}
+    if(d.game==='schnauz'){S.g=d.v;S.scr='game'}else if(d.game==='chic'){S.ch=d.v;S.scr='chic'}else if(d.game==='kopf'){S.sk=d.v;S.scr='kopf'}else{S.gg=d.v;S.scr='gras'}
     keepAwake();render();
   }
   else if(d.t==='chat'){addChat(String(d.n||'').slice(0,20),cleanText(d.x),!!d.q,Number.isInteger(d.qi)?d.qi:null)}
@@ -1465,7 +1710,8 @@ const SFX={
     for(let k=0;k<28;k++){const x=k/28;noise(c,t+k*.04+Math.random()*.01,.035,2800+Math.random()*1600,1.2,.3+.35*Math.sin(x*Math.PI))}
     noise(c,t+1.2,.22,1600,.6,.7);noise(c,t+1.45,.08,2400,.8,.6);
   },
-  klopf(c,t){for(const d of [0,.17]){thump(c,t+d,105,.9,.13);noise(c,t+d,.03,500,1,.7)}}
+  klopf(c,t){for(const d of [0,.17]){thump(c,t+d,105,.9,.13);noise(c,t+d,.03,500,1,.7)}},
+  wuerfel(c,t){for(let k=0;k<9;k++)noise(c,t+k*.045+Math.random()*.02,.025,2600+Math.random()*2200,1.6,.35);for(let k=0;k<3;k++){const d=.5+k*.08+Math.random()*.04;thump(c,t+d,170+k*20,.35,.05);noise(c,t+d,.03,1800,1.2,.4)}}
 };
 function play(k,delay=0){if(!soundOn()||!SFX[k])return;const c=ac();if(!c)return;try{SFX[k](c,c.currentTime+.02+delay)}catch(e){}}
 function speak(x){
@@ -1479,7 +1725,7 @@ function speak(x){
 function fx(g,k){g.sfxN=(g.sfxN||0)+1;g.sfx=(g.sfx||[]).concat({i:g.sfxN,k}).slice(-6)}
 let fxSeen={gid:null,n:0};
 function playFx(){
-  const g=S.scr==='game'?S.g:S.scr==='gras'?S.gg:S.scr==='kopf'?S.sk:null;
+  const g=S.scr==='game'?S.g:S.scr==='gras'?S.gg:S.scr==='kopf'?S.sk:S.scr==='chic'?S.ch:null;
   if(!g||!g.sfx)return;
   if(fxSeen.gid!==g.gid)fxSeen={gid:g.gid,n:(g.sfxN||0)<=2?0:g.sfxN};
   let d=0;
@@ -1699,7 +1945,7 @@ function onlineTile(){
     <label for="nm2">Dein Name</label><input id="nm2" class="nmin${S.nameErr?' bad':''}" maxlength="16" value="${esc(S.name==='Du'?'':S.name)}" placeholder="z. B. Toni" autocomplete="off">
     ${S.nameErr?'<p class="err" role="alert">Gib zuerst oben deinen Namen ein, damit die anderen wissen, wer du bist. Dann tipp noch mal auf „Tisch eröffnen“.</p>':''}
     ${S.netErr?`<p class="err">${esc(S.netErr)}</p>`:''}
-    <div class="row" style="justify-content:flex-start"><button class="btn" data-act="host" data-i="0">Schnauz-Tisch eröffnen</button><button class="btn" data-act="host" data-i="1">Grasobern-Tisch eröffnen</button><button class="btn" data-act="host" data-i="2">Schafkopf-Tisch eröffnen</button></div>
+    <div class="row" style="justify-content:flex-start"><button class="btn" data-act="host" data-i="0">Schnauz-Tisch eröffnen</button><button class="btn" data-act="host" data-i="1">Grasobern-Tisch eröffnen</button><button class="btn" data-act="host" data-i="2">Schafkopf-Tisch eröffnen</button><button class="btn" data-act="host" data-i="3">Chic-Tisch eröffnen</button></div>
     <h3 style="margin-top:18px">Einem Tisch beitreten</h3>
     <label for="cd">Tisch-Code vom Gastgeber</label>
     <div class="row" style="justify-content:flex-start;flex-wrap:nowrap"><input id="cd" class="cdin" maxlength="8" value="${esc(S.codeIn||'')}" placeholder="z. B. K7MP4R" autocomplete="off" autocapitalize="characters" spellcheck="false"><button class="btn" data-act="joincode">Beitreten</button></div>
@@ -1724,8 +1970,8 @@ function lobby(){
   }else if(n.host){
     const players=n.lobby.map((p,i)=>`<li>${esc(p.n)}${i===0?' <span class="tag">Gastgeber</span>':''}</li>`).join('');
     const max=9-n.lobby.length,minAi=n.lobby.length<2?1:0;
-    const aiCtl=n.game==='schnauz'
-      ?modeSeg(n.smode||'sieger','nmode')+`<label id="al">Computer-Spieler dazu</label><div class="seg" role="group" aria-labelledby="al">${[...Array(max+1).keys()].filter(k=>k>=minAi).map(k=>`<button data-act="ai" data-i="${k}" aria-pressed="${n.ai===k}">${k}</button>`).join('')}</div>`
+    const aiCtl=n.game==='schnauz'||n.game==='chic'
+      ?(n.game==='schnauz'?modeSeg(n.smode||'sieger','nmode'):'')+`<label id="al">Computer-Spieler dazu</label><div class="seg" role="group" aria-labelledby="al">${[...Array(max+1).keys()].filter(k=>k>=minAi).map(k=>`<button data-act="ai" data-i="${k}" aria-pressed="${n.ai===k}">${k}</button>`).join('')}</div>`
       :(n.game==='kopf'?kCfgUI(n.skc,true):'')+`<p class="sub">${n.ai?`Freie Plätze: ${n.ai}. Die übernimmt der Computer.`:'Der Tisch ist voll.'}</p>`;
     body=n.status==='opening'?`<p class="msg">Tisch wird eröffnet …</p>${n.sig==='retry'&&!n.relayOk?'<p class="sub">Der Vermittlungsdienst antwortet gerade nicht. Ich versuche es weiter …</p>':''}`:(n.sig==='retry'&&!n.relayOk?'<p class="err" role="status">Verbindung zum Vermittlungsdienst unterbrochen. Verbinde neu … Neue Mitspieler können erst danach beitreten.</p>':'')+`
       <p>Schick diesen Link an deine Freunde:</p>
@@ -1748,9 +1994,9 @@ function lobby(){
   return `<div class="top"><span></span><h1>${g} online</h1>${gearBtn}</div><section class="tile lobby">${body}</section>`;
 }
 function render(){
-  const v=S.scr==='menu'?menu():S.scr==='kopf'&&S.sk?kopf():S.scr==='gras'?gras():S.scr==='game'?game():S.scr==='lobby'?lobby():S.scr==='join'?joinScreen():menu();
+  const v=S.scr==='menu'?menu():S.scr==='chic'&&S.ch?chicScr():S.scr==='kopf'&&S.sk?kopf():S.scr==='gras'?gras():S.scr==='game'?game():S.scr==='lobby'?lobby():S.scr==='join'?joinScreen():menu();
   document.getElementById('app').innerHTML=v;
-  renderChat();checkToast();playFx();tick();broadcast();
+  renderChat();checkToast();chicToast();playFx();tick();broadcast();
 }
 
 /* Eingaben */
@@ -1781,6 +2027,13 @@ function apply(s,a,i){
     else if(a==='kr'&&kCanRe(s)){kRe(s);render()}
     else if(a==='knext'&&host&&k.phase==='done'){S.kHide=null;if(k.over){k.phase='final';klog('Endwertung.');render()}else kNext()}
     else if(a==='kagain'&&host&&k.phase==='final'){S.kHide=null;kStart(S.net?rosterOf(k.pl):k.pl.map(q=>({n:q.n,ai:q.ai})),k.cfg)}
+  }else if(S.scr==='chic'&&S.ch){
+    const c=S.ch,my=c.stage==='roll'&&c.cur===s;
+    if(a==='cr'&&my)cRoll();
+    else if(a==='cs'&&my)cStop();
+    else if(a==='cc'&&my)cConv();
+    else if(a==='ch'&&my&&[0,1,2].includes(i))cHold(i);
+    else if(a==='cagain'&&host&&c.stage==='over')cStart(S.net?rosterOf(c.pl):c.pl.map(q=>({n:q.n,ai:q.ai})));
   }else if(S.scr==='gras'&&q){
     if(a==='say'&&q.phase==='announce'&&q.at===s&&[0,1,2].includes(i)&&!(i===1&&q.best))gSay(s,[null,'bettel','mord'][i]);
     else if(a==='g'&&q.phase==='play'&&!q.full&&q.cur===s&&legal(s).includes(i))gPlay(s,i);
@@ -1798,6 +2051,9 @@ document.addEventListener('click',async e=>{
   else if(a==='nmode'&&S.net&&S.net.host&&!S.net.started){S.net.smode=b.dataset.m==='verlierer'?'verlierer':'sieger';S.smode=S.net.smode;sendLobby();render()}
   else if(a==='start'&&!S.net){S.scr='game';newGame()}
   else if(a==='gstart'&&!S.net)gStart();
+  else if(a==='cn'){S.cn=i;render()}
+  else if(a==='cstart'&&!S.net)cStart();
+  else if(a==='cresume'){S.scr='chic';render()}
   else if(a==='kstart'&&!S.net){S.kHide=null;S.kList=false;kStart()}
   else if(a==='kresume'){S.scr='kopf';render()}
   else if(a==='kpop'){S.kHide=S.sk&&S.sk.gid+S.sk.round;render()}
@@ -1816,11 +2072,11 @@ document.addEventListener('click',async e=>{
   else if(a==='menu'){S.scr='menu';render()}
   else if(a==='h'&&myTurn())pick('h',i);
   else if(a==='t'&&myTurn())pick('t',i);
-  else if(a==='host'){S.netErr='';hostTable(['schnauz','gras','kopf'][i]||'schnauz')}
+  else if(a==='host'){S.netErr='';hostTable(['schnauz','gras','kopf','chic'][i]||'schnauz')}
   else if(a==='join'){S.netErr='';joinTable()}
   else if(a==='joincode'){const c=(S.codeIn||'').toLowerCase().replace(/[^a-z0-9]/g,'');S.netErr='';if(c.length!==6){S.codeErr=true;render();return}S.codeErr=false;S.joinCode=c;joinTable()}
   else if(a==='rejoin')joinTable();
-  else if(a==='leave'){const wasGame=S.net&&S.net.started;closeNet();if(wasGame){S.g=null;S.gg=null;S.sk=null}S.scr='menu';render()}
+  else if(a==='leave'){const wasGame=S.net&&S.net.started;closeNet();if(wasGame){S.g=null;S.gg=null;S.sk=null;S.ch=null}S.scr='menu';render()}
   else if(a==='ai'&&S.net&&S.net.host){S.net.ai=i;sendLobby();render()}
   else if(a==='hstart')hostStart();
   else if(a==='qc'&&QUICK[i]){shout(i);if(S.net){S.net.shoutOpen=false;renderChat()}}

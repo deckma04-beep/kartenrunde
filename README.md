@@ -1,6 +1,6 @@
 # Kartenrunde
 
-Bayerische Kartenspiele im Browser: **Schnauz** (2 bis 9 Spieler), **Grasobern** (4 Spieler) und **Schafkopf** (4 Spieler).
+Bayerische Karten- und Würfelspiele im Browser: **Schnauz** (2 bis 9 Spieler), **Grasobern** (4 Spieler), **Schafkopf** (4 Spieler) und das Würfelspiel **Chic** (2 bis 9 Spieler).
 Man spielt allein gegen Computer-Gegner oder online mit Freunden.
 
 ## Online spielen
@@ -47,6 +47,18 @@ Beim Ansagen sieht man nur, wer spielen will, nicht welches Spiel. Angezeigt wir
 
 Tarif: Sauspiel 5, Solo 10, Hochzeit 20, Schneider +5, Schwarz +10, jeder Laufende +5. Tout, Kontra und Re je ×2.
 Nach jedem Spiel zeigt ein Fenster die Abrechnung.
+
+## Chic (Würfelspiel)
+
+Nach Chicago, mit drei Würfeln und Bierfilzen.
+
+- Einser zählt 100, Sechser 60, 2 bis 5 ihren Wert (z. B. 1-1-4 = 204). Ohne 1 und 6 ist es ein Fisch, das Niedrigste.
+- Chic auf 1 (drei Einser auf den ersten Wurf): sofort raus, die eigenen Bierfilze kommen aus dem Spiel.
+  Chic auf 2 oder 3 zählt 300 und muss das Rundenende abwarten.
+- Zwei Sechser: zu einer 1 umdrehen (der andere Würfel kommt in den Becher) oder als 120 liegen lassen. Drei Sechser auf einen Wurf werden zu zwei Einsern.
+- Der Vorleger würfelt bis zu dreimal, die anderen höchstens so oft wie er und dürfen vorher aufhören. „Mit ist Shit“: Gleichstand heißt tief.
+- Verteilen: Wer tief ist, nimmt einen Bierfilz aus dem Topf (Spieler + 1) und legt vor. Runterspielen: Wer hoch ist, legt einen ab. Wer zuletzt Filze hat, zahlt die Runde.
+- Einblendungen: „107 is gspiem!“, „108 die lacht!“, Fisch, Fischerrunde (Fisch auf 1 vom Vorleger) und Chic.
 
 ## Online: Chat, Kurzrufe und Ton
 
