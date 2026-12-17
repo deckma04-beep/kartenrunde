@@ -559,8 +559,8 @@ function menu(){
    <h3>Ablauf</h3><p>Wer dran ist, würfelt, schaut heimlich unter den Becher und sagt einen Wert an. Er muss mehr ansagen als sein Vorgänger und darf dabei lügen. Der Nächste entscheidet:</p>
    <ul><li><b>Aufdecken:</b> Ist der Wurf niedriger als angesagt, hat der Ansager gelogen und kriegt einen Bierdeckel. Stimmt er oder ist er sogar höher, kriegt der Aufdecker einen.</li>
    <li><b>Glauben und neu würfeln:</b> Er würfelt, schaut und sagt mehr an.</li>
-   <li><b>Glauben und ungesehen weitergeben:</b> Er schaut nicht nach und muss trotzdem mehr ansagen.</li></ul>
-   <p><b>Mindestens mit:</b> Statt mehr anzusagen, darf man „mindestens mit“ sagen, aber nur, wenn man selbst gewürfelt und unter den Becher geschaut hat. Wer ungesehen weitergibt, muss eine Zahl ansagen. „Mit“ heißt: mindestens so viel wie zuletzt angesagt. Man kann die Würfel dann so lassen oder blind neu würfeln und weitergeben. „Mit“ darf beliebig oft hintereinander kommen. Wer danach aufdeckt, muss den ursprünglichen Wert nennen. Liegt er dabei falsch, kriegt er den Bierdeckel. Gleich viel zählt bei Luing als richtig, anders als bei Chic.</p>
+</ul><p>Den Becher mit den Würfeln des Vorgängers ungesehen weitergeben geht nicht. Wer glaubt, würfelt immer selbst neu.</p>
+   <p><b>Mindestens mit:</b> Statt mehr anzusagen, darf man „mindestens mit“ sagen, nachdem man selbst gewürfelt und unter den Becher geschaut hat. „Mit“ heißt: mindestens so viel wie zuletzt angesagt. Man kann die Würfel dann so lassen oder blind neu würfeln und weitergeben. „Mit“ darf beliebig oft hintereinander kommen. Wer danach aufdeckt, muss den ursprünglichen Wert nennen. Liegt er dabei falsch, kriegt er den Bierdeckel. Gleich viel zählt bei Luing als richtig, anders als bei Chic.</p>
    <p>Nach dem Moia geht nur noch Moia (oder „mit“). Wird beim Moia aufgedeckt, kriegt der Verlierer zwei Bierdeckel. Wer verloren hat, fängt die nächste Runde an.</p>
    <h3>Bierdeckel</h3><p>Wer die Grenze erreicht (3, 5 oder 7, vorher einstellbar), schwimmt. Beim nächsten Verlieren ist er tot. Je nach Spielmodus geht es weiter, bis nur noch einer lebt, oder das Spiel endet beim ersten Toten, und der zahlt.</p>
   </details>
@@ -1748,10 +1748,6 @@ function lRoll(p){
   g.dice=[1+Math.random()*6|0,1+Math.random()*6|0];g.seen=p;g.rollN++;g.phase='announce';g.justRolled=true;fx(g,'wuerfel');
   render();
 }
-function lPass(p){
-  const g=LQ();if(g.phase!=='decide'||g.cur!==p||g.ann==null)return;
-  g.seen=null;g.phase='announce';g.justRolled=false;g.passed=true;llog(`${lnm(p)} glaubt es und gibt ungesehen weiter.`);render();
-}
 function lAnn(p,v){
   const g=LQ();if(g.phase!=='announce'||g.cur!==p||!Number.isInteger(v)||v<0||v>LMAX)return;
   if(g.ann!=null&&!(v>g.ann||(g.ann===LMAX&&v===LMAX)))return;
@@ -1797,7 +1793,6 @@ function aiLu(){
     if(g.ann==null)return lRoll(p);
     const pt=LP[g.ann]*(g.hist.length>1?.85:1),ch=Math.min(.95,Math.max(0,(.5-pt)*2.2));
     if(Math.random()<ch)return lReveal(p,g.mit?(Math.random()<.85?g.ann:Math.max(0,Math.min(LMAX,g.ann+(Math.random()<.5?-1:1)))):undefined);
-    if(g.ann<LMAX&&pt>.6&&Math.random()<.15)return lPass(p);
     return lRoll(p);
   }
   if(g.phase==='announce'){
@@ -1855,7 +1850,7 @@ function luScr(){
       const pick=mine&&g.mit&&S.luPick===g.gid+':'+g.tn;
       if(pick)ctl=`<p class="msg">Welcher Wert wurde zuletzt angesagt?</p><p class="sub">Liegst du falsch, kriegst du den Bierdeckel.</p><div class="lann">${[...Array(LMAX+1).keys()].map(v=>`<button class="btn alt${v===LMAX?' lmax':''}" data-act="lx" data-i="${v}">${esc(lName(v))}</button>`).join('')}</div><div class="row"><button class="btn alt" data-act="lxc">Doch nicht aufdecken</button></div>`;
       else if(mine)ctl=A==null?'<div class="row"><button class="btn" data-act="lr">Würfeln</button></div>'
-        :`<p class="sub">${H?who+', glaubst':'Glaubst'} du das?</p><div class="row lopts"><button class="btn" data-act="${g.mit?'lxp':'lx'}">Aufdecken!</button><button class="btn alt" data-act="lr">Glauben, neu würfeln</button><button class="btn alt" data-act="lp">Glauben, ungesehen weiter</button></div><p class="hint">${g.mit?'Beim Aufdecken musst du den ursprünglichen Wert nennen. Wenn du glaubst, sagst du danach mehr an oder wieder „mindestens mit“.':`Danach musst du ${A===LMAX?'wieder Moia':'mehr als '+esc(lName(A))} oder „mindestens mit“ ansagen.`}</p>`;
+        :`<p class="sub">${H?who+', glaubst':'Glaubst'} du das?</p><div class="row lopts"><button class="btn" data-act="${g.mit?'lxp':'lx'}">Aufdecken!</button><button class="btn alt" data-act="lr">Glauben, neu würfeln</button></div><p class="hint">${g.mit?'Beim Aufdecken musst du den ursprünglichen Wert nennen. Wenn du glaubst, sagst du danach mehr an oder wieder „mindestens mit“.':`Danach musst du ${A===LMAX?'wieder Moia':'mehr als '+esc(lName(A))} oder „mindestens mit“ ansagen.`}</p>`;
       else msg+=`<p class="sub">${who} überlegt …</p>`;
     }else{
       const runSt=rkUse&&canSee?animStyle(rkUse):null;
@@ -2640,7 +2635,6 @@ function apply(s,a,i){
     const L=S.lu;
     if(L.pl[s]&&L.pl[s].ai&&!S.net)return;
     if(a==='lr')lRoll(s);
-    else if(a==='lp')lPass(s);
     else if(a==='lx')lReveal(s,i);
     else if(a==='lm')lMit(s,false);
     else if(a==='lmb')lMit(s,true);
