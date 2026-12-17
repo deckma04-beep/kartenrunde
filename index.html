@@ -120,6 +120,7 @@ input{font:inherit;font-size:16px;min-height:44px;border-radius:10px;border:2px 
 .tile.online{grid-column:1/-1;background:#1f5a8f}
 .err{color:#ffb3bf;font-weight:700;margin:0}
 .lobby{max-width:640px;margin:0 auto}.lobby h3{margin:10px 0 0}.lobby p{margin:0}
+.nmin.bad{border-color:var(--red);box-shadow:0 0 0 3px #e0525255}
 .tcode{font:700 34px/1.2 ui-monospace,Menlo,Consolas,monospace;letter-spacing:.25em;color:var(--gold);background:#0b2340;border:2px solid #ffffff33;border-radius:10px;padding:8px 14px;display:inline-block;user-select:all}
 .cdin{font:700 20px ui-monospace,Menlo,Consolas,monospace;letter-spacing:.15em;text-transform:uppercase;max-width:200px}
 .link{background:#0b2340;border:2px solid #ffffff33;border-radius:10px;padding:10px 12px}.link code{overflow-wrap:anywhere;font-size:15px;color:var(--gold)}
@@ -239,7 +240,7 @@ function card(c,o={}){
   return `<${tag} class="card face${o.cls?' '+o.cls:''}${o.sel?' sel':''}${o.dis?' dim':''}"${at} aria-label="${cn(c)}" title="${cn(c)}"${o.style?` style="${o.style}"`:''}><img src="karten/c${c}.webp" alt="${cn(c)}" draggable="false"></${tag}>`;
 }
 
-let S={scr:'menu',name:'Du',n:3,g:null},timer=null;
+let S={scr:'menu',name:(()=>{try{return localStorage.getItem('kr-name')||'Du'}catch(e){return 'Du'}})(),n:3,g:null},timer=null;
 const SEL={h:null,t:null};
 const M_=()=>S.net&&S.net.seat!=null?S.net.seat:0;
 const G=()=>S.g;
@@ -1086,8 +1087,8 @@ function closeNet(){
 }
 function needName(){
   const n=S.name.trim();
-  if(!n||n==='Du'){S.nameErr=true;render();const f=document.getElementById('nm');f&&f.focus();return null}
-  S.nameErr=false;return n.slice(0,16);
+  if(!n||n==='Du'){S.nameErr=true;render();const f=document.getElementById('nm2')||document.getElementById('nm');if(f){f.scrollIntoView({block:'center',behavior:'smooth'});f.focus({preventScroll:true})}return null}
+  S.nameErr=false;try{localStorage.setItem('kr-name',n.slice(0,16))}catch(e){}return n.slice(0,16);
 }
 
 /* Gastgeber */
@@ -1508,8 +1509,8 @@ document.getElementById('cform').addEventListener('submit',e=>{
 /* Bildschirme */
 function onlineTile(){
   return `<article class="tile online"><h2>Online mit Freunden</h2><p>Eröffne einen Tisch und schick den Link per WhatsApp oder SMS. Deine Freunde brauchen keine Anmeldung. Freie Plätze übernimmt der Computer.</p>
-    <label for="nm2">Dein Name</label><input id="nm2" class="nmin" maxlength="16" value="${esc(S.name==='Du'?'':S.name)}" placeholder="z. B. Toni" autocomplete="off">
-    ${S.nameErr?'<p class="err">Gib zuerst deinen Namen ein, damit die anderen wissen, wer du bist.</p>':''}
+    <label for="nm2">Dein Name</label><input id="nm2" class="nmin${S.nameErr?' bad':''}" maxlength="16" value="${esc(S.name==='Du'?'':S.name)}" placeholder="z. B. Toni" autocomplete="off">
+    ${S.nameErr?'<p class="err" role="alert">Gib zuerst oben deinen Namen ein, damit die anderen wissen, wer du bist. Dann tipp noch mal auf „Tisch eröffnen“.</p>':''}
     ${S.netErr?`<p class="err">${esc(S.netErr)}</p>`:''}
     <div class="row" style="justify-content:flex-start"><button class="btn" data-act="host" data-i="0">Schnauz-Tisch eröffnen</button><button class="btn" data-act="host" data-i="1">Grasobern-Tisch eröffnen</button><button class="btn" data-act="host" data-i="2">Schafkopf-Tisch eröffnen</button></div>
     <h3 style="margin-top:18px">Einem Tisch beitreten</h3>
@@ -1522,7 +1523,8 @@ function joinScreen(){
   <section class="tile" style="max-width:520px">
     <label for="nm2">Dein Name</label><input id="nm2" class="nmin" maxlength="16" value="${esc(S.name==='Du'?'':S.name)}" placeholder="z. B. Toni" autocomplete="off">
     ${S.nameErr?'<p class="err">Bitte gib deinen Namen ein.</p>':''}${S.netErr?`<p class="err">${esc(S.netErr)}</p>`:''}
-    <div class="row" style="justify-content:flex-start"><button class="btn" data-act="join">Am Tisch Platz nehmen</button><button class="btn alt" data-act="leave">Lieber allein spielen</button></div>
+    <div class="row" style="justify-content:flex-start"><button class="btn" data-act="join">Am Tisch Platz nehmen</button><button class="btn alt" data-act="leave">Zum Menü</button></div>
+    <p class="sub">Im Menü kannst du allein spielen oder einen eigenen Tisch eröffnen.</p>
   </section>`;
 }
 function lobby(){
