@@ -104,7 +104,7 @@ Verliert jemand die Verbindung, spielt der Computer für ihn weiter, bis er wied
 ## Online: Chat, Kurzrufe und Ton
 
 - „Chat“ öffnet das Chatfenster. Getippte Nachrichten werden nicht vorgelesen.
-- „Rufen“ öffnet die Kurzrufe (Schneller!, A geh weida!, Gruzefix!, Danksche!, I hab ned bastard gsagt du bastard!, Hosn obi, bippi aussa!, Papi Pap Cruised!, Gabelstapler Wwwwww!, Bist du hässlich!, Lääämmiii!, Deckeeeeeeeer!, Das war weniger wie nix!). Sie werden bei allen am Tisch laut abgespielt.
+- „Rufen“ öffnet die Kurzrufe (Schneller!, A geh weida!, Gruzefix!, Danksche!, I hab ned bastard gsagt du bastard!, Hosn obi!, Papi Pap Cruised!, Gabelstapler Wwwwww!, Bist du hässlich!, Lääämmiii!, Deckeeeeeeeer!, Das war weniger wie nix!). Sie werden bei allen am Tisch laut abgespielt.
 - Unter Einstellungen → „Deine Kurzrufe“ nimmt jeder seine Rufe mit der eigenen Stimme auf. Am Tisch kommt immer die Stimme des Gastgebers, egal wer den Ruf drückt. Hat der Gastgeber einen Ruf nicht eingesprochen, kommt die Aufnahme des Rufers (oder eines anderen am Tisch). Gibt es gar keine Aufnahme, liest die Computerstimme vor.
 - Die Aufnahmen liegen nur im Browser, in dem sie eingesprochen wurden. Mit „Aufnahmen sichern“ speichert man sie als Datei, mit „Aufnahmen laden“ holt man sie in einem anderen Browser oder auf einem neuen Handy zurück.
 - Über das Zahnrad (Einstellungen) stellt jeder auf seinem Gerät drei Bereiche getrennt ein, jeweils mit Schalter und Lautstärkeregler: **Zwischenrufe** (Kurzrufe und Ansagen), **Spielsounds** (Karten, Mischen, Klopfen, Würfeln) und **Musik**.
