@@ -1,6 +1,6 @@
 # Kartenrunde
 
-Bayerische Karten- und Würfelspiele im Browser: **Schnauz** (2 bis 9 Spieler), **Grasobern** (4 Spieler), **Schafkopf** (4 Spieler) und das Würfelspiel **Chic** (2 bis 9 Spieler).
+Bayerische Karten- und Würfelspiele im Browser: **Schnauz** (2 bis 9 Spieler), **Grasobern** (4 Spieler), **Schafkopf** (4 Spieler) das Würfelspiel **Chic** (2 bis 9 Spieler) und das Trinkspiel **Busfahrer** (2 bis 9 Spieler, nur online).
 Man spielt allein gegen Computer-Gegner oder online mit Freunden.
 
 ## Online spielen
@@ -62,6 +62,20 @@ Nach Chicago, mit drei Würfeln und Bierfilzen.
 - Würfeln: Eine Hand hält Lederbecher und Bierfilzl zusammen, schüttelt, dreht um und hebt den Becher ab. Die Würfel liegen dann auf dem Bierfilzl (`bilder/bierfilzl.webp`), liegen gelassene Würfel daneben.
 - Eigene Kurzrufe nur am Chic-Tisch: „Chic ihr fotzen!“, „Wer hat denn dir as würfln glernt!“, „Lo steh!“, „Fischyyyy!“.
 - Einblendungen: „107 is gspiem!“, „108 die lacht!“, Fisch, Fischerrunde (Fisch auf 1 vom Vorleger) und Chic.
+
+## Busfahrer (Trinkspiel, nur online)
+
+Ohne Computer-Spieler. Der Gastgeber wählt vor dem Start:
+- **Normal** oder **Spritti** (für echte Säufer: alle Schlucke doppelt).
+- Was passiert, wenn der Busfahrer falsch rät: **Von vorn** (vier neue verdeckte Karten) oder **Weiterfahren**.
+
+Bayerisches Blatt mit 36 Karten. Bei mehr als 5 Spielern kommt ein zweiter Stapel dazu.
+
+1. **Raten:** Reihum zieht jeder vier Karten. Karte 1: einfarbig (Herz, Gras) oder zweifarbig (Eichel, Schellen)? Karte 2: höher oder tiefer? Karte 3: innerhalb, außerhalb oder gleich? Karte 4: welche Farbe? Wer falsch rät, trinkt 1, 2, 3 oder 4 Schlucke.
+2. **Pyramide:** 15 verdeckte Karten (5-4-3-2-1). Der Gastgeber deckt sie von unten einzeln auf. Wer den Wert hat, legt ab und verteilt 1 bis 5 Schlucke pro Karte, auch auf mehrere Leute aufgeteilt. Oder er behält die Karte und pokert auf eine höhere Reihe. Wer Schlucke bekommt, sieht ein Pop-up: „Prost!“ oder „Sauf!“ im Wechsel, darunter „(Name) verteilt (Anzahl) Schlucke an dich.“
+3. **Busfahren:** Wer die meisten Karten übrig hat, fährt Bus (Lenkrad). Der Zweite ist Beifahrer (Sitz) und trinkt mit. Bei Gleichstand um Platz 2 sucht der Busfahrer aus. Bei Gleichstand um Platz 1 fahren beide, ohne Beifahrer. Vier Karten liegen verdeckt. Bei jeder sagt der Fahrer höher, tiefer oder gleich, dann wird eine neue Karte gezogen, die verdeckte umgedreht und die neue daraufgelegt. Falsch heißt 1, 2, 3 oder 4 Schlucke, je nach Karte.
+
+Verliert jemand die Verbindung, spielt der Computer für ihn weiter, bis er wieder da ist.
 
 ## Online: Chat, Kurzrufe und Ton
 
