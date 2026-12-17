@@ -1,6 +1,6 @@
 # Kartenrunde
 
-Bayerische Karten- und Würfelspiele im Browser: **Schnauz** (2 bis 9 Spieler), **Grasobern** (4 Spieler), **Schafkopf** (4 Spieler) das Würfelspiel **Chic** (2 bis 9 Spieler) und das Trinkspiel **Busfahrer** (2 bis 9 Spieler).
+Bayerische Karten- und Würfelspiele im Browser: **Schnauz** (2 bis 9 Spieler), **Grasobern** (4 Spieler), **Schafkopf** (4 Spieler) die Würfelspiele **Chic** und **Luing** (je 2 bis 9 Spieler) und das Trinkspiel **Busfahrer** (2 bis 9 Spieler).
 Man spielt allein gegen Computer-Gegner oder online mit Freunden.
 
 ## Online spielen
@@ -65,11 +65,22 @@ Nach Chicago, mit drei Würfeln und Bierfilzen.
 
 ## Auf einem Gerät
 
-Chic und Busfahrer gehen auch mit mehreren Leuten an einem Handy. Die Spieler legt man im Menü an
-(„Spieler auf diesem Gerät“). Die Liste bleibt gespeichert und gilt für beide Spiele.
+Chic, Luing und Busfahrer gehen auch mit mehreren Leuten an einem Handy. Die Spieler legt man im Menü an
+(„Spieler auf diesem Gerät“). Die Liste bleibt gespeichert und gilt für alle drei Spiele.
 - **Chic:** Spielart „Auf einem Gerät“ wählen, dazu 0 bis 8 Computer. Wer dran ist, steht unten und würfelt.
+- **Luing:** Wie bei Chic, Computer wahlweise dazu. Vor jedem Zug eines Menschen kommt „Gib das Handy an …“, damit keiner die Würfel des Vorgängers sieht.
 - **Busfahrer:** Beim Raten und Busfahren sind die Karten sowieso offen. In der Pyramide kommt vor jeder
   Entscheidung „Gib das Handy an …“. Erst dann sieht nur dieser Spieler seine Karten.
+
+## Luing (Lügenmäxchen mit Bierdeckeln)
+
+Online, gegen Computer oder auf einem Gerät, ab 2 Spielern.
+- Werte von unten: 31, 32, 41 … 65, dann die Pasche 1-1 bis 6-6, ganz oben das Mäxchen (2-1).
+- Wer dran ist, würfelt, schaut heimlich unter den Becher und sagt mehr an als der Vorgänger. Lügen ist erlaubt.
+- Der Nächste deckt auf, oder er glaubt es und würfelt neu oder gibt ungesehen weiter. Dann muss er mehr ansagen. Nach dem Mäxchen geht nur noch Mäxchen.
+- Beim Aufdecken: Ist der Wurf niedriger als angesagt, kriegt der Ansager einen Bierdeckel, sonst der Aufdecker. Beim Mäxchen sind es zwei. Der Verlierer fängt die nächste Runde an.
+- Bierdeckel werden gesammelt. Mit der Grenze (3, 5 oder 7, vorher einstellbar) schwimmt man, beim nächsten Verlieren ist man tot.
+- Spielmodus wie bei Schnauz: bis zum Sieger oder bis zum ersten Verlierer (der zahlt).
 
 ## Busfahrer (Trinkspiel)
 

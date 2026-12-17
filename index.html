@@ -239,6 +239,15 @@ button.die{cursor:pointer}
 @keyframes bflipin{0%{transform:perspective(600px) rotateY(90deg) scale(1.15)}100%{transform:none}}
 .card.bflip{--w:96px;cursor:pointer;animation:bwob 1.6s ease-in-out infinite}div.card.bflip{animation:none;opacity:.85}
 @keyframes bwob{0%,100%{transform:none}50%{transform:translateY(-4px) rotate(-1.5deg)}}
+.lwrap{width:min(230px,58vw)}
+.cupcover{position:absolute;left:50%;top:46%;width:60%;transform:translate(-50%,-50%) rotate(180deg);pointer-events:none;filter:drop-shadow(0 10px 12px #0009)}
+.cupcover.lshake{animation:lshake 2.4s both}
+@keyframes lshake{0%{transform:translate(-50%,-62%) rotate(0)}8%,16%,24%,32%,40%{transform:translate(-56%,-66%) rotate(-12deg)}12%,20%,28%,36%,44%{transform:translate(-44%,-58%) rotate(12deg)}56%{transform:translate(-50%,-56%) rotate(180deg)}64%,100%{transform:translate(-50%,-50%) rotate(180deg)}}
+.lhist{display:flex;flex-wrap:wrap;gap:6px 14px;justify-content:center;font-size:14px;color:var(--muted)}.lhist i{opacity:.8}
+.lann{display:grid;grid-template-columns:repeat(auto-fill,minmax(74px,1fr));gap:6px;width:100%;max-width:440px;margin:6px auto 0}.lann .btn{padding:8px 4px;min-width:0}.lann .lmax{grid-column:1/-1}
+.lopts{flex-wrap:wrap}.lmid{display:flex;flex-direction:column;align-items:center;gap:6px}
+.lok{color:#7ad07a}.lbad{color:#ff6b6b}.tag.lswim{background:#5aa0e8;color:#0a1a2a}
+@media(prefers-reduced-motion:reduce){.cupcover.lshake{animation-duration:.01s}}
 .bico{width:1.15em;height:1.15em;vertical-align:-.2em}
 .btag.drv{background:#e8b53a;color:#2a1a00}.btag.bei{background:#5aa0e8;color:#0a1a2a}
 .bhand{display:flex;gap:3px;flex-wrap:wrap;justify-content:center}.bhand .card{--w:30px}
@@ -315,8 +324,11 @@ let S={pls:[],scr:'menu',name:(()=>{try{return localStorage.getItem('kr-name')||
 const SEL={h:null,t:null};
 const M_=()=>S.net&&S.net.seat!=null?S.net.seat:HOT()?hotM():0;
 /* Ein Gerät, mehrere Spieler: Wer gerade dran ist, sitzt vorne */
-const HOT=()=>!S.net&&((S.scr==='chic'&&S.ch&&S.ch.hot)||(S.scr==='bus'&&S.bf&&S.bf.hot));
+const HOT=()=>!S.net&&((S.scr==='lu'&&S.lu&&S.lu.hot)||(S.scr==='chic'&&S.ch&&S.ch.hot)||(S.scr==='bus'&&S.bf&&S.bf.hot));
 function hotM(){
+  if(S.scr==='lu'){const g=S.lu,hum=i=>g.pl[i]&&!g.pl[i].ai;
+    if((g.phase==='decide'||g.phase==='announce')&&hum(g.cur))S.hv=g.cur;
+    return hum(S.hv)?S.hv:Math.max(0,g.pl.findIndex(q=>!q.ai))}
   if(S.scr==='chic'){const g=S.ch,hum=i=>g.pl[i]&&!g.pl[i].ai;
     if((g.stage==='roll'||g.stage==='turnEnd')&&hum(g.cur))S.hv=g.cur;
     return hum(S.hv)?S.hv:Math.max(0,g.pl.findIndex(q=>!q.ai))}
@@ -455,6 +467,11 @@ function aiChoose(){const s=score(G().stacks[0]);choose(s>=20||(s>=17&&Math.rand
 function tick(){
   clearTimeout(timer);
   if(S.net&&!S.net.host)return;
+  const lq=S.lu;
+  if(S.scr==='lu'&&lq){
+    if(lq.phase==='reveal')timer=setTimeout(lNext,lq.fin?3600:4400);
+    else if((lq.phase==='decide'||lq.phase==='announce')&&lq.pl[lq.cur].ai)timer=setTimeout(aiLu,lq.justRolled?ROLLMS+700:1300);
+    return}
   const bq=S.bf;
   if(S.scr==='bus'&&bq){if(bq.wait)timer=setTimeout(bAfter,bq.wait==='durch'?2600:2200);else if(bq.pl.some(q=>q.ai))timer=setTimeout(aiBus,1000);return}
   const c=S.ch;
@@ -508,6 +525,13 @@ function menu(){
     ${S.chot?plEdit()+`<label id="chcl">Computer dazu</label><div class="seg" role="group" aria-labelledby="chcl">${[...Array(Math.max(0,9-S.pls.length)+1).keys()].map(n=>`<button data-act="chc" data-i="${n}" aria-pressed="${Math.min(S.chc??1,9-S.pls.length)===n}">${n}</button>`).join('')}</div><p class="hint">Alle teilen sich ein Handy. Wer dran ist, würfelt.</p>`
     :`<label id="cnl">Computer-Gegner</label><div class="seg" role="group" aria-labelledby="cnl">${[1,2,3,4,5,6,7,8].map(n=>`<button data-act="cn" data-i="${n}" aria-pressed="${(S.cn||3)===n}">${n}</button>`).join('')}</div>`}
     <div class="row" style="justify-content:flex-start;margin-top:auto">${S.ch&&S.ch.stage!=='over'&&!S.net?'<button class="btn" data-act="cresume">Weiterspielen</button><button class="btn alt" data-act="cstart">Neues Spiel</button>':'<button class="btn" data-act="cstart">Spiel starten</button>'}</div></article>
+   <article class="tile"><h2>Luing</h2><p>Lügen mit zwei Würfeln unter dem Becher. Sag immer mehr an als dein Vorgänger, ob es stimmt oder nicht. Wer beim Aufdecken falsch liegt, kriegt einen Bierdeckel, beim Mäxchen zwei.</p>
+    <label id="lhl">Spielart</label><div class="seg" role="group" aria-labelledby="lhl"><button data-act="lhot" data-i="0" aria-pressed="${!S.lhot}">Gegen Computer</button><button data-act="lhot" data-i="1" aria-pressed="${!!S.lhot}">Auf einem Gerät</button></div>
+    ${S.lhot?plEdit()+`<label id="lccl">Computer dazu</label><div class="seg" role="group" aria-labelledby="lccl">${[...Array(Math.max(0,9-S.pls.length)+1).keys()].map(n=>`<button data-act="lcc" data-i="${n}" aria-pressed="${Math.min(S.lcc??1,9-S.pls.length)===n}">${n}</button>`).join('')}</div><p class="hint">Vor jedem Zug kommt „Gib das Handy an …“, damit keiner die Würfel des anderen sieht.</p>`
+    :`<label id="lcnl">Computer-Gegner</label><div class="seg" role="group" aria-labelledby="lcnl">${[1,2,3,4,5,6,7,8].map(n=>`<button data-act="lcn" data-i="${n}" aria-pressed="${(S.lcn||3)===n}">${n}</button>`).join('')}</div>`}
+    ${modeSeg(S.lmode||'sieger','lmode')}
+    ${limSeg(S.llim||3)}
+    <div class="row" style="justify-content:flex-start;margin-top:auto">${S.lu&&S.lu.phase!=='over'&&!S.net?'<button class="btn" data-act="lresume">Weiterspielen</button><button class="btn alt" data-act="lstart">Neues Spiel</button>':'<button class="btn" data-act="lstart">Spiel starten</button>'}</div></article>
    <article class="tile"><h2>Busfahrer</h2><p>Das Trinkspiel mit Raten, Pyramide und Busfahren, auf einem Gerät. Das Handy wird weitergegeben, wenn jemand seine Karten heimlich anschauen muss. Online geht es auch, siehe unten.</p>
     ${plEdit()}
     ${bCfgUI(S.bcfg||S_BCFG,true)}
@@ -528,6 +552,16 @@ function menu(){
    <li><b>Sechser:</b> Zwei Sechser kann man zu einer 1 umdrehen, der andere kommt zurück in den Becher. Oder man lässt sie als 120 liegen. Drei Sechser auf einen Wurf werden zu zwei Einsern, der dritte Würfel kommt in den Becher. Ein einzelner Sechser darf auch stehen bleiben.</li></ul>
    <h3>Ablauf</h3><p>Der Vorleger würfelt bis zu dreimal. Nach jedem Wurf wählt man selbst aus, welche Einser und Sechser liegen bleiben. Alle anderen Würfel kommen zurück in den Becher. Wie oft er gewürfelt hat, so oft dürfen die anderen höchstens würfeln. Sie dürfen aufhören, sobald es ihnen reicht. „Mit ist Shit“: Wer nur gleichzieht, ist selbst tief.</p>
    <h3>Bierfilze</h3><p>Im Topf liegen so viele Bierfilze wie Spieler plus einer. Wer am Ende einer Runde tief ist, nimmt einen und legt die nächste Runde vor. Sind alle verteilt, ist frei, wer keinen hat. Dann wird runtergespielt: Wer hoch ist, legt einen Filz ab. Wer zuletzt noch Filze hat, zahlt die Runde.</p>
+  </details>
+  <details class="rules"><summary>Spielregeln Luing</summary>
+   <p>Ab zwei Spielern, mit zwei Würfeln, Becher und Bierfilzl. Online, gegen Computer oder zu mehreren auf einem Gerät.</p>
+   <h3>Werte</h3><p>Höchster Wurf ist das <b>Mäxchen</b> (2 und 1). Dann die Pasche von 6-6 bis 1-1, dann die Hausnummern, immer die größere Zahl zuerst: 65, 64, 63, 62, 61, 54, 53, 52, 51, 43, 42, 41, 32, 31.</p>
+   <h3>Ablauf</h3><p>Wer dran ist, würfelt, schaut heimlich unter den Becher und sagt einen Wert an. Er muss mehr ansagen als sein Vorgänger und darf dabei lügen. Der Nächste entscheidet:</p>
+   <ul><li><b>Aufdecken:</b> Ist der Wurf niedriger als angesagt, hat der Ansager gelogen und kriegt einen Bierdeckel. Stimmt er oder ist er sogar höher, kriegt der Aufdecker einen.</li>
+   <li><b>Glauben und neu würfeln:</b> Er würfelt, schaut und sagt mehr an.</li>
+   <li><b>Glauben und ungesehen weitergeben:</b> Er schaut nicht nach und muss trotzdem mehr ansagen.</li></ul>
+   <p>Nach dem Mäxchen geht nur noch Mäxchen. Wird beim Mäxchen aufgedeckt, kriegt der Verlierer zwei Bierdeckel. Wer verloren hat, fängt die nächste Runde an.</p>
+   <h3>Bierdeckel</h3><p>Wer die Grenze erreicht (3, 5 oder 7, vorher einstellbar), schwimmt. Beim nächsten Verlieren ist er tot. Je nach Spielmodus geht es weiter, bis nur noch einer lebt, oder das Spiel endet beim ersten Toten, und der zahlt.</p>
   </details>
   <details class="rules"><summary>Spielregeln Busfahrer (Trinkspiel)</summary>
    <p>Online oder auf einem Gerät, 2 bis 9 Leute. Auf einem Gerät wird das Handy in der Pyramide weitergegeben, damit jeder seine Karten heimlich anschauen kann. Gespielt wird mit dem bayerischen Blatt (6 bis Ass). Reicht ein Stapel nicht, kommt ein zweiter dazu. Vorher wählt man <b>Normal</b> oder <b>Spritti</b> (für echte Säufer: alle Schlucke doppelt).</p>
@@ -1684,9 +1718,151 @@ function busNext(){
   busT=setTimeout(busNext,3000);
 }
 
-const NETP='kartenrunde-v1-',MAXP={schnauz:9,gras:4,kopf:4,chic:9,bus:9},GNAME={schnauz:'Schnauz',gras:'Grasobern',kopf:'Schafkopf',chic:'Chic',bus:'Busfahrer'};
-const netState=()=>S.net.game==='schnauz'?S.g:S.net.game==='gras'?S.gg:S.net.game==='chic'?S.ch:S.net.game==='bus'?S.bf:S.sk;
-const netLog=t=>(S.net.game==='schnauz'?log:S.net.game==='gras'?glog:S.net.game==='chic'?clog:S.net.game==='bus'?blog:klog)(t);
+/* ===== Luing (Lügenmäxchen mit Bierdeckeln) ===== */
+const LQ=()=>S.lu,lnm=i=>LQ().pl[i].n;
+const LV=['31','32','41','42','43','51','52','53','54','61','62','63','64','65','11','22','33','44','55','66','21'],LMAX=20;
+const lName=v=>v===LMAX?'Mäxchen':v>=14?`${v-13}er-Pasch`:LV[v];
+const lVal=d=>{const a=Math.max(d[0],d[1]),b=Math.min(d[0],d[1]);return a===2&&b===1?LMAX:a===b?13+a:LV.indexOf(''+a+b)};
+const LP=(()=>{const c=Array(21).fill(0);for(let a=1;a<=6;a++)for(let b=1;b<=6;b++)c[lVal([a,b])]++;const ge=[];let s=0;for(let v=20;v>=0;v--){s+=c[v];ge[v]=s/36}return ge})(); // Wahrscheinlichkeit, mindestens v zu würfeln
+function llog(t){const g=LQ();g.log.unshift(du(t));g.log.length=Math.min(g.log.length,8)}
+const cleanL=o=>({mode:o&&o.mode==='verlierer'?'verlierer':'sieger',lim:o&&[3,5,7].includes(+o.lim)?+o.lim:3});
+function lStart(roster,cfg,hot){
+  S.lu={pl:roster.map(r=>({n:r.n,ai:r.ai,id:r.id,dropped:r.dropped,deckel:0,out:false})),cfg:cleanL(cfg),gid:Math.random().toString(36).slice(2),log:[],rollN:0,tn:0,popN:0};
+  const g=S.lu;if(hot)g.hot=true;S.scr='lu';
+  llog(`Luing: Grenze ${g.cfg.lim} Bierdeckel${g.cfg.mode==='verlierer'?', bis zum ersten Verlierer':''}.`);
+  lRound(Math.random()*g.pl.length|0);render();
+}
+const lAlive=()=>LQ().pl.map((q,i)=>i).filter(i=>!LQ().pl[i].out);
+function lNextAlive(i){const g=LQ(),n=g.pl.length;for(let k=1;k<=n;k++){const j=(i+k)%n;if(!g.pl[j].out)return j}return i}
+function lRound(start){
+  const g=LQ();if(g.pl[start].out)start=lNextAlive(start);
+  Object.assign(g,{phase:'decide',cur:start,ann:null,annBy:null,dice:null,seen:null,hist:[],res:null,justRolled:false});g.tn++;
+  llog(`${lnm(start)} fängt an.`);
+}
+function lPop(k,p){const g=LQ();g.popN++;g.pop={id:g.popN,k,p}}
+function lRoll(p){
+  const g=LQ();if(g.phase!=='decide'||g.cur!==p)return;
+  g.dice=[1+Math.random()*6|0,1+Math.random()*6|0];g.seen=p;g.rollN++;g.phase='announce';g.justRolled=true;fx(g,'wuerfel');
+  render();
+}
+function lPass(p){
+  const g=LQ();if(g.phase!=='decide'||g.cur!==p||g.ann==null)return;
+  g.seen=null;g.phase='announce';g.justRolled=false;g.passed=true;llog(`${lnm(p)} glaubt es und gibt ungesehen weiter.`);render();
+}
+function lAnn(p,v){
+  const g=LQ();if(g.phase!=='announce'||g.cur!==p||!Number.isInteger(v)||v<0||v>LMAX)return;
+  if(g.ann!=null&&!(v>g.ann||(g.ann===LMAX&&v===LMAX)))return;
+  const kind=g.seen===p?'roll':'pass';
+  g.hist.push({p,v,kind});g.ann=v;g.annBy=p;g.justRolled=false;
+  llog(`${lnm(p)} sagt ${lName(v)}${kind==='pass'?' (ungesehen)':''}.`);
+  if(v===LMAX)lPop('maex',p);
+  g.cur=lNextAlive(p);g.phase='decide';g.tn++;render();
+}
+function lReveal(p){
+  const g=LQ();if(g.phase!=='decide'||g.cur!==p||g.ann==null)return;
+  const real=lVal(g.dice),lie=real<g.ann,los=lie?g.annBy:p,n=g.ann===LMAX?2:1;
+  const q=g.pl[los];q.deckel+=n;const lim=g.cfg.lim;
+  let st='';if(q.deckel>lim){q.out=true;st='tot'}else if(q.deckel===lim)st='swim';
+  g.res={real,lie,los,n,st,by:p,annBy:g.annBy,ann:g.ann};g.phase='reveal';g.tn++;fx(g,'karte');
+  llog(`${lnm(p)} deckt auf: ${lName(real)}. ${lie?`${lnm(g.annBy)} hat gelogen`:'Es stimmt'}, ${lnm(los)} kriegt ${n===2?'zwei Bierdeckel':'einen Bierdeckel'}.`);
+  if(st==='swim')llog(`${lnm(los)} schwimmt.`);if(st==='tot')llog(`${lnm(los)} ist tot.`);
+  lPop('res',los);
+  const alive=lAlive();
+  if(st==='tot'&&g.cfg.mode==='verlierer'){g.fin={loser:los}}
+  else if(alive.length<=1){g.fin={winner:alive[0]}}
+  render();
+}
+function lNext(){
+  const g=LQ();if(g.phase!=='reveal')return;
+  if(g.fin){g.phase='over';g.tn++;llog(g.fin.loser!=null?`${lnm(g.fin.loser)} hat verloren und zahlt!`:`${lnm(g.fin.winner)} gewinnt!`);return render()}
+  lRound(g.res.los);render();
+}
+function aiLu(){
+  const g=LQ(),p=g.cur;if(!g.pl[p]||!g.pl[p].ai)return;
+  if(g.phase==='decide'){
+    if(g.ann==null)return lRoll(p);
+    const pt=LP[g.ann]*(g.hist.length>1?.85:1),ch=Math.min(.95,Math.max(0,(.5-pt)*2.2));
+    if(Math.random()<ch)return lReveal(p);
+    if(g.ann<LMAX&&pt>.6&&Math.random()<.15)return lPass(p);
+    return lRoll(p);
+  }
+  if(g.phase==='announce'){
+    let v;const a=g.ann;
+    if(a===LMAX)v=LMAX;
+    else if(g.seen===p){const t=lVal(g.dice);v=(a==null||t>a)?(Math.random()<.85?t:Math.min(LMAX,t+1)):Math.min(LMAX,a+1+(Math.random()<.3?1:0))}
+    else v=Math.min(LMAX,a+1);
+    if(a!=null&&v<=a)v=Math.min(LMAX,a+1);
+    return lAnn(p,v);
+  }
+}
+const lHumans=()=>LQ().pl.filter(q=>!q.ai).length;
+const lLocked=()=>{const g=LQ();return g.hot&&lHumans()>1&&(g.phase==='decide'||g.phase==='announce')&&!g.pl[g.cur].ai&&S.luUnl!==g.gid+':'+g.tn};
+function luCoaster(g,show,dice,rk,cls){
+  const st=animStyle(rk),run=!!st,seed=g.rollN*7+3,rnd=k=>{const x=Math.sin(seed*91.7+k*13.3)*43758.5;return x-Math.floor(x)};
+  const dz=show&&dice?dice.map((v,k)=>`<div class="dpos${run?' dpop':''}" style="left:${(k?62:38)+(rnd(k)-.5)*10}%;top:${(k?56:44)+(rnd(k+3)-.5)*12}%;--r:${(rnd(k+7)-.5)*70}deg;${st||''}">${die(v)}</div>`).join(''):'';
+  return `<div class="cwrap lwrap ${cls||''}"><div class="coaster${run&&show?' cin':''}" style="${show&&st||''}"><img src="bilder/bierfilzl.webp" alt="" draggable="false">${dz}</div>
+    ${run&&show?`<div class="cupanim" style="${st}">${CUPSVG(true,true)}</div>`:''}
+    ${!show&&dice?`<div class="cupcover${run?' lshake':''}" style="${st||''}">${CUPSVG(false,false)}</div>`:''}
+    ${!dice||(show&&!run)?`<div class="cupidle">${CUPSVG(false,false)}</div>`:''}</div>`;
+}
+function luScr(){
+  const g=LQ(),M=M_(),H=HOT(),lock=lLocked(),me=g.pl[M],cp=g.cur,mine=cp===M&&!lock&&(g.phase==='decide'||g.phase==='announce');
+  const top=topBar('Luing',`Grenze ${g.cfg.lim}${g.cfg.mode==='verlierer'?' · bis zum Verlierer':''}`);
+  const tags=i=>{const q=g.pl[i];return `${q.out?'<span class="tag">tot</span>':q.deckel===g.cfg.lim?'<span class="tag lswim">schwimmt</span>':''}`};
+  const st=i=>{const h=[...g.hist].reverse().find(x=>x.p===i);if(g.phase==='reveal'&&g.res.los===i)return `<b style="color:var(--red)">+${g.res.n} Bierdeckel</b>`;if(g.phase==='over'&&g.fin&&(g.fin.loser===i))return '<b style="color:var(--red)">Zahlt!</b>';if(g.phase==='over'&&g.fin&&g.fin.winner===i)return '<b style="color:var(--gold)">Gewinnt!</b>';
+    if((g.phase==='decide'||g.phase==='announce')&&cp===i)return g.phase==='decide'?'ist dran':'schaut …';return h?`sagt ${esc(lName(h.v))}`:''};
+  const box=i=>{const q=g.pl[i];return `<div class="opp badge${cp===i&&g.phase!=='reveal'&&g.phase!=='over'?' on':''}${q.out?' out':''}">${bub(q.n)}<div><b>${esc(q.n)}</b>${tags(i)}</div><div class="coins">${filzRow(q.deckel)}</div><div class="st">${st(i)}</div></div>`};
+  const opps=`<div class="opps">${g.pl.map((q,i)=>i).filter(i=>i!==M).map(box).join('')}</div>`;
+  const hist=g.hist.length?`<div class="lhist">${g.hist.slice(-4).map(h=>`<span><b>${esc(lnm(h.p))}:</b> ${esc(lName(h.v))}${h.kind==='pass'?' <i>ungesehen</i>':''}</span>`).join('')}</div>`:'';
+  const rk=g.dice?g.gid+'-l'+g.rollN:null,canSee=g.phase==='reveal'||(g.phase==='announce'&&g.seen===M&&cp===M&&!lock);
+  const rkUse=g.phase==='announce'&&g.justRolled?rk:null;
+  let center='';
+  if(g.phase==='over'){
+    const F=g.fin,rank=g.pl.map((q,i)=>i).sort((a,b)=>g.pl[a].deckel-g.pl[b].deckel);
+    center=`<div class="banner"><h2>${F.loser!=null?du(isMe(F.loser)?'Du zahlst!':esc(lnm(F.loser))+' zahlt!'):du(isMe(F.winner)?'Du gewinnst!':esc(lnm(F.winner))+' gewinnt!')}</h2><table class="calc">${rank.map(i=>`<tr><td>${esc(lnm(i))}</td><td>${g.pl[i].out?'tot':g.pl[i].deckel+' Bierdeckel'}</td></tr>`).join('')}</table>${isHost()||H?'<div class="row" style="margin-top:10px"><button class="btn" data-act="lagain">Neues Spiel</button></div>':waitHost()}</div>`;
+  }else if(g.phase==='reveal'){
+    const R=g.res;
+    center=`<p class="msg">${esc(isMe(R.by)?'Du deckst':lnm(R.by)+' deckt')} auf: <b>${esc(lName(R.real))}</b></p>${luCoaster(g,true,g.dice,null)}
+      <p class="msg ${R.lie?'lbad':'lok'}">${R.lie?`Gelogen! ${esc(lnm(R.annBy))} hat ${esc(lName(R.ann))} gesagt.`:`Stimmt! ${esc(lName(R.ann))} war angesagt.`}</p>
+      <p class="sub">${esc(isMe(R.los)?'Du kriegst':lnm(R.los)+' kriegt')} ${R.n===2?'zwei Bierdeckel (Mäxchen zählt doppelt)':'einen Bierdeckel'}.</p>
+      ${isHost()||H?'<div class="row"><button class="btn alt" data-act="ln">Weiter</button></div>':''}`;
+  }else{
+    const who=esc(lnm(cp)),A=g.ann;
+    let msg='',ctl='';
+    if(lock){msg=`<p class="msg">Gib das Handy an <b>${who}</b>.</p><p class="sub">Die anderen schauen bitte weg.</p>`;ctl=`<div class="row"><button class="btn" data-act="lunl">Ich bin ${who}</button></div>`}
+    else if(g.phase==='decide'){
+      msg=A==null?`<p class="msg">${mine?(H?who+', du':'Du')+' fängst an.':who+' fängt an.'}</p>`:`<p class="msg">${esc(lnm(g.annBy))} sagt <b>${esc(lName(A))}</b>.</p>`;
+      if(mine)ctl=A==null?'<div class="row"><button class="btn" data-act="lr">Würfeln</button></div>'
+        :`<p class="sub">${H?who+', glaubst':'Glaubst'} du das?</p><div class="row lopts"><button class="btn" data-act="lx">Aufdecken!</button><button class="btn alt" data-act="lr">Glauben, neu würfeln</button><button class="btn alt" data-act="lp">Glauben, ungesehen weiter</button></div><p class="hint">Danach musst du ${A===LMAX?'wieder Mäxchen':'mehr als '+esc(lName(A))} ansagen.</p>`;
+      else msg+=`<p class="sub">${who} überlegt …</p>`;
+    }else{
+      const runSt=rkUse&&canSee?animStyle(rkUse):null;
+      if(mine&&runSt){const el=performance.now()-ANIM[rkUse];clearTimeout(S.luAT);S.luAT=setTimeout(()=>{if(S.scr==='lu')render()},Math.max(50,ROLLMS-el+60));msg=`<p class="msg">${H?who+' würfelt':'Du würfelst'} …</p>`}
+      else if(mine){
+        const opts=[...Array(LMAX+1).keys()].filter(v=>A==null||v>A||(A===LMAX&&v===LMAX)),real=g.seen===M?lVal(g.dice):null;
+        msg=`<p class="msg">${real!=null?`${H?who+', du':'Du'} hast <b>${esc(lName(real))}</b>.`:'Du hast die Würfel nicht gesehen.'} Was sagst du an?</p>`;
+        ctl=`<div class="lann">${opts.map(v=>`<button class="btn${v===real?'':' alt'}${v===LMAX?' lmax':''}" data-act="la" data-i="${v}">${esc(lName(v))}</button>`).join('')}</div>${A!=null?`<p class="hint">Mehr als ${esc(lName(A))}${A===LMAX?' geht nicht, also wieder Mäxchen':''}. Lügen ist erlaubt.</p>`:'<p class="hint">Lügen ist erlaubt.</p>'}`;
+      }else msg=`<p class="msg">${g.seen===cp?who+' schaut unter den Becher …':who+' gibt ungesehen weiter …'}</p>`;
+    }
+    center=msg+luCoaster(g,canSee,g.dice,rkUse)+hist+ctl;
+  }
+  const meBox=me?`<div class="me${cp===M&&!lock&&g.phase!=='reveal'&&g.phase!=='over'?' on':''}${me.out?' out':''}">${bub(me.n)}<div><b>${esc(me.n)}</b>${tags(M)}</div><div class="coins" style="justify-content:center">${filzRow(me.deckel)}</div><div class="st">${me.out?'Du bist tot.':me.deckel?`${me.deckel} von ${g.cfg.lim} Bierdeckeln`:'Noch kein Bierdeckel'}</div></div>`:'';
+  return top+opps+`<div class="mid lmid">${center}</div>`+meBox+`<ul class="log" aria-live="polite">${g.log.map(t=>`<li>${esc(t)}</li>`).join('')}</ul>`;
+}
+let luSeen='';
+function luToast(){
+  const g=S.lu;if(S.scr!=='lu'||!g||!g.pop)return;
+  const key=g.gid+':'+g.pop.id;if(key===luSeen)return;luSeen=key;
+  const P=g.pop;
+  if(P.k==='maex'){setTimeout(()=>toast('Mäxchen!','info',du(isMe(P.p)?'Du sagst Mäxchen an.':lnm(P.p)+' sagt Mäxchen an.')),200);return}
+  const R=g.res;if(!R)return;const me=isMe(R.los),nm=lnm(R.los);
+  const sub=`${lName(R.real)}. ${me?'Du kriegst':nm+' kriegt'} ${R.n===2?'zwei Bierdeckel (Mäxchen!)':'einen Bierdeckel'}.${R.st==='swim'?' '+(me?'Du schwimmst!':nm+' schwimmt!'):R.st==='tot'?' '+(me?'Du bist tot!':nm+' ist tot!'):''}`;
+  setTimeout(()=>toast(R.lie?'Gelogen!':'Stimmt!',me?'lose':'info',sub),200);
+}
+
+const NETP='kartenrunde-v1-',MAXP={schnauz:9,gras:4,kopf:4,chic:9,bus:9,luing:9},GNAME={schnauz:'Schnauz',gras:'Grasobern',kopf:'Schafkopf',chic:'Chic',bus:'Busfahrer',luing:'Luing'};
+const netState=()=>S.net.game==='schnauz'?S.g:S.net.game==='gras'?S.gg:S.net.game==='chic'?S.ch:S.net.game==='bus'?S.bf:S.net.game==='luing'?S.lu:S.sk;
+const netLog=t=>(S.net.game==='schnauz'?log:S.net.game==='gras'?glog:S.net.game==='chic'?clog:S.net.game==='bus'?blog:S.net.game==='luing'?llog:klog)(t);
 let peer=null,conns=[],hostConn=null,wake=null,joinTimer=null,p2pTimer=null,lastHost=0;
 setInterval(()=>{
   if(!S.net)return;
@@ -1849,7 +2025,7 @@ function hostTable(game){
   if(!netOk()){S.netErr='Das Online-Spiel funktioniert nur auf der Website-Version der Kartenrunde.';render();return}
   closeNet();
   const CA='abcdefghjkmnpqrstuvwxyz23456789',code=[...crypto.getRandomValues(new Uint8Array(6))].map(x=>CA[x%CA.length]).join('');
-  S.net={host:true,code,game,seat:0,hostName:n,myName:n,smode:S.smode||'sieger',skc:{...kcfg()},bcfg:cleanB(S.bcfg||S_BCFG),lobby:[{n,id:'host'}],ai:game==='schnauz'||game==='chic'?1:game==='bus'?0:3,status:'opening',started:false};
+  S.net={host:true,code,game,seat:0,hostName:n,myName:n,smode:S.smode||'sieger',skc:{...kcfg()},bcfg:cleanB(S.bcfg||S_BCFG),lobby:[{n,id:'host'}],lim:cleanL({lim:S.llim}).lim,ai:game==='schnauz'||game==='chic'||game==='luing'?1:game==='bus'?0:3,status:'opening',started:false};
   S.scr='lobby';render();
   S.net.voices={[n]:myVoices()};
   relayHost();if(!noP2P)hostPeer();
@@ -1943,9 +2119,9 @@ function hostDrop(c){
   netLog(`${pl[i].n} ist nicht mehr verbunden. Der Computer spielt für ${pl[i].n} weiter.`);
   render();
 }
-function fitAi(){const n=S.net;if(n.game==='bus'){n.ai=0;return}if(n.game!=='schnauz'&&n.game!=='chic')n.ai=4-n.lobby.length;else n.ai=Math.max(n.lobby.length<2?1:0,Math.min(n.ai,9-n.lobby.length))}
+function fitAi(){const n=S.net;if(n.game==='bus'){n.ai=0;return}if(n.game!=='schnauz'&&n.game!=='chic'&&n.game!=='luing')n.ai=4-n.lobby.length;else n.ai=Math.max(n.lobby.length<2?1:0,Math.min(n.ai,9-n.lobby.length))}
 function sendLobby(){
-  const m={t:'lobby',game:S.net.game,hostName:S.net.hostName,players:S.net.lobby.map(p=>p.n),ai:S.net.ai,smode:S.net.smode||'sieger',skc:S.net.skc,bcfg:S.net.bcfg};
+  const m={t:'lobby',game:S.net.game,hostName:S.net.hostName,players:S.net.lobby.map(p=>p.n),ai:S.net.ai,smode:S.net.smode||'sieger',skc:S.net.skc,bcfg:S.net.bcfg,lim:S.net.lim};
   for(const c of conns)try{const me=S.net.lobby.find(p=>p.id===c.peer);c.send({...m,you:me&&me.n})}catch(e){}
 }
 function hostStart(){
@@ -1955,7 +2131,7 @@ function hostStart(){
   const roster=humans.concat(free.slice(0,n.ai).map(a=>({n:a,ai:true})));
   if(roster.length<2)return;
   n.started=true;n.roster=roster;keepAwake();
-  if(n.game==='schnauz')newGame(roster);else if(n.game==='kopf')kStart(roster,n.skc);else if(n.game==='chic')cStart(roster);else if(n.game==='bus')bStart(roster,n.bcfg);else gStart(roster);
+  if(n.game==='schnauz')newGame(roster);else if(n.game==='kopf')kStart(roster,n.skc);else if(n.game==='chic')cStart(roster);else if(n.game==='bus')bStart(roster,n.bcfg);else if(n.game==='luing'){S.hv=null;lStart(roster,{mode:n.smode,lim:n.lim})}else gStart(roster);
 }
 function viewFor(seat){
   const sch=S.net.game==='schnauz',g=JSON.parse(JSON.stringify(netState())),hide=a=>a.map(()=>-1);
@@ -1966,6 +2142,8 @@ function viewFor(seat){
     g.kv={k:kCanK(seat),r:kCanRe(seat)};
     if(g.phase==='bid'){if(g.at===seat)g.kopts=kOptions(seat);if(g.best&&g.best.p!==seat&&g.best.t!=='hochzeit')g.best={p:g.best.p,t:'?'}}
   }else if(S.net.game==='chic'){/* Würfel sieht jeder */
+  }else if(S.net.game==='luing'){
+    if(!(g.phase==='reveal'||g.phase==='over'||(g.phase==='announce'&&g.seen===seat)))g.dice=g.dice?[0,0]:null;
   }else if(S.net.game==='bus'){
     g.deck=g.deck.length;g.disc=g.disc.length;if(g.pend)g.pend.c=-1;
     if(g.pyr)g.pyr=g.pyr.map((c,k)=>k<g.open?c:-1);
@@ -2029,10 +2207,10 @@ function clientMsg(d){
   if(d.t==='ping'){try{hostConn.send({t:'pong'})}catch(e){}return}
   clearTimeout(joinTimer);
   if((d.t==='lobby'||d.t==='view')&&!S.net.voicesSent){S.net.voicesSent=true;setTimeout(sendMyVoices,50)}
-  if(d.t==='lobby'){if(d.you)S.net.myName=String(d.you);Object.assign(S.net,{status:'lobby',game:d.game,hostName:String(d.hostName||''),lobby:(d.players||[]).map(String),ai:d.ai|0,smode:d.smode==='verlierer'?'verlierer':'sieger',skc:cleanK(d.skc),bcfg:cleanB(d.bcfg)});S.scr='lobby';render()}
+  if(d.t==='lobby'){if(d.you)S.net.myName=String(d.you);Object.assign(S.net,{status:'lobby',game:d.game,hostName:String(d.hostName||''),lobby:(d.players||[]).map(String),ai:d.ai|0,smode:d.smode==='verlierer'?'verlierer':'sieger',skc:cleanK(d.skc),bcfg:cleanB(d.bcfg),lim:cleanL(d).lim});S.scr='lobby';render()}
   else if(d.t==='view'){
     Object.assign(S.net,{status:'game',started:true,seat:d.seat|0,game:d.game,hostName:String(d.hostName||'')});
-    if(d.game==='schnauz'){S.g=d.v;S.scr='game'}else if(d.game==='chic'){S.ch=d.v;S.scr='chic'}else if(d.game==='bus'){S.bf=d.v;S.scr='bus'}else if(d.game==='kopf'){S.sk=d.v;S.scr='kopf'}else{S.gg=d.v;S.scr='gras'}
+    if(d.game==='schnauz'){S.g=d.v;S.scr='game'}else if(d.game==='chic'){S.ch=d.v;S.scr='chic'}else if(d.game==='bus'){S.bf=d.v;S.scr='bus'}else if(d.game==='luing'){S.lu=d.v;S.scr='lu'}else if(d.game==='kopf'){S.sk=d.v;S.scr='kopf'}else{S.gg=d.v;S.scr='gras'}
     keepAwake();render();
   }
   else if(d.t==='chat'){addChat(String(d.n||'').slice(0,20),cleanText(d.x),!!d.q,Number.isInteger(d.qi)?d.qi:null)}
@@ -2115,7 +2293,7 @@ function speak(x){
 function fx(g,k){g.sfxN=(g.sfxN||0)+1;g.sfx=(g.sfx||[]).concat({i:g.sfxN,k}).slice(-6)}
 let fxSeen={gid:null,n:0};
 function playFx(){
-  const g=S.scr==='game'?S.g:S.scr==='gras'?S.gg:S.scr==='kopf'?S.sk:S.scr==='chic'?S.ch:S.scr==='bus'?S.bf:null;
+  const g=S.scr==='game'?S.g:S.scr==='gras'?S.gg:S.scr==='kopf'?S.sk:S.scr==='chic'?S.ch:S.scr==='bus'?S.bf:S.scr==='lu'?S.lu:null;
   if(!g||!g.sfx)return;
   if(fxSeen.gid!==g.gid)fxSeen={gid:g.gid,n:(g.sfxN||0)<=2?0:g.sfxN};
   let d=0;
@@ -2337,7 +2515,7 @@ function onlineTile(){
     <label for="nm2">Dein Name</label><input id="nm2" class="nmin${S.nameErr?' bad':''}" maxlength="16" value="${esc(S.name==='Du'?'':S.name)}" placeholder="z. B. Toni" autocomplete="off">
     ${S.nameErr?'<p class="err" role="alert">Gib zuerst oben deinen Namen ein, damit die anderen wissen, wer du bist. Dann tipp noch mal auf „Tisch eröffnen“.</p>':''}
     ${S.netErr?`<p class="err">${esc(S.netErr)}</p>`:''}
-    <div class="row" style="justify-content:flex-start"><button class="btn" data-act="host" data-i="0">Schnauz-Tisch eröffnen</button><button class="btn" data-act="host" data-i="1">Grasobern-Tisch eröffnen</button><button class="btn" data-act="host" data-i="2">Schafkopf-Tisch eröffnen</button><button class="btn" data-act="host" data-i="3">Chic-Tisch eröffnen</button><button class="btn" data-act="host" data-i="4">Busfahrer-Tisch eröffnen</button></div><p class="sub" style="text-align:left">Busfahrer gibt es nur online, ohne Computer-Spieler.</p>
+    <div class="row" style="justify-content:flex-start"><button class="btn" data-act="host" data-i="0">Schnauz-Tisch eröffnen</button><button class="btn" data-act="host" data-i="1">Grasobern-Tisch eröffnen</button><button class="btn" data-act="host" data-i="2">Schafkopf-Tisch eröffnen</button><button class="btn" data-act="host" data-i="3">Chic-Tisch eröffnen</button><button class="btn" data-act="host" data-i="4">Busfahrer-Tisch eröffnen</button><button class="btn" data-act="host" data-i="5">Luing-Tisch eröffnen</button></div><p class="sub" style="text-align:left">Busfahrer gibt es nur online, ohne Computer-Spieler.</p>
     <h3 style="margin-top:18px">Einem Tisch beitreten</h3>
     <label for="cd">Tisch-Code vom Gastgeber</label>
     <div class="row" style="justify-content:flex-start;flex-wrap:nowrap"><input id="cd" class="cdin" maxlength="8" value="${esc(S.codeIn||'')}" placeholder="z. B. K7MP4R" autocomplete="off" autocapitalize="characters" spellcheck="false"><button class="btn" data-act="joincode">Beitreten</button></div>
@@ -2359,6 +2537,7 @@ function bCfgUI(c,edit){
   return seg('mode',[['normal','Normal'],['spritti','Spritti']],'Spielmodus')+(c.mode==='spritti'?'<p class="hint">Spritti ist für echte Säufer: Alle Schlucke zählen doppelt.</p>':'')
     ;
 }
+function limSeg(cur){cur=cur||3;return `<label id="llimL">Bierdeckel bis zum Schwimmen</label><div class="seg" role="group" aria-labelledby="llimL">${[3,5,7].map(k=>`<button data-act="llim" data-i="${k}" aria-pressed="${cur===k}">${k}</button>`).join('')}</div><p class="sub" style="margin:0">Mit ${cur} Bierdeckeln schwimmt man, beim nächsten Verlieren ist man tot.</p>`}
 function lobby(){
   const n=S.net;if(!n){S.scr='menu';return menu()}
   const g=GNAME[n.game]||'Karten';
@@ -2369,8 +2548,8 @@ function lobby(){
   }else if(n.host){
     const players=n.lobby.map((p,i)=>`<li>${esc(p.n)}${i===0?' <span class="tag">Gastgeber</span>':''}</li>`).join('');
     const max=9-n.lobby.length,minAi=n.lobby.length<2?1:0;
-    const aiCtl=n.game==='schnauz'||n.game==='chic'
-      ?(n.game==='schnauz'?modeSeg(n.smode||'sieger','nmode'):'')+`<label id="al">Computer-Spieler dazu</label><div class="seg" role="group" aria-labelledby="al">${[...Array(max+1).keys()].filter(k=>k>=minAi).map(k=>`<button data-act="ai" data-i="${k}" aria-pressed="${n.ai===k}">${k}</button>`).join('')}</div>`
+    const aiCtl=n.game==='schnauz'||n.game==='chic'||n.game==='luing'
+      ?(n.game==='schnauz'||n.game==='luing'?modeSeg(n.smode||'sieger','nmode'):'')+(n.game==='luing'?limSeg(n.lim):'')+`<label id="al">Computer-Spieler dazu</label><div class="seg" role="group" aria-labelledby="al">${[...Array(max+1).keys()].filter(k=>k>=minAi).map(k=>`<button data-act="ai" data-i="${k}" aria-pressed="${n.ai===k}">${k}</button>`).join('')}</div>`
       :n.game==='bus'?bCfgUI(n.bcfg,true):(n.game==='kopf'?kCfgUI(n.skc,true):'')+`<p class="sub">${n.ai?`Freie Plätze: ${n.ai}. Die übernimmt der Computer.`:'Der Tisch ist voll.'}</p>`;
     body=n.status==='opening'?`<p class="msg">Tisch wird eröffnet …</p>${n.sig==='retry'&&!n.relayOk?'<p class="sub">Der Vermittlungsdienst antwortet gerade nicht. Ich versuche es weiter …</p>':''}`:(n.sig==='retry'&&!n.relayOk?'<p class="err" role="status">Verbindung zum Vermittlungsdienst unterbrochen. Verbinde neu … Neue Mitspieler können erst danach beitreten.</p>':'')+`
       <p>Schick diesen Link an deine Freunde:</p>
@@ -2386,16 +2565,16 @@ function lobby(){
     body=n.status==='connecting'?'<p class="msg">Verbinde mit dem Tisch …</p>':`
       <h3>Am Tisch</h3><ul class="plist">${n.lobby.map((p,i)=>`<li>${esc(p)}${i===0?' <span class="tag">Gastgeber</span>':''}</li>`).join('')}</ul>
       ${n.game==='kopf'&&n.skc?kCfgUI(n.skc,false):''}${n.game==='bus'&&n.bcfg?bCfgUI(n.bcfg,false):''}
-      ${n.game==='schnauz'?`<p class="sub" style="text-align:left">Spielmodus: <b>${SMODE[n.smode||'sieger']}</b>. ${SMODE_TXT[n.smode||'sieger']}</p>`:''}
+      ${n.game==='schnauz'||n.game==='luing'?`<p class="sub" style="text-align:left">Spielmodus: <b>${SMODE[n.smode||'sieger']}</b>. ${SMODE_TXT[n.smode||'sieger']}</p>`:''}${n.game==='luing'?`<p class="sub" style="text-align:left">Grenze: <b>${n.lim||3} Bierdeckel</b>. Mit ${n.lim||3} schwimmt man, beim nächsten Verlieren ist man tot.</p>`:''}
       <p class="msg">Warte, bis ${esc(n.hostName||'der Gastgeber')} das Spiel startet …</p>
       <div class="row" style="justify-content:flex-start"><button class="btn alt" data-act="leave">Tisch verlassen</button></div>`;
   }
   return `<div class="top"><span></span><h1>${g} online</h1>${gearBtn}</div><section class="tile lobby">${body}</section>`;
 }
 function render(){
-  const v=S.scr==='menu'?menu():S.scr==='chic'&&S.ch?chicScr():S.scr==='bus'&&S.bf?busScr():S.scr==='kopf'&&S.sk?kopf():S.scr==='gras'?gras():S.scr==='game'?game():S.scr==='lobby'?lobby():S.scr==='join'?joinScreen():menu();
+  const v=S.scr==='menu'?menu():S.scr==='chic'&&S.ch?chicScr():S.scr==='bus'&&S.bf?busScr():S.scr==='lu'&&S.lu?luScr():S.scr==='kopf'&&S.sk?kopf():S.scr==='gras'?gras():S.scr==='game'?game():S.scr==='lobby'?lobby():S.scr==='join'?joinScreen():menu();
   document.getElementById('app').innerHTML=v;
-  renderChat();checkToast();chicToast();busToast();playFx();tick();broadcast();
+  renderChat();checkToast();chicToast();busToast();luToast();playFx();tick();broadcast();
 }
 
 /* Eingaben */
@@ -2433,6 +2612,15 @@ function apply(s,a,i){
     else if(a==='cc'&&my)cConv();
     else if(a==='ch'&&my&&[0,1,2].includes(i))cHold(i);
     else if(a==='cagain'&&host&&c.stage==='over'){const h=c.hot;cStart(S.net?rosterOf(c.pl):c.pl.map(q=>({n:q.n,ai:q.ai})));if(h){S.ch.hot=true;render()}}
+  }else if(S.scr==='lu'&&S.lu){
+    const L=S.lu;
+    if(L.pl[s]&&L.pl[s].ai&&!S.net)return;
+    if(a==='lr')lRoll(s);
+    else if(a==='lp')lPass(s);
+    else if(a==='lx')lReveal(s);
+    else if(a==='la')lAnn(s,i);
+    else if(a==='ln'&&host)lNext();
+    else if(a==='lagain'&&host&&L.phase==='over'){const h=L.hot;S.hv=null;lStart(S.net?rosterOf(L.pl):L.pl.map(q=>({n:q.n,ai:q.ai})),L.cfg,h)}
   }else if(S.scr==='bus'&&S.bf){
     const b=S.bf;
     if(a==='bg')bGuess(s,i);
@@ -2463,6 +2651,16 @@ document.addEventListener('click',async e=>{
   else if(a==='gstart'&&!S.net)gStart();
   else if(a==='cn'){S.cn=i;render()}
   else if(a==='cstart'&&!S.net){if(S.chot){const hum=S.pls.map(n=>({n,ai:false})),k=Math.min(S.chc??1,9-hum.length),free=AIN.filter(x=>!S.pls.some(n=>n.toLowerCase()===x.toLowerCase()));if(hum.length+k<2){S.pErr='Leg mindestens zwei Spieler an oder nimm Computer dazu.';render();return}S.pErr='';S.hv=null;cStart(hum.concat(free.slice(0,k).map(n=>({n,ai:true}))));S.ch.hot=true;render()}else cStart()}
+  else if(a==='lstart'&&!S.net){const cfg={mode:S.lmode||'sieger',lim:S.llim||3};S.hv=null;S.luUnl=null;
+    if(S.lhot){const hum=S.pls.map(n=>({n,ai:false})),k=Math.min(S.lcc??1,9-hum.length),free=AIN.filter(x=>!S.pls.some(n=>n.toLowerCase()===x.toLowerCase()));if(hum.length+k<2){S.pErr='Leg mindestens zwei Spieler an oder nimm Computer dazu.';render();return}S.pErr='';lStart(hum.concat(free.slice(0,k).map(n=>({n,ai:true}))),cfg,true)}
+    else lStart(localRoster(S.lcn||3),cfg)}
+  else if(a==='lresume'){S.scr='lu';render()}
+  else if(a==='lhot'){S.lhot=!!i;S.pErr='';render()}
+  else if(a==='lcn'){S.lcn=i;render()}
+  else if(a==='lcc'){S.lcc=i;render()}
+  else if(a==='lmode'){S.lmode=b.dataset.m==='verlierer'?'verlierer':'sieger';render()}
+  else if(a==='llim'){if(S.net&&S.net.host&&!S.net.started){S.net.lim=cleanL({lim:i}).lim;S.llim=S.net.lim;sendLobby()}else S.llim=cleanL({lim:i}).lim;render()}
+  else if(a==='lunl'&&S.lu){S.luUnl=S.lu.gid+':'+S.lu.tn;render()}
   else if(a==='chot'){S.chot=!!i;S.pErr='';render()}
   else if(a==='chc'){S.chc=i;render()}
   else if(a==='padd'){const inp=b.parentElement.querySelector('.pnew'),n=(inp&&inp.value||'').replace(/\s+/g,' ').trim().slice(0,16);S.pnew='';
@@ -2491,11 +2689,11 @@ document.addEventListener('click',async e=>{
   else if(a==='menu'){S.scr='menu';render()}
   else if(a==='h'&&myTurn())pick('h',i);
   else if(a==='t'&&myTurn())pick('t',i);
-  else if(a==='host'){S.netErr='';hostTable(['schnauz','gras','kopf','chic','bus'][i]||'schnauz')}
+  else if(a==='host'){S.netErr='';hostTable(['schnauz','gras','kopf','chic','bus','luing'][i]||'schnauz')}
   else if(a==='join'){S.netErr='';joinTable()}
   else if(a==='joincode'){const c=(S.codeIn||'').toLowerCase().replace(/[^a-z0-9]/g,'');S.netErr='';if(c.length!==6){S.codeErr=true;render();return}S.codeErr=false;S.joinCode=c;joinTable()}
   else if(a==='rejoin')joinTable();
-  else if(a==='leave'){const wasGame=S.net&&S.net.started;closeNet();if(wasGame){S.g=null;S.gg=null;S.sk=null;S.ch=null;S.bf=null}S.scr='menu';render()}
+  else if(a==='leave'){const wasGame=S.net&&S.net.started;closeNet();if(wasGame){S.g=null;S.gg=null;S.sk=null;S.ch=null;S.bf=null;S.lu=null}S.scr='menu';render()}
   else if(a==='bcfg'&&!S.net){const c=cleanB(S.bcfg||S_BCFG),k=b.dataset.k;if(k==='mode')c[k]=b.dataset.v;S.bcfg=cleanB(c);try{localStorage.setItem('kr-bus',JSON.stringify(S.bcfg))}catch(e){}render()}
   else if(a==='bcfg'&&S.net&&S.net.host&&!S.net.started){const c=S.net.bcfg,k=b.dataset.k,v=b.dataset.v;if(k==='mode')c[k]=v;S.net.bcfg=cleanB(c);S.bcfg={...S.net.bcfg};try{localStorage.setItem('kr-bus',JSON.stringify(S.bcfg))}catch(e){}sendLobby();render()}
   else if(a==='ba'&&S.bAl){const v=+b.dataset.v;S.bAl.a[i]=Math.max(0,(S.bAl.a[i]||0)+v);render()}
