@@ -1674,7 +1674,18 @@ let AC=null,primed=false;
 function ac(){
   if(!AC){const C=window.AudioContext||window.webkitAudioContext;if(!C)return null;try{AC=new C()}catch(e){return null}}
   if(AC.state!=='running'&&AC.state!=='closed')AC.resume().catch(()=>{});
+  loadSamples();
   return AC;
+}
+/* Aufgenommene Geräusche: Karte legen und Karten mischen */
+const SAMPLES={karte:'sounds/karte.mp3',mischen:'sounds/mischen.mp3'},BUF={};let samplesLoading=false;
+function loadSamples(){
+  if(samplesLoading||!AC)return;samplesLoading=true;
+  for(const k in SAMPLES)fetch(SAMPLES[k]).then(r=>r.ok?r.arrayBuffer():Promise.reject()).then(a=>new Promise((ok,no)=>AC.decodeAudioData(a,ok,no))).then(b=>{BUF[k]=b}).catch(()=>{});
+}
+function sample(c,t,k,gain=1,rate=1){
+  const b=BUF[k];if(!b)return false;
+  const s=c.createBufferSource(),g=c.createGain();s.buffer=b;s.playbackRate.value=rate;g.gain.value=gain;s.connect(g);g.connect(c.destination);s.start(Math.max(t,c.currentTime));return true;
 }
 /* Handys (vor allem iPhone) geben Ton nur nach einem echten Antippen frei – und das zählt erst beim Loslassen
    (touchend/pointerup/click), nicht bei pointerdown. Ton, der später von Mitspielern kommt, braucht diese Freigabe. */
@@ -1704,9 +1715,10 @@ function thump(c,t,freq,gain,dur){
   o.connect(g);g.connect(c.destination);o.start(t);o.stop(t+dur+.02);
 }
 const SFX={
-  karte(c,t){noise(c,t,.09,2600,.8,.9);noise(c,t+.004,.05,900,1,.45);thump(c,t,150,.22,.07)},
-  karten(c,t){for(let k=0;k<3;k++)SFX.karte(c,t+k*.085+Math.random()*.02)},
+  karte(c,t){if(sample(c,t,'karte',.9,.96+Math.random()*.08))return;noise(c,t,.09,2600,.8,.9);noise(c,t+.004,.05,900,1,.45);thump(c,t,150,.22,.07)},
+  karten(c,t){if(BUF.karte){for(let k=0;k<2;k++)sample(c,t+k*.11,'karte',.7,.9+k*.12);return}for(let k=0;k<3;k++)SFX.karte(c,t+k*.085+Math.random()*.02)},
   mischen(c,t){
+    if(sample(c,t,'mischen',1))return;
     for(let k=0;k<28;k++){const x=k/28;noise(c,t+k*.04+Math.random()*.01,.035,2800+Math.random()*1600,1.2,.3+.35*Math.sin(x*Math.PI))}
     noise(c,t+1.2,.22,1600,.6,.7);noise(c,t+1.45,.08,2400,.8,.6);
   },
@@ -1729,7 +1741,7 @@ function playFx(){
   if(!g||!g.sfx)return;
   if(fxSeen.gid!==g.gid)fxSeen={gid:g.gid,n:(g.sfxN||0)<=2?0:g.sfxN};
   let d=0;
-  for(const e of g.sfx)if(e.i>fxSeen.n){play(e.k,d);d+=e.k==='mischen'?1.6:.12}
+  for(const e of g.sfx)if(e.i>fxSeen.n){play(e.k,d);d+=e.k==='mischen'?1.8:.12}
   fxSeen.n=g.sfxN||0;
 }
 let lastFocus=null;

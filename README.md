@@ -68,6 +68,11 @@ Nach Chicago, mit drei Würfeln und Bierfilzen.
 - Die Aufnahmen liegen nur im Browser, in dem sie eingesprochen wurden. Mit „Aufnahmen sichern“ speichert man sie als Datei, mit „Aufnahmen laden“ holt man sie in einem anderen Browser oder auf einem neuen Handy zurück.
 - Über das Zahnrad (Einstellungen) schaltet jeder auf seinem Gerät den Ton ein oder aus: Mischen, Kartengeräusche, Klopfen und Kurzrufe.
 
+## Geräusche
+
+`sounds/karte.mp3` (Karte legen) und `sounds/mischen.mp3` (Karten mischen) sind eigene Aufnahmen.
+Fehlen sie oder laden sie nicht, erzeugt die App die Geräusche wie bisher selbst.
+
 ## Dateien
 
 - `index.html` – die ganze App (Spiellogik, Darstellung, Online-Teil)
