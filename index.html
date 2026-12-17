@@ -471,8 +471,8 @@ function menu(){
    <h3>Würfelwerte</h3><p>Ein Einser zählt 100, ein Sechser 60, 2 bis 5 ihren Wert. Die Werte werden zusammengezählt, z. B. 1-1-4 = 204. Zeigt keiner der drei Würfel eine 1 oder 6, ist es ein Fisch, das Niedrigste überhaupt.</p>
    <ul><li><b>Chic auf 1:</b> drei Einser auf den ersten Wurf. Der Spieler ist sofort raus, seine Bierfilze kommen aus dem Spiel.</li>
    <li><b>Chic auf 2 oder 3:</b> drei Einser nach 2 oder 3 Würfen zählen 300. Der Spieler muss das Ende der Runde abwarten.</li>
-   <li><b>Sechser:</b> Zwei Sechser kann man zu einer 1 umdrehen, der andere kommt zurück in den Becher. Oder man lässt sie als 120 liegen. Drei Sechser auf einen Wurf werden zu zwei Einsern, der dritte Würfel kommt in den Becher.</li></ul>
-   <h3>Ablauf</h3><p>Der Vorleger würfelt bis zu dreimal. Einser dürfen liegen bleiben, die anderen Würfel kommen zurück in den Becher. Wie oft er gewürfelt hat, so oft dürfen die anderen höchstens würfeln. Sie dürfen aufhören, sobald es ihnen reicht. „Mit ist Shit“: Wer nur gleichzieht, ist selbst tief.</p>
+   <li><b>Sechser:</b> Zwei Sechser kann man zu einer 1 umdrehen, der andere kommt zurück in den Becher. Oder man lässt sie als 120 liegen. Drei Sechser auf einen Wurf werden zu zwei Einsern, der dritte Würfel kommt in den Becher. Ein einzelner Sechser darf auch stehen bleiben.</li></ul>
+   <h3>Ablauf</h3><p>Der Vorleger würfelt bis zu dreimal. Einser und Sechser dürfen liegen bleiben, die anderen Würfel kommen zurück in den Becher. Wie oft er gewürfelt hat, so oft dürfen die anderen höchstens würfeln. Sie dürfen aufhören, sobald es ihnen reicht. „Mit ist Shit“: Wer nur gleichzieht, ist selbst tief.</p>
    <h3>Bierfilze</h3><p>Im Topf liegen so viele Bierfilze wie Spieler plus einer. Wer am Ende einer Runde tief ist, nimmt einen und legt die nächste Runde vor. Sind alle verteilt, ist frei, wer keinen hat. Dann wird runtergespielt: Wer hoch ist, legt einen Filz ab. Wer zuletzt noch Filze hat, zahlt die Runde.</p>
   </details>
   <details class="rules"><summary>Spielregeln Grasobern</summary>
@@ -1191,7 +1191,7 @@ function cHold(i){
   const g=CQ();if(g.t<1||g.lock[i]||g.cup[i])return;
   const v=g.dice[i];
   if(v===1)g.held[i]=!g.held[i];
-  else if(v===6){const s=[0,1,2].filter(j=>!g.lock[j]&&!g.cup[j]&&g.dice[j]===6);if(s.length>=2){const on=!g.held[i],o=s.find(j=>j!==i&&g.held[j]===g.held[i])??s.find(j=>j!==i);g.held[i]=on;g.held[o]=on}}
+  else if(v===6)g.held[i]=!g.held[i]; // Sechser dürfen einzeln stehen bleiben
   render();
 }
 function cChic1(){
@@ -1267,18 +1267,28 @@ function cNext(){
   cRound(g.next);
 }
 /* Computer-Spieler */
+function aiRoll(){
+  const g=CQ();
+  if(g.t>0&&g.held.every(Boolean)){ // alles liegt: einen nicht festen Würfel (lieber keinen Einser) wieder in den Becher
+    const f=[0,1,2].filter(i=>!g.lock[i]),k=f.find(i=>g.dice[i]!==1)??f[0];
+    if(k==null)return cStop();g.held[k]=false;
+  }
+  cRoll();
+}
 function aiChic(){
   const g=CQ();if(g.stage!=='roll')return;
-  if(g.t===0||g.cup.some(Boolean))return cRoll();
+  if(g.t===0||g.cup.some(Boolean))return aiRoll();
   if(cCanConv(g))return cConv();
+  // Einzelnen Sechser stehen lassen, solange noch ein anderer Würfel in den Becher geht
+  for(let i=0;i<3;i++)if(g.dice[i]===6&&!g.lock[i]&&!g.cup[i]&&!g.held[i]&&[0,1,2].some(j=>j!==i&&!g.held[j]))g.held[i]=true;
   const v=cVal(g.dice),A=g.order.length;
   if(g.limit==null){ // Vorleger
     const stop=g.t===1?(v>=100||(v===0&&A>=6&&Math.random()<.25)):g.t===2?v>=255:true;
-    return stop?cStop():cRoll();
+    return stop?cStop():aiRoll();
   }
   const tgt=g.phase==='p1'?g.tief.v:g.hoch.v; // muss überbieten
   if(v>tgt||g.t>=cMax(g))return cStop();
-  cRoll();
+  aiRoll();
 }
 /* Darstellung */
 const PIPS={1:[4],2:[0,8],3:[0,4,8],4:[0,2,6,8],5:[0,2,4,6,8],6:[0,2,3,5,6,8]};
@@ -1325,7 +1335,7 @@ function chicScr(){
     if(mine&&!te){
       const canR=g.t<cMax(g)&&(g.t===0||!g.held.every(Boolean)),canS=g.t>=1&&!g.cup.some(Boolean),need=g.limit==null?'':g.phase==='p1'?`Du musst ${esc(cLab(g.res[g.tief.p]))} von ${esc(cnm(g.tief.p))} überbieten, sonst bist du tief.`:`Überbiete ${esc(cLab(g.res[g.hoch.p]))}, dann darfst du einen Bierfilz ablegen.`;
       ctl=`<div class="${ast?'dpop':''}" style="${ast||''}"><div class="row dicebtns">${canR?`<button class="btn rollb" data-act="cr"><span aria-hidden="true">🎲</span> Würfeln</button>`:''}${canS?`<button class="btn alt" data-act="cs">${g.limit==null?'Stehen lassen und weitergeben':'Stehen lassen'}</button>`:''}${cCanConv(g)?'<button class="btn alt" data-act="cc">Zwei 6er zu einer 1</button>':''}</div>
-      <p class="hint">${g.t?'Einser bleiben liegen. Tipp einen Würfel an, um ihn liegen zu lassen oder wieder in den Becher zu nehmen. Zwei Sechser kannst du als 120 liegen lassen.':''} ${need}</p></div>`;
+      <p class="hint">${g.t?'Einser bleiben liegen. Sechser kannst du auch stehen lassen: Tipp einen Einser oder Sechser an, um ihn liegen zu lassen oder wieder in den Becher zu nehmen.':''} ${need}</p></div>`;
     }
     center=`<p class="msg${te&&ast?' dpop':''}" style="${te&&ast?ast:''}">${du(who)}</p>${coasterHTML(g,M,mine&&!te)}${te?'':now}${ctl}`;
   }
