@@ -55,7 +55,7 @@ Nach Chicago, mit drei Würfeln und Bierfilzen.
 - Einser zählt 100, Sechser 60, 2 bis 5 ihren Wert (z. B. 1-1-4 = 204). Ohne 1 und 6 ist es ein Fisch, das Niedrigste.
 - Chic auf 1 (drei Einser auf den ersten Wurf): sofort raus, die eigenen Bierfilze kommen aus dem Spiel.
   Chic auf 2 oder 3 zählt 300 und muss das Rundenende abwarten.
-- Zwei Sechser: zu einer 1 umdrehen (der andere Würfel kommt in den Becher) oder als 120 liegen lassen. Drei Sechser auf einen Wurf werden zu zwei Einsern.
+- Zwei Sechser: zu einer 1 umdrehen (der andere Würfel kommt in den Becher) oder als 120 liegen lassen. Geht auch mit einem Sechser, der schon vom Wurf davor liegt, solange noch ein Wurf übrig ist. Drei Sechser auf einen Wurf werden zu zwei Einsern.
 - Einser und Sechser darf man nach jedem Wurf selbst auswählen und stehen lassen (auch einen einzelnen Sechser). Angezeigt werden alle Würfe des Zugs und bei jedem Spieler sein Ergebnis.
 - Der Vorleger würfelt bis zu dreimal, die anderen höchstens so oft wie er und dürfen vorher aufhören. „Mit is schid“: Bei Gleichstand gewinnt, wer zuerst dran war (mit Pop-up).
 - Verteilen: Wer tief ist, nimmt einen Bierfilz aus dem Topf (Spieler + 1) und legt vor. Runterspielen: Wer hoch ist, legt einen ab. Wer zuletzt Filze hat, zahlt die Runde.

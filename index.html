@@ -615,7 +615,7 @@ Schnauz:['Schnauz',`   <h3>Karten und Geben</h3><p>36 Karten im bayerischen Blat
 Chic:['Chic',`   <h3>Würfelwerte</h3><p>Ein Einser zählt 100, ein Sechser 60, 2 bis 5 ihren Wert. Die Werte werden zusammengezählt, z. B. 1-1-4 = 204. Zeigt keiner der drei Würfel eine 1 oder 6, ist es ein Fisch, das Niedrigste überhaupt.</p>
    <ul><li><b>Chic auf 1:</b> drei Einser auf den ersten Wurf. Der Spieler ist sofort raus, seine Bierfilze kommen aus dem Spiel.</li>
    <li><b>Chic auf 2 oder 3:</b> drei Einser nach 2 oder 3 Würfen zählen 300. Der Spieler muss das Ende der Runde abwarten.</li>
-   <li><b>Sechser:</b> Zwei Sechser kann man zu einer 1 umdrehen, der andere kommt zurück in den Becher. Oder man lässt sie als 120 liegen. Drei Sechser auf einen Wurf werden zu zwei Einsern, der dritte Würfel kommt in den Becher. Ein einzelner Sechser darf auch stehen bleiben.</li></ul>
+   <li><b>Sechser:</b> Zwei Sechser kann man zu einer 1 umdrehen, der andere kommt zurück in den Becher. Das geht auch mit einem Sechser, der schon vom Wurf davor liegt. Oder man lässt sie als 120 liegen. Drei Sechser auf einen Wurf werden zu zwei Einsern, der dritte Würfel kommt in den Becher. Ein einzelner Sechser darf auch stehen bleiben.</li></ul>
    <h3>Ablauf</h3><p>Der Vorleger würfelt bis zu dreimal. Nach jedem Wurf wählt man selbst aus, welche Einser und Sechser liegen bleiben. Alle anderen Würfel kommen zurück in den Becher. Wie oft er gewürfelt hat, so oft dürfen die anderen höchstens würfeln. Sie dürfen aufhören, sobald es ihnen reicht. „Mit is schid“: Bei Gleichstand gewinnt, wer zuerst dran war. Wer nur gleichzieht, ist also selbst tief.</p>
    <h3>Bierfilze</h3><p>Im Topf liegen so viele Bierfilze wie Spieler plus einer. Wer am Ende einer Runde tief ist, nimmt einen und legt die nächste Runde vor. Sind alle verteilt, ist frei, wer keinen hat. Dann wird runtergespielt: Wer hoch ist, legt einen Filz ab. Wer zuletzt noch Filze hat, zahlt die Runde.</p>
 `],
@@ -1326,11 +1326,13 @@ function cRoll(){
   if(g.dice.every(x=>x===1)||(g.t>=cMax(g)&&!g.cup.some(Boolean))){g.autoStop=true;return cStop()}
   render();
 }
-function cCanConv(g){return g.t>=1&&g.t<cMax(g)&&!g.cup.some(Boolean)&&[0,1,2].filter(i=>!g.lock[i]&&g.dice[i]===6).length>=2}
+// Zwei Sechser zu einer 1: mindestens einer aus diesem Wurf, der zweite darf auch ein schon liegender Sechser sein
+const c6=g=>({n:[0,1,2].filter(i=>!g.lock[i]&&!g.cup[i]&&g.dice[i]===6),o:[0,1,2].filter(i=>g.lock[i]&&g.dice[i]===6)});
+function cCanConv(g){const {n,o}=c6(g);return g.t>=1&&g.t<cMax(g)&&!g.cup.some(Boolean)&&n.length>=1&&n.length+o.length>=2}
 function cConv(){
   const g=CQ();if(!cCanConv(g))return;
-  const s=[0,1,2].filter(i=>!g.lock[i]&&g.dice[i]===6);
-  g.dice[s[0]]=1;g.held[s[0]]=true;g.lock[s[0]]=true;g.dice[s[1]]=0;g.held[s[1]]=false;g.cup[s[1]]=true;
+  const {n,o}=c6(g),a=n[0],b=n.length>=2?n[1]:o[0];
+  g.dice[a]=1;g.held[a]=true;g.lock[a]=true;g.dice[b]=0;g.held[b]=false;g.lock[b]=false;g.cup[b]=true;
   clog(`${cnm(g.cur)} dreht zwei Sechser zu einem Einser um.`);render();
 }
 function cHold(i){
