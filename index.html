@@ -2286,9 +2286,9 @@ const SILENT='data:audio/wav;base64,UklGRiYAAABXQVZFZm10IBAAAAABAAEAQB8AAIA+AAAC
 const VOICE=typeof Audio==='function'?new Audio():null;let voiceOk=false;
 try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(e){} // iPhone: auch bei Lautlos-Schalter hörbar
 /* Hintergrundmusik: Stücke liegen in sounds/musik/ und laufen gemischt nacheinander */
-const MUSIK=[]; // {f:'sounds/musik/datei.mp3',t:'Titel'}
+const MUSIK=[{f:'sounds/musik/in-die-weite-welt.mp3',t:'In die weite Welt (Marsch)'}]; // {f:'sounds/musik/datei.mp3',t:'Titel'}
 const MUS=typeof Audio==='function'&&MUSIK.length?new Audio():null;let musI=-1,musOrder=[],musWant=false;
-function musNext(){if(!MUS)return;if(!musOrder.length)musOrder=shuffle(MUSIK.map((_,i)=>i).filter(i=>i!==musI));musI=musOrder.pop();MUS.src=MUSIK[musI].f;musApply();if(sndOn('mus')&&!document.hidden)MUS.play().catch(()=>{})}
+function musNext(){if(!MUS)return;if(!musOrder.length){musOrder=shuffle(MUSIK.map((_,i)=>i).filter(i=>i!==musI));if(!musOrder.length)musOrder=[0]}musI=musOrder.pop();MUS.src=MUSIK[musI].f;musApply();if(sndOn('mus')&&!document.hidden)MUS.play().catch(()=>{})}
 function musStart(){musWant=true;if(!MUS||!sndOn('mus')||document.hidden)return;if(musI<0)return musNext();if(MUS.paused)MUS.play().catch(()=>{})}
 function musApply(){if(!MUS)return;MUS.volume=SND.mus.vol;if(!sndOn('mus'))MUS.pause();else if(musWant&&MUS.paused&&!document.hidden){if(musI<0)musNext();else MUS.play().catch(()=>{})}}
 if(MUS){MUS.addEventListener('ended',musNext);MUS.addEventListener('play',()=>{try{sndUI()}catch(e){}})}
