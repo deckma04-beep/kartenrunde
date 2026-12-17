@@ -11,8 +11,10 @@ Man spielt allein gegen Computer-Gegner oder online mit Freunden.
 3. Wenn alle sitzen, „Spiel starten“ tippen. Freie Plätze übernimmt der Computer.
 
 Das Gerät des Gastgebers ist der Tisch: Es mischt, teilt aus und prüft die Regeln. Jeder Mitspieler
-bekommt nur seine eigenen Karten zu sehen. Die Geräte verbinden sich direkt (WebRTC über
-[PeerJS](https://peerjs.com/)). Der Gastgeber muss die Seite geöffnet lassen, solange gespielt wird.
+bekommt nur seine eigenen Karten zu sehen. Die Nachrichten laufen über öffentliche MQTT-Server
+(HiveMQ, EMQX, Eclipse) per WebSocket. Das klappt auch im Mobilfunk und in fremden WLANs.
+Klappt das nicht, verbinden sich die Geräte direkt (WebRTC über [PeerJS](https://peerjs.com/)).
+Der Gastgeber muss die Seite geöffnet lassen, solange gespielt wird.
 Verliert ein Mitspieler die Verbindung, spielt der Computer für ihn weiter. Öffnet er den Link erneut
 und gibt denselben Namen ein, sitzt er wieder auf seinem Platz.
 
