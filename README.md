@@ -51,15 +51,15 @@ Nach jedem Spiel zeigt ein Fenster die Abrechnung.
 ## Schafkopf lernen
 Auf der Schafkopf-Kachel startet „Schafkopf lernen“, ein geführter Kurs in vier Stufen. Jedes Kapitel bringt einen kurzen Input und danach einfache Spielsituationen („Welche Karte spielst du?“). Man kann bei jedem Kapitel einsteigen; „Weitermachen“ springt zum ersten offenen Kapitel.
 
-**Stufe 1: Anfänger.** Grundlagen in Kürze, Karten und Augen, Trümpfe im Sauspiel, Bedienen und Stechen, Sauspiel: Ansagen und Partner, Erste Spielzüge.
+**Stufe 1: Anfänger.** Grundlagen in Kürze, Karten und Augen, Trümpfe im Sauspiel, Bedienen und Stechen, Sauspiel: Ansagen und Partner, Erste Spielzüge, Gute Gewohnheiten und typische Fehler.
 
-**Stufe 2: Amateur.** Zählen und Abrechnen, Solo/Wenz und Co., Hochzeit/Ramsch/Kontra, Wann spielst du ein Sauspiel?, Richtig ausspielen, Als Partner mitspielen, Als Gegner im Sauspiel.
+**Stufe 2: Amateur.** Zählen und Abrechnen, Solo/Wenz und Co., Hochzeit/Ramsch/Kontra, Das Sauspiel ganz genau (Rufen, gesperrt, Davonlaufen, lange und kurze Karte), Hochzeit und unbekanntes Sauspiel, Schafkopf-Sprache, Wann spielst du ein Sauspiel?, Richtig ausspielen, Als Partner mitspielen, Als Gegner im Sauspiel.
 
-**Stufe 3: Fortgeschrittene.** Klug ansagen und rufen, Zusammenspiel und Zeichen, Feinheiten in der Abwehr, Solo/Wenz/Geier spielen, Mitzählen und Ruhe bewahren.
+**Stufe 3: Fortgeschrittene.** Das Farbsolo, Der Wenz, Farbwenz und Geier (jeweils für lange und kurze Karte), Welches Spiel sagst du an?, Klug ansagen und rufen, Zusammenspiel und Zeichen, Feinheiten in der Abwehr, Solo/Wenz/Geier spielen, Mitzählen und Ruhe bewahren.
 
-**Stufe 4: Profis.** Alleinspiel für Profis, Gegen das Solo, Kniffe im Sauspiel, Kopf/Tisch/Nerven.
+**Stufe 4: Profis.** Alleinspiel für Profis, Gegen das Solo, Kniffe im Sauspiel, Rechnen/lesen/Schneider steuern, Kopf/Tisch/Nerven.
 
-Die Tipps sind sinngemäß und in eigenen Worten nach den Strategie-Seiten von sauspiel.de und den Grundsätzen aus „Schafkopf – Mit Taktik zum Erfolg“ (Stefan Dillig) zusammengefasst; die Spielsituationen sind selbst ausgedacht.
+Die Tipps sind sinngemäß und in eigenen Worten nach den Strategie-Seiten von sauspiel.de und den Grundsätzen aus „Schafkopf – Mit Taktik zum Erfolg“ (Stefan Dillig) und einem Schafkopf-Kompendium (Schafkopfregeln der Schafkopfschule, pagat.com, Wikipedia) zusammengefasst. Wo das offizielle Regelwerk von der App abweicht (z. B. beim Davonlaufen), erklärt der Kurs die App-Regel und nennt die Abweichung; die Spielsituationen sind selbst ausgedacht.
 
 Geschaffte Kapitel bekommen einen Haken, der im Browser gespeichert bleibt. Danach kommt das **Übungsspiel** mit langer oder kurzer Karte gegen drei Computer mit Hilfen: Trümpfe in der Hand sind gold umrandet, ein Hinweiskasten erklärt, was gerade passiert, beim Ansagen gibt es eine Empfehlung, „Tipp zeigen“ schlägt eine Karte mit Begründung vor, und nach jedem Stich steht da, wer ihn warum gewinnt. Weiter geht es erst, wenn man „Weiter“ drückt.
 
