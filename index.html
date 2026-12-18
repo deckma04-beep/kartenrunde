@@ -131,6 +131,9 @@ input{font:inherit;font-size:16px;min-height:44px;border-radius:10px;border:2px 
 .bubble::after{content:"";position:absolute;left:50%;bottom:-6px;margin-left:-6px;border:6px solid transparent;border-bottom:0;border-top-color:#fff}
 @keyframes pop{from{transform:translate(-50%,-80%) scale(.7);opacity:0}}
 .opps{padding-top:8px}
+.zbox{background:#0006;border:1px solid #ffffff22;border-radius:14px;padding:10px 12px;margin-top:10px;text-align:left;font-size:15px;display:flex;flex-direction:column;gap:6px}
+.zbox h4{font-size:16px;color:var(--gold)}.zmini{display:flex;flex-wrap:wrap;gap:3px}.zmini .card{--w:30px}
+[data-act=kz][aria-pressed=true]{background:var(--gold);color:#1d1606;border-color:var(--gold)}
 /* Schafkopf lernen */
 .lzbox{background:var(--felt2);border-radius:18px;padding:16px 18px;display:flex;flex-direction:column;gap:12px;max-width:760px;margin:0 auto}
 .lzbox h2{font-size:26px}.lzbox h3{margin-top:4px}
@@ -413,7 +416,7 @@ function card(c,o={}){
 }
 
 const S_BCFG=(()=>{try{return JSON.parse(localStorage.getItem('kr-bus')||'null')}catch(e){return null}})();
-let S={pls:[],scr:'menu',name:(()=>{try{return localStorage.getItem('kr-name')||'Du'}catch(e){return 'Du'}})(),n:3,g:null},timer=null;
+let S={kZ:(()=>{try{return localStorage.getItem('kr-kz')==='1'}catch(e){return false}})(),pls:[],scr:'menu',name:(()=>{try{return localStorage.getItem('kr-name')||'Du'}catch(e){return 'Du'}})(),n:3,g:null},timer=null;
 const SEL={h:null,t:null};
 const M_=()=>S.net&&S.net.seat!=null?S.net.seat:HOT()?hotM():0;
 /* Ein Gerät, mehrere Spieler: Wer gerade dran ist, sitzt vorne */
@@ -1249,7 +1252,12 @@ function lzWin(tr,G){const L=keff(tr[0],G);let w=0;tr.forEach((c,i)=>{const a=ke
 const NM=['Sepp','Resi','Wastl','Du'];
 const AUGL=c=>{const a=aug(c);return a?a+' Augen':'0'};
 const LEKT=[
- {t:'Karten und Augen',s:[
+ {id:'grund',t:'Grundlagen in Kürze',s:[
+  {k:'info',t:'Bevor es losgeht, das Wichtigste auf einen Blick:<ul><li>Schafkopf spielt man mit <b>vier Spielern</b>.</li><li>Es gibt <b>32 Karten</b>.</li><li>Jede Karte hat einen Wert in <b>Augen</b>, z.&nbsp;B. Sau (Ass) 11, König 4, Unter 2.</li><li>Zusammen gibt es <b>120 Augen</b>.</li><li>Es gewinnt die Partei mit mindestens <b>61 Augen</b>. Bei 60 Augen gewinnen die Gegenspieler.</li></ul>',c:kcs('GA GK GU')},
+  {k:'info',t:'So läuft ein Stich:<ul><li>Reihum im <b>Uhrzeigersinn</b> legt jeder eine Karte in die Mitte.</li><li>Wer die <b>stärkste Karte</b> legt, gewinnt den Stich, also alle vier Karten.</li><li>Es muss <b>bedient</b> werden: Die zuerst gespielte Farbe musst du zugeben, wenn du sie hast. Sonst darfst du frei wählen.</li><li>Wird beim Sauspiel die Farbe der <b>gesuchten Sau</b> angespielt, muss die Sau kommen.</li><li><b>Trümpfe</b> sind wie Joker: Sie stechen alles andere. Welche Karten Trumpf sind, hängt von der Spielart ab.</li></ul>'},
+  {k:'quiz',t:'Die Spieler haben am Ende genau 60 Augen. Wer gewinnt?',o:['Die Spieler','Die Gegenspieler','Keiner, unentschieden'],a:1,x:'Richtig: Mit 60 Augen haben die Spieler verloren. Sie brauchen 61.'},
+  {k:'quiz',t:'Du hast die ausgespielte Farbe auf der Hand. Was musst du tun?',o:['Diese Farbe zugeben','Irgendeine Karte spielen','Immer Trumpf spielen'],a:0,x:'Genau, das heißt bedienen.'}]},
+ {id:'karten',t:'Karten und Augen',s:[
   {k:'info',t:'Schafkopf spielt man zu viert mit dem bayerischen Blatt. Es gibt vier Farben: <b>Eichel, Gras, Herz</b> und <b>Schellen</b>. Hier siehst du von jeder Farbe die höchste Karte, die <b>Sau</b>.',c:kcs('EA GA HA SA')},
   {k:'info',t:'Jede Farbe hat 8 Karten: Sau, Zehner, König, Ober, Unter, 9er, 8er und 7er. Zusammen sind das 32 Karten, jeder bekommt 8. (Bei der kurzen Karte fallen 7er und 8er weg.)',c:kcs('HA H10 HK HO HU H9 H8 H7')},
   {k:'info',t:'Am Ende zählt man die <b>Augen</b> in den Stichen: Sau 11, Zehner 10, König 4, Ober 3, Unter 2. Die 9er, 8er und 7er zählen nichts. Im ganzen Spiel gibt es <b>120 Augen</b>.',c:kcs('GA G10 GK GO GU G9'),lab:c=>AUGL(c)},
@@ -1257,7 +1265,7 @@ const LEKT=[
   {k:'one',t:'Tippe die Karte an, die am meisten Augen bringt.',c:kcs('HK G10 EO SA'),ok:[kc('SA')],x:'Genau: Die Sau zählt 11 Augen, mehr als jede andere Karte.',w:'Schau nochmal: Sau 11, Zehner 10, König 4, Ober 3.'},
   {k:'quiz',t:'In einem Stich liegen Gras-Sau, Herz-König, Eichel-Ober und Schellen-7er. Wie viele Augen sind das?',c:kcs('GA HK EO S7'),o:['15','18','21','25'],a:1,x:'11 + 4 + 3 + 0 = 18 Augen.'},
   {k:'quiz',t:'Wie viele Augen brauchen der Spieler und sein Partner zusammen, um zu gewinnen?',o:['60','61','31','90'],a:1,x:'Mit 61 Augen ist das Spiel gewonnen. Bei 60 zu 60 verlieren die Spieler.'}]},
- {t:'Trümpfe im Sauspiel',s:[
+ {id:'truempfe',t:'Trümpfe im Sauspiel',s:[
   {k:'info',t:'<b>Trümpfe</b> sind besondere Karten: Sie stechen jede andere Karte. Im Sauspiel gibt es 14 Trümpfe: alle 4 <b>Ober</b>, alle 4 <b>Unter</b> und alle übrigen <b>Herz</b>. Hier stehen sie vom höchsten zum niedrigsten.',c:ksort(kcs('EO GO HO SO EU GU HU SU HA H10 HK H9 H8 H7')),lab:(c,i)=>(i+1)+'.'},
   {k:'info',t:'Die Reihenfolge merkst du dir so: Erst die Ober, dann die Unter, jeweils <b>Eichel, Gras, Herz, Schellen</b>. Danach kommt Herz: Sau, Zehner, König, 9er, 8er, 7er. Der Schellen-Unter ist also höher als die Herz-Sau!',c:kcs('SU HA'),lab:c=>c===kc('SU')?'höher':'niedriger'},
   {k:'all',t:'Tippe <b>alle Trümpfe</b> an und drück dann auf Prüfen.',c:kcs('EO GA H7 SU E10 HK G9 SA'),ok:kcs('EO H7 SU HK'),x:'Richtig: Eichel-Ober, Schellen-Unter, Herz-König und Herz-7er sind Trumpf.',w:'Denk dran: alle Ober, alle Unter und alle Herz.'},
@@ -1265,7 +1273,7 @@ const LEKT=[
   {k:'seq',t:'Tippe diese Trümpfe <b>vom höchsten zum niedrigsten</b> an.',c:kcs('HA GO EU H10 SO HU'),ok:kcs('GO SO EU HU HA H10'),x:'Perfekt! Erst Ober, dann Unter, dann die Herz-Karten.',w:'Nicht ganz. Ober vor Unter, jeweils Eichel, Gras, Herz, Schellen, dann Herz.'},
   {k:'one',t:'Welcher Trumpf ist höher?',c:kcs('HA HU'),ok:[kc('HU')],x:'Genau: Jeder Unter ist höher als alle Herz-Karten, auch als die Herz-Sau.',w:'Unter kommen vor den Herz-Karten.'},
   {k:'one',t:'In Gras: Welche Karte ist nach der Sau die höchste?',c:kcs('GK G10 G9'),ok:[kc('G10')],x:'Richtig, der Zehner kommt gleich nach der Sau, noch vor dem König.',w:'In den Farben ist der Zehner höher als der König.'}]},
- {t:'Bedienen und Stechen',s:[
+ {id:'bedienen',t:'Bedienen und Stechen',s:[
   {k:'info',t:'Einer spielt eine Karte aus, dann legen alle reihum eine Karte dazu. Das ist ein <b>Stich</b>. Die ausgespielte Farbe musst du <b>zugeben</b> (bedienen), wenn du kannst. Trumpf zählt dabei wie eine eigene Farbe.'},
   {k:'all',t:'Sepp spielt die Gras-Sau aus. Welche Karten <b>darfst</b> du spielen? Tippe alle an.',tr:[kc('GA')],c:kcs('G9 GK EO HA S10'),ok:kcs('G9 GK'),x:'Richtig: Gras ist gespielt und du hast Gras, also musst du Gras zugeben. Der Eichel-Ober ist Trumpf und zählt nicht als Gras.',w:'Wenn du die ausgespielte Farbe hast, musst du sie zugeben.'},
   {k:'all',t:'Sepp spielt den Herz-König aus. Welche Karten darfst du spielen?',tr:[kc('HK')],c:kcs('GO H7 EA S9 G10'),ok:kcs('GO H7'),x:'Genau: Der Herz-König ist ein Trumpf. Also musst du Trumpf zugeben, und der Gras-Ober ist auch ein Trumpf.',w:'Herz ist im Sauspiel Trumpf. Wer Trumpf hat, muss Trumpf zugeben.'},
@@ -1274,7 +1282,7 @@ const LEKT=[
   {k:'one',t:'Sepp spielt aus. Wer gewinnt diesen Stich? Tippe die Karte an.',c:kcs('G10 GA SA GK'),lab:(c,i)=>NM[i],ok:[kc('GA')],x:'Richtig, Resi mit der Gras-Sau. Die Schellen-Sau ist zwar auch eine Sau, aber Gras war ausgespielt.',w:'Ohne Trumpf gewinnt die höchste Karte der Farbe, die zuerst gespielt wurde.',big:1},
   {k:'one',t:'Und hier?',c:kcs('EA H7 E10 GU'),lab:(c,i)=>NM[i],ok:[kc('GU')],x:'Genau, du mit dem Gras-Unter. Der ist der höchste Trumpf im Stich, höher als der Herz-7er.',w:'Liegt Trumpf drin, gewinnt der höchste Trumpf.',big:1},
   {k:'one',t:'Dein Partner Resi liegt mit dem Eichel-Ober vorne, der Stich ist ihm sicher. Du bist als Letzter dran. Was spielst du am besten?',tr:kcs('H9 EO H8'),c:kcs('HA SU H7'),ok:[kc('HA')],x:'Richtig! Das nennt man <b>schmieren</b>: Gewinnt dein Partner sicher, gibst du ihm viele Augen. Die Herz-Sau bringt 11.',w:'Der Stich gehört sowieso deinem Partner. Welche Karte bringt ihm am meisten Augen?'}]},
- {t:'Sauspiel: Ansagen und Partner',s:[
+ {id:'sauspiel',t:'Sauspiel: Ansagen und Partner',s:[
   {k:'info',t:'Vor dem Spiel sagt reihum jeder an, ob er spielen will. Beim <b>Sauspiel</b> ruft der Spieler eine Sau: Eichel-, Gras- oder Schellen-Sau. Wer diese Sau hat, ist <b>heimlich sein Partner</b>. Die Herz-Sau kann man nicht rufen, die ist ja Trumpf.',c:kcs('EA GA SA')},
   {k:'info',t:'Rufen darfst du eine Sau nur, wenn du sie <b>nicht selbst</b> hast und mindestens eine <b>Karte ihrer Farbe</b> hast (Ober und Unter zählen nicht dazu).'},
   {k:'quiz',t:'Das ist deine Hand. Welche Sau darfst du <b>nicht</b> rufen?',c:kcs('EO GO HU HA HK E9 GA S10'),o:['Eichel-Sau','Gras-Sau','Schellen-Sau'],a:1,x:'Richtig: Die Gras-Sau hast du selbst. Eichel (wegen dem 9er) und Schellen (wegen dem Zehner) darfst du rufen.'},
@@ -1283,7 +1291,7 @@ const LEKT=[
   {k:'info',t:'Die <b>gerufene Sau</b> hat Sonderregeln: Wird ihre Farbe angespielt, muss sie kommen. Vorher darf ihr Besitzer sie nicht abwerfen. Nur wer beim allerersten Stich rauskommt und mindestens drei Karten der Farbe hat (mit der Sau), darf <b>davonlaufen</b>, also eine andere Karte der Farbe spielen.'},
   {k:'all',t:'Gerufen ist die Eichel-Sau, und du hast sie. Sepp spielt den Eichel-9er aus. Welche Karte darfst du spielen?',tr:[kc('E9')],c:kcs('EA EK HO G7'),ok:[kc('EA')],x:'Richtig: Die Farbe der gerufenen Sau ist gesucht, also muss die Sau kommen. Jetzt wissen alle, dass du der Partner bist.',w:'Wird die Farbe der gerufenen Sau gespielt, muss die Sau selbst kommen.'},
   {k:'info',t:'Solange die gerufene Sau nicht gefallen ist, weiß nur ihr Besitzer, wer zusammenspielt. Pass also auf, wer wie spielt!'}]},
- {t:'Solo, Wenz und Co.',s:[
+ {id:'solo',t:'Solo, Wenz und Co.',s:[
   {k:'info',t:'Beim <b>Solo</b> spielt einer allein gegen alle drei. Trumpf sind alle Ober, alle Unter und die Farbe, die er ansagt. Beim Eichel-Solo ist also Eichel Trumpf statt Herz.',c:ksort(kcs('EO GO HO SO EU GU HU SU EA E10 EK E9 E8 E7'),{t:'solo',s:0})},
   {k:'all',t:'Es wird ein <b>Eichel-Solo</b> gespielt. Tippe alle Trümpfe an.',c:kcs('HA E7 GU HO EK S10 H9 GA'),ok:kcs('E7 GU HO EK'),x:'Genau: Ober, Unter und Eichel. Herz ist jetzt eine ganz normale Farbe.',w:'Beim Eichel-Solo ist Eichel Trumpf und Herz nicht.'},
   {k:'info',t:'Beim <b>Wenz</b> spielt auch einer allein, aber nur die 4 <b>Unter</b> sind Trumpf. Die Ober sind normale Karten ihrer Farbe: unter dem König, über dem 9er. Herz ist eine normale Farbe.',c:kcs('EU GU HU SU')},
@@ -1291,33 +1299,72 @@ const LEKT=[
   {k:'info',t:'Dazu gibt es noch den <b>Farbwenz</b>: Unter und eine Farbe sind Trumpf, die Ober nicht. Und den <b>Geier</b>: nur die Ober sind Trumpf. Ob Farbwenz und Geier erlaubt sind, stellst du vor dem Spiel ein.'},
   {k:'quiz',t:'Wie viele Trümpfe gibt es beim Wenz?',o:['4','8','14','6'],a:0,x:'Genau, nur die 4 Unter.'},
   {k:'info',t:'Solo und Wenz sind mehr wert als ein Sauspiel. Wer ein Solo ansagt, geht deshalb über ein Sauspiel. Sagst du ein Solo <b>Tout</b> an, musst du alle Stiche machen, dafür zählt es doppelt.'}]},
- {t:'Hochzeit, Ramsch, Kontra',s:[
+ {id:'hochzeit',t:'Hochzeit, Ramsch, Kontra',s:[
   {k:'info',t:'<b>Hochzeit:</b> Wer genau einen Trumpf hat, kann ihn anbieten. Wer annimmt, bekommt den Trumpf, gibt eine Karte zurück und spielt mit ihm zusammen.'},
   {k:'info',t:'Was, wenn keiner spielt? Je nach Einstellung wird neu gemischt, über Kreuz gespielt (die Gegenübersitzenden spielen zusammen) oder <b>Ramsch</b> gespielt: Jeder spielt für sich, Trumpf wie beim Sauspiel, und wer am Ende <b>die meisten Augen</b> hat, verliert.'},
   {k:'one',t:'Im Ramsch: Sepp, Resi und Wastl haben Schellen gespielt. Du hast kein Schellen. Welche Karte solltest du <b>nicht</b> spielen?',tr:kcs('SA S10 SK'),c:kcs('HO EA G7'),ok:[kc('HO')],x:'Richtig! Mit dem Herz-Ober würdest du stechen und dir 25 Augen holen. Im Ramsch willst du genau das nicht. Wirf lieber deine Eichel-Sau ab, dann ist sie weg.',w:'Im Ramsch willst du keine Stiche mit vielen Augen. Welche Karte würde den Stich gewinnen?'},
   {k:'info',t:'<b>Kontra und Re:</b> Die Gegenspieler dürfen bis zur ersten ausgespielten Karte Kontra geben, wenn sie glauben, dass der Spieler verliert. Die Spieler dürfen danach noch auf die erste oder zweite Karte Re geben. Beides verdoppelt den Wert.'},
   {k:'quiz',t:'Ein Sauspiel ist 5 wert. Ein Gegner gibt Kontra. Wie viel ist das Spiel jetzt wert?',o:['5','10','15','20'],a:1,x:'Kontra verdoppelt: 10. Gibt der Spieler noch Re, wären es 20.'}]},
- {t:'Zählen und Abrechnen',s:[
+ {id:'zaehlen',t:'Zählen und Abrechnen',s:[
   {k:'info',t:'Nach dem Spiel wird abgerechnet. Grundtarif: <b>Sauspiel 5</b>, <b>Solo</b> (auch Wenz, Farbwenz, Geier) <b>10</b>, <b>Hochzeit 20</b>. Beim Sauspiel zahlt jeder Verlierer einem Gewinner. Beim Solo zahlen oder bekommen alle drei Gegner.'},
   {k:'info',t:'Dazu kommen: <b>Schneider</b> +5, wenn die Verlierer höchstens 30 Augen haben (die Spieler brauchen 31, um schneiderfrei zu sein). <b>Schwarz</b> +10, wenn die Verlierer keinen Stich haben. <b>Laufende</b>: Wer die höchsten Trümpfe ohne Lücke hat, bekommt pro Karte +5, ab 3 Stück (beim Wenz und Geier ab 2).'},
   {k:'quiz',t:'Ein Sauspiel wird mit 92 zu 28 Augen gewonnen. Wie viel zahlt jeder Gegner?',o:['5','10','15','20'],a:1,x:'5 für das Sauspiel und 5 für den Schneider, weil die Gegner nur 28 Augen haben: 10.'},
   {k:'quiz',t:'Die Spieler haben Eichel-, Gras- und Herz-Ober, aber nicht den Schellen-Ober. Wie viele Laufende sind das?',c:kcs('EO GO HO'),o:['0','2','3','4'],a:2,x:'Drei Laufende: Die drei höchsten Trümpfe ohne Lücke. Das gibt 3 × 5 = 15 extra.'},
   {k:'quiz',t:'Ein Solo wird ohne Schneider und ohne Laufende gewonnen. Wie viel bekommt der Spieler insgesamt?',o:['10','20','30','40'],a:2,x:'Jeder der drei Gegner zahlt 10, also 30.'},
-  {k:'info',t:'Geschafft! Jetzt kennst du alle Regeln. Am besten lernst du weiter im <b>Übungsspiel</b>: Dort spielst du gegen drei Computer, siehst deine Trümpfe markiert, bekommst auf Wunsch einen Tipp und nach jedem Stich eine Erklärung.'}]}
+  {k:'info',t:'Geschafft! Jetzt kennst du alle Regeln. Weiter geht es mit den <b>Tipps und Tricks</b> oder im <b>Übungsspiel</b>: Dort spielst du gegen drei Computer, siehst deine Trümpfe markiert, bekommst auf Wunsch einen Tipp und nach jedem Stich eine Erklärung.'}]},
+ {id:'t-sauspiel',grp:'tipp',t:'Tipps: Wann spielst du ein Sauspiel?',s:[
+  {k:'info',t:'Ab hier geht es ums <b>Besserwerden</b>. Die Tipps sind Faustregeln, und jede Regel hat Ausnahmen. Manche spielen lieber vorsichtig, andere mutig. Mit der Zeit findest du deinen eigenen Stil.'},
+  {k:'info',t:'Das Sauspiel ist ein <b>Teamspiel</b>. Wer ansagt, trägt Verantwortung für seinen Partner, denn der gewinnt und verliert genauso mit.'},
+  {k:'info',t:'Faustregeln für die <b>lange Karte</b>:<ul><li><b>6 Trümpfe oder mehr:</b> immer spielen.</li><li><b>5 Trümpfe:</b> wenn du eine Farbe gar nicht hast oder eine Sau hast. Hast du in jeder Farbe nur eine kleine Karte, brauchst du 2 Ober und einen Unter.</li><li><b>4 Trümpfe:</b> ein hoher Ober (Herz-Ober oder besser), ein Unter und zwei Sauen.</li></ul>'},
+  {k:'quiz',t:'Spielst du mit dieser Hand?',c:kcs('HO SU H9 H7 EA GA S9 S8'),o:['Ja, Sauspiel auf die Schellen-Sau','Nein, zu schwach'],a:0,x:'Ja: 4 Trümpfe mit Herz-Ober, einem Unter und zwei Sauen. Rufen kannst du nur die Schellen-Sau.'},
+  {k:'quiz',t:'Und mit dieser Hand?',c:kcs('SO SU H8 H7 EA E9 G10 S8'),o:['Ja, Sauspiel','Nein, lieber weiter'],a:1,x:'Lieber nicht: Bei 4 Trümpfen fehlt ein hoher Ober (der Schellen-Ober ist der niedrigste), und du hast nur eine Sau.'},
+  {k:'info',t:'<b>Welche Sau rufst du?</b> Die Farbe, von der du am wenigsten Karten hast (mindestens eine). Haben zwei Farben gleich viele, ruf die mit der höheren Karte: Diesen Stich macht meist dein Partner.'},
+  {k:'quiz',t:'Welche Sau rufst du hier?',c:kcs('EO GO GU HA H10 E7 S10 S9'),o:['Eichel-Sau','Gras-Sau','Schellen-Sau'],a:0,x:'Eichel: Davon hast du nur eine Karte. Gras geht gar nicht, weil du kein Gras hast.'},
+  {k:'quiz',t:'Und hier? Von jeder Farbe hast du genau eine Karte.',c:kcs('EO HO EU H10 HK E8 G9 S10'),o:['Eichel-Sau','Gras-Sau','Schellen-Sau'],a:2,x:'Schellen: Bei gleich vielen Karten nimmst du die Farbe mit der höchsten Karte, hier den Zehner. Den Stich macht dann meist dein Partner mit der Sau.'},
+  {k:'info',t:'Bei der <b>kurzen Karte</b> (24 Karten) ist ein Sauspiel schwerer: Jede Farbe hat nur 4 Karten, deshalb wird die gerufene Sau oft gestochen. Faustregel: 5 Trümpfe mit mindestens einem Ober und einem Unter, oder 4 Trümpfe mit 2 Obern und einem Unter. Dafür werden dort viel öfter Soli gespielt.'}]},
+ {id:'t-ausspiel',grp:'tipp',t:'Tipps: Ausspielen im Sauspiel',s:[
+  {k:'info',t:'Die wichtigste Faustregel: <b>Spieler spielt Trumpf, Nichtspieler spielt Farbe.</b>'},
+  {k:'info',t:'Spieler und Partner ziehen so lange Trumpf, bis die Gegner keinen mehr haben. Wer ansagt, hat ja gute Karten, also hat die Spielerpartei meist mehr und stärkere Trümpfe.'},
+  {k:'one',t:'Du spielst ein Sauspiel auf die Gras-Sau und kommst raus. Was spielst du aus?',c:kcs('EO GU H9 G8 SA'),ok:kcs('EO GU'),x:'Richtig: Als Spieler spielst du Trumpf, am besten von oben, damit die Gegner ihre Trümpfe hergeben müssen.',w:'Spieler spielt Trumpf!'},
+  {k:'info',t:'Als <b>Gegner</b> suchst du die gerufene Sau: Spiel ihre Farbe an. Spieler und Partner müssen zugeben, die Sau muss kommen. Ist dein Mitgegner in der Farbe frei, sticht er sie sogar. Und danach weißt du, wer zusammenspielt.'},
+  {k:'one',t:'Gerufen ist die Eichel-Sau. Du bist Gegner und kommst raus. Was spielst du?',c:kcs('E9 GA HO S8'),ok:[kc('E9')],x:'Genau: Die Rufarbe anspielen. Die Sau muss kommen, vielleicht sticht dein Mitgegner.',w:'Als Gegner suchst du die gerufene Sau.'},
+  {k:'info',t:'Bist du als Gegner in der gerufenen Farbe frei, spiel trotzdem <b>keinen Trumpf</b> aus. Das sieht aus, als wärst du der Partner, und bringt alle durcheinander.'},
+  {k:'info',t:'Bei der <b>kurzen Karte</b>: Hast du als Gegner zwei Karten der gerufenen Farbe, spiel die höhere an. Dann ist dein Mitgegner sicher frei und kann stechen. Denn es gibt nur 4 Karten pro Farbe: eine hat der Spieler, die Sau der Partner und zwei hast du.'},
+  {k:'one',t:'Resi ist dein Mitgegner und macht den Stich sicher. Du kannst nicht bedienen. Was wirfst du ab?',tr:kcs('S9 SA'),c:kcs('G10 E7 G9'),ok:[kc('G10')],x:'Richtig: schmieren! Gewinnt dein Mitspieler sicher, gib ihm viele Augen. Kleine Karten (Spatzen) hebst du dir auf.',w:'Gewinnt dein Mitspieler sicher, gib ihm möglichst viele Augen.'}]},
+ {id:'t-solo',grp:'tipp',t:'Tipps: Solo, Wenz und Geier',s:[
+  {k:'info',t:'Beim Solo spielst du allein gegen drei, und die schmieren sich gegenseitig Augen zu. Faustregel: <b>2 abgegebene Stiche</b> gehen meist gut, <b>3</b> sind oft schon zu viele.'},
+  {k:'info',t:'Wann ein <b>Farbsolo</b> (lange Karte)?<ul><li><b>8 Trümpfe:</b> fast immer, wenn du die Trumpf-Sau, den Trumpf-Zehner oder einen hohen Ober hast.</li><li><b>7 Trümpfe:</b> mit einer kleinen Beikarte mindestens 2 Ober und 2 Unter, mit einer Sau als Beikarte wenigstens Trumpf-Sau oder Trumpf-Zehner.</li><li><b>6 Trümpfe:</b> 2 Ober, die oben ohne Lücke laufen, oder 3 Ober und eine Sau.</li><li><b>5 Trümpfe:</b> 3 laufende Ober, 2 Sauen und die dritte Farbe frei.</li><li>Mit weniger als 5 Trümpfen kein Solo.</li></ul>Kurze Karte: 6 Trümpfe mit mindestens einem Ober und einem Unter, oder 5 Trümpfe mit Eichel-Ober, noch einem Ober und zwei hohen Untern.'},
+  {k:'quiz',t:'Reicht das für ein Herz-Solo (lange Karte)?',c:kcs('EO GO SO EU HA H10 G7 S8'),o:['Ja','Nein'],a:0,x:'Ja: 6 Trümpfe mit Eichel- und Gras-Ober, die oben laufen.'},
+  {k:'quiz',t:'Und das für ein Herz-Solo?',c:kcs('GO HO EU HA H9 EA G10 S7'),o:['Ja','Nein'],a:1,x:'Nein: Bei 5 Trümpfen brauchst du die drei höchsten Ober. Hier fehlt der Eichel-Ober, und du hast nur eine Sau.'},
+  {k:'info',t:'<b>Als Solist:</b> Zieh zuerst die Trümpfe, von oben nach unten. Stich nach Möglichkeit nicht mit der Trumpf-Sau oder dem Trumpf-Zehner (außer du sitzt hinten), sonst kann ein Gegner überstechen und hat viele Augen. Ein Spruch dazu: „Mit am Unter gehst ned unter.“'},
+  {k:'info',t:'<b>Als Gegner beim Solo:</b> „Langer Weg, kurze Farbe – kurzer Weg, lange Farbe.“ Sitzt der Solist weit weg von dem, der ausspielt (an 4. Stelle), spiel eine Farbe, von der du wenig hast: So erwischt ihr seine schwache Farbe. Sitzt er gleich dahinter (an 2.), spiel eine Farbe, von der du viel hast: Dann kann ein Mitgegner hinter ihm überstechen.'},
+  {k:'info',t:'Beim <b>Wenz</b> sind nur 4 Trümpfe im Spiel, die Farben zählen viel mehr. Mit 4 Untern verlierst du keinen Trumpf-Stich, mit 3 Untern samt Eichel-Unter meist keinen, mit 3 Untern ohne Eichel-Unter meist einen. Mit 2 Untern sollte der Eichel-Unter dabei sein.'},
+  {k:'info',t:'Zähl beim Wenz, wie viele Stiche du in den Farben wahrscheinlich abgibst:<ul><li>eine kleine Karte allein: 1 Stich</li><li>Sau, Zehner und eine kleine: meist 0</li><li>Zehner mit König: 1</li><li>Sau mit einer kleinen: meist 1, manchmal 0</li><li>drei kleine Karten ohne Sau: meist 2</li></ul>Mehr als 2 abgegebene Stiche (mit den Trumpf-Stichen) sollten es am Anfang nicht sein.'},
+  {k:'quiz',t:'Ein Wenz mit dieser Hand: Wie viele Stiche gibst du ungefähr ab?',c:kcs('EU GU HU EA E10 E9 GA S7'),o:['etwa 1','etwa 3','etwa 5'],a:0,x:'Etwa einen: 3 Unter mit dem Eichel-Unter (meist kein Trumpf-Stich), Eichel ist mit Sau und Zehner sicher, die Gras-Sau läuft, nur der Schellen-7er geht weg. Ein guter Wenz!'},
+  {k:'info',t:'<b>Taktik beim Wenz:</b> Kommst du als Spieler raus, zieh zuerst die fremden Unter, dann spiel deine kleinen Karten, bevor die Gegner sie abwerfen können. Als Gegner: ohne Unter eine Sau anspielen, mit einem Unter eine Farbe, von der du nur eine Karte hast (später kannst du dann stechen), mit zwei Untern Kontra geben und die höchsten Karten anspielen.'},
+  {k:'info',t:'Der <b>Geier</b> geht genauso wie der Wenz, nur mit den Obern als Trumpf. Der <b>Farbwenz</b> spielt sich eher wie ein Solo. Und ganz wichtig: Ein schwacher Wenz oder ein knappes Solo geht nur gut, wenn du beim ersten Stich vorne (du spielst aus) oder ganz hinten sitzt. Dann hast du das Spiel von Anfang an in der Hand.'}]},
+ {id:'t-zaehlen',grp:'tipp',t:'Tipps: Mitzählen und Ruhe bewahren',s:[
+  {k:'info',t:'Gute Spieler merken sich, welche Karten schon gefallen sind. Fang mit den <b>Trümpfen</b> an: erst die Ober, dann die Unter, dann Herz.'},
+  {k:'quiz',t:'Sauspiel. Diese Trümpfe sind schon gefallen. Du hast noch Herz-Ober, Schellen-Unter und Herz-Zehner. Wie viele Trümpfe haben die anderen noch?',c:kcs('EO GO EU HA H7'),o:['4','6','8'],a:1,x:'14 Trümpfe gibt es. 5 sind gefallen, 3 hast du: 14 − 5 − 3 = 6.'},
+  {k:'info',t:'Zähl auch die <b>Augen</b> mit. Dann weißt du, ob du eine kleine Karte abwerfen kannst (abspatzen) oder stechen musst, und wann deine Partei die 61 voll hat.'},
+  {k:'quiz',t:'Deine Partei hat 48 Augen. Dein Partner gewinnt gerade einen Stich mit 14 Augen. Habt ihr gewonnen?',o:['Ja, 62 Augen','Nein, erst 60'],a:0,x:'48 + 14 = 62. Ab 61 ist das Spiel gewonnen.'},
+  {k:'info',t:'Die App hilft dir dabei: Im Spiel gegen den Computer gibt es den Knopf <b>„Mitzählen“</b>. Er zeigt, welche Trümpfe die anderen noch haben und wie viele Augen schon in den Stichen liegen. Am besten erst mitlesen, später selbst im Kopf zählen und vergleichen.'},
+  {k:'info',t:'Und die wichtigste Regel: <b>Ruhe bewahren.</b> Schafkopf ist ein emotionales Spiel, da wird auch mal gegrantelt. Nimm es dir nicht zu Herzen. Jeder hat mal angefangen, und irgendwann ärgerst du dich selbst über die Fehler der Neuen.'}]}
 ];
-let LZDONE=(()=>{try{return JSON.parse(localStorage.getItem('kr-lern')||'[]')}catch(e){return []}})();
+let LZDONE=(()=>{try{const a=JSON.parse(localStorage.getItem('kr-lern2')||'[]');return Array.isArray(a)?a:[]}catch(e){return []}})();
+const lzDone=i=>LZDONE.includes(LEKT[i].id);
 function lzStep(){const T=S.tut;return LEKT[T.les].s[T.st]}
 function lzReset(){Object.assign(S.tut,{sel:[],seq:[],ok:false,fb:'',bad:0,pick:null})}
 function lzScr(){
   const T=S.tut;
   if(T.les==null){
-    return topBar('Schafkopf','Lernen')+`<div class="lzbox"><p>Sieben kurze Lektionen, Schritt für Schritt. Du kannst jede Lektion jederzeit wiederholen.</p>
-      <ol class="lzlist">${LEKT.map((L,i)=>`<li><button class="btn ${LZDONE.includes(i)?'alt':''}" data-act="lzl" data-i="${i}"><span>${i+1}. ${esc(L.t)}</span>${LZDONE.includes(i)?'<span class="lzok" aria-label="geschafft">✓</span>':''}</button></li>`).join('')}</ol>
-      <div class="lzpr"><h3>Übungsspiel</h3><p class="sub">Ein Spiel gegen drei Computer mit Hilfen: Trümpfe markiert, Tipp auf Knopfdruck und eine Erklärung nach jedem Stich.</p><button class="btn" data-act="lzp">Übungsspiel starten</button></div></div>`;
+    return topBar('Schafkopf','Lernen')+`<div class="lzbox"><p>Kurze Lektionen, Schritt für Schritt: erst die Regeln, dann Tipps und Tricks zum Besserwerden. Du kannst jede Lektion jederzeit wiederholen.</p>
+      ${[['Regeln',L=>!L.grp],['Tipps und Tricks',L=>L.grp==='tipp']].map(([h,f])=>`<h3>${h}</h3><ol class="lzlist">${LEKT.map((L,i)=>f(L)?`<li><button class="btn ${lzDone(i)?'alt':''}" data-act="lzl" data-i="${i}"><span>${i+1}. ${esc(L.t)}</span>${lzDone(i)?'<span class="lzok" aria-label="geschafft">✓</span>':''}</button></li>`:'').join('')}</ol>`).join('')}
+      <div class="lzpr"><h3>Übungsspiel</h3><p class="sub">Gegen drei Computer mit Hilfen: Trümpfe markiert, Tipp auf Knopfdruck, Erklärung nach jedem Stich und Mitzählhilfe.</p><div class="row" style="justify-content:flex-start"><button class="btn" data-act="lzp" data-i="0">Lange Karte</button><button class="btn alt" data-act="lzp" data-i="1">Kurze Karte</button></div></div></div>`;
   }
   const L=LEKT[T.les],st=lzStep(),n=L.s.length;
   if(T.st>=n){
-    return topBar('Schafkopf',`Lernen · Lektion ${T.les+1}`)+`<div class="lzbox lzend"><h2>Lektion geschafft!</h2><p>„${esc(L.t)}“ hast du durch.</p><div class="row">${T.les+1<LEKT.length?`<button class="btn" data-act="lzl" data-i="${T.les+1}">Nächste Lektion: ${esc(LEKT[T.les+1].t)}</button>`:'<button class="btn" data-act="lzp">Übungsspiel starten</button>'}<button class="btn alt" data-act="lzo">Übersicht</button></div></div>`;
+    return topBar('Schafkopf',`Lernen · Lektion ${T.les+1}`)+`<div class="lzbox lzend"><h2>Lektion geschafft!</h2><p>„${esc(L.t)}“ hast du durch.</p><div class="row">${T.les+1<LEKT.length?`<button class="btn" data-act="lzl" data-i="${T.les+1}">Nächste Lektion: ${esc(LEKT[T.les+1].t)}</button>`:'<button class="btn" data-act="lzp" data-i="0">Übungsspiel starten</button>'}<button class="btn alt" data-act="lzo">Übersicht</button></div></div>`;
   }
   const ask=st.k!=='info',solved=!ask||T.ok;
   const lab=(c,i)=>st.lab?`<span class="lzlab">${esc(st.lab(c,i))}</span>`:'';
@@ -1339,10 +1386,10 @@ function lzAct(a,i){
   const T=S.tut;
   if(a==='lzo'){S.scr='lern';S.tut={les:null};lzReset();return render()}
   if(a==='lzl'){S.tut={les:i,st:0};lzReset();return render()}
-  if(a==='lzp'){kStart(localRoster(3),{...KDEF});S.sk.tut=true;klog('Übungsspiel: Hilfen sind an.');return render()}
+  if(a==='lzp'){kStart(localRoster(3),{...KDEF,karte:i===1?'kurz':'lang'});S.sk.tut=true;S.kZ=true;klog('Übungsspiel: Hilfen sind an.');return render()}
   if(T.les==null)return;
   const st=lzStep();if(!st)return;
-  if(a==='lzn'){if(T.ok||st.k==='info'){T.st++;lzReset();if(T.st>=LEKT[T.les].s.length&&!LZDONE.includes(T.les)){LZDONE.push(T.les);try{localStorage.setItem('kr-lern',JSON.stringify(LZDONE))}catch(e){}}}return render()}
+  if(a==='lzn'){if(T.ok||st.k==='info'){T.st++;lzReset();if(T.st>=LEKT[T.les].s.length&&!lzDone(T.les)){LZDONE.push(LEKT[T.les].id);try{localStorage.setItem('kr-lern2',JSON.stringify(LZDONE))}catch(e){}}}return render()}
   if(a==='lzb'){if(T.st>0){T.st--;lzReset()}return render()}
   if(a==='lzs'){lzSolve();return render()}
   if(T.ok)return;
@@ -1399,6 +1446,27 @@ function kTutBox(g,M){
 }
 function kTipBid(p){const g=KG();return g.at===p?aiBid(true):null}
 
+
+/* Mitzählhilfe: Trümpfe und Augen (nur offline, nur sichtbare Informationen) */
+function kSide(g,M){const G=g.game;if(!G||G.t==='ramsch')return null;
+  if(G.t==='kreuz')return M%2===0?[0,2]:[1,3];
+  const ace=G.t==='sau'?G.s*9+8:-1,fallen=G.t!=='sau'||g.won.flat().concat(g.trick.map(t=>t.c)).includes(ace)||M===G.partner;
+  const P=[G.p,G.partner].filter(x=>x!=null);
+  if(G.t==='sau'&&!fallen)return M===G.p?[M]:[M];
+  return P.includes(M)?P:[0,1,2,3].filter(i=>!P.includes(i));}
+function kZaehl(g,M){
+  const G=g.game;if(!G||!['play','done'].includes(g.phase))return '';
+  const played=g.won.flat().concat(g.trick.map(t=>t.c)),all=kdeck(g.cfg).filter(c=>ktr(c,G));
+  const mine=g.hands[M].filter(c=>ktr(c,G)),gone=all.filter(c=>played.includes(c)),rest=all.filter(c=>!played.includes(c)&&!g.hands[M].includes(c));
+  const A=[0,1,2,3].map(i=>augs(g.won[i])),side=kSide(g,M),sideA=side?side.reduce((x,i)=>x+A[i],0):null;
+  const who=i=>i===M?'Du':esc(kn(i));
+  const unk=side&&G.t==='sau'&&side.length===1,need=side&&!side.includes(G.p)&&G.t!=='kreuz'?60:61;
+  const partyTxt=!side?'':unk?'<p class="sub">Wer mit wem spielt, siehst du erst, wenn die gerufene Sau gefallen ist.</p>':`<p><b>${side.length>1?'Deine Partei':'Du'}</b>${side.length>1?` (${side.map(who).join(' + ')})`:''}: <b>${sideA}</b> Augen · ${sideA>=need?'<b>gewonnen!</b>':`noch ${need-sideA} bis ${need}`}</p>`;
+  return `<div class="zbox"><h4>Mitzählen</h4>
+    <p>Trümpfe: <b>${all.length}</b> im Spiel · <b>${gone.length}</b> gefallen · <b>${mine.length}</b> bei dir · <b>${rest.length}</b> bei den anderen</p>
+    ${rest.length?`<div class="zmini" aria-label="Trümpfe bei den anderen">${ksort(rest.slice(),G).map(c=>card(c)).join('')}</div>`:'<p class="sub">Die anderen haben keinen Trumpf mehr.</p>'}
+    <p>Augen in den Stichen: ${[0,1,2,3].map(i=>`${who(i)} <b>${A[i]}</b>`).join(' · ')}</p>${partyTxt}</div>`;
+}
 /* Darstellung Schafkopf */
 function kCfgUI(cfg,edit){
   const T=cfg.t,games=[['sau','Rufspiel'],...(cfg.fwenz?[['fw','Farbwenz']]:[]),...(cfg.geier?[['g','Geier']]:[]),['w','Wenz'],['s','Solo']];
@@ -1485,7 +1553,7 @@ function kopf(){
       ${kbtn?`<div class="row">${kbtn}</div>`:''}
       ${g.phase==='done'?`<div class="row">${isHost()?`<button class="btn" data-act="knext">${g.over?'Endwertung':'Nächstes Spiel'}</button>`:''}<button class="btn alt" data-act="kpopo">Abrechnung</button></div>`:''}
       ${g.phase==='final'?`<div class="row">${isHost()?'<button class="btn" data-act="kagain">Neues Turnier</button>':''}<button class="btn alt" data-act="kfino">Endwertung</button></div>`:''}
-      <div class="row"><button class="btn alt" data-act="klist">Liste</button></div>`;
+      <div class="row"><button class="btn alt" data-act="klist">Liste</button>${S.net?'':`<button class="btn alt" data-act="kz" aria-pressed="${!!S.kZ}">Mitzählen</button>`}</div>${!S.net&&S.kZ?kZaehl(g,M):''}`;
   }
   const L=my?kLegal(M):[];
   const hint=my?(L.length<g.hands[M].length?'Hell markierte Karten sind erlaubt.':'Tippe eine Karte an, um sie zu spielen.'):'';
@@ -3051,6 +3119,7 @@ document.addEventListener('click',async e=>{
   else if(a==='bunl'&&S.bf){const ac=bActive();S.bUnl=S.bf.gid+':'+S.bf.open+':'+ac;S.hv=ac;render()}
   else if(a==='cresume'){S.scr='chic';render()}
   else if(a.startsWith('lz')){if(a==='lzo'||S.tut)lzAct(a,i)}
+  else if(a==='kz'&&!S.net){S.kZ=!S.kZ;try{localStorage.setItem('kr-kz',S.kZ?'1':'0')}catch(e){}render()}
   else if(a==='ktip'&&S.sk&&S.sk.tut){const g=S.sk;S.kTip=g.gid+g.round+'-'+g.cards;render()}
   else if(a==='kcol'&&S.sk&&S.sk.tut&&S.sk.full&&!S.net){kCollect()}
   else if(a==='kstart'&&!S.net){S.kHide=null;S.kList=false;kStart()}
