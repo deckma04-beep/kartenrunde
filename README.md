@@ -48,6 +48,18 @@ Beim Ansagen sieht man nur, wer spielen will, nicht welches Spiel. Angezeigt wir
 Tarif: Sauspiel 5, Solo 10, Hochzeit 20, Schneider +5, Schwarz +10, jeder Laufende +5. Tout, Kontra und Re je ×2.
 Nach jedem Spiel zeigt ein Fenster die Abrechnung.
 
+## Schafkopf lernen
+Auf der Schafkopf-Kachel startet „Schafkopf lernen“. Es gibt sieben kurze Lektionen mit Übungen zum Antippen:
+1. Karten und Augen
+2. Trümpfe im Sauspiel
+3. Bedienen und Stechen
+4. Sauspiel: Ansagen und Partner
+5. Solo, Wenz und Co.
+6. Hochzeit, Ramsch, Kontra
+7. Zählen und Abrechnen
+
+Geschaffte Lektionen bekommen einen Haken, der im Browser gespeichert bleibt. Danach kommt das **Übungsspiel** gegen drei Computer mit Hilfen: Trümpfe in der Hand sind gold umrandet, ein Hinweiskasten erklärt, was gerade passiert, beim Ansagen gibt es eine Empfehlung, „Tipp zeigen“ schlägt eine Karte mit Begründung vor, und nach jedem Stich steht da, wer ihn warum gewinnt. Weiter geht es erst, wenn man „Weiter“ drückt.
+
 ## Chic (Würfelspiel)
 
 Nach Chicago, mit drei Würfeln und Bierfilzen.
