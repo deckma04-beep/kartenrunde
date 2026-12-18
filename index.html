@@ -133,7 +133,7 @@ input{font:inherit;font-size:16px;min-height:44px;border-radius:10px;border:2px 
 .opps{padding-top:8px}
 .zbox{background:#0006;border:1px solid #ffffff22;border-radius:14px;padding:10px 12px;margin-top:10px;text-align:left;font-size:15px;display:flex;flex-direction:column;gap:6px}
 .zbox h4{font-size:16px;color:var(--gold)}.zmini{display:flex;flex-wrap:wrap;gap:3px}.zmini .card{--w:30px}
-[data-act=kz][aria-pressed=true]{background:var(--gold);color:#1d1606;border-color:var(--gold)}
+[data-act=kz][aria-pressed=true],[data-act=kqz][aria-pressed=true]{background:var(--gold);color:#1d1606;border-color:var(--gold)}
 /* Schafkopf lernen */
 .lzbox{background:var(--felt2);border-radius:18px;padding:16px 18px;display:flex;flex-direction:column;gap:12px;max-width:760px;margin:0 auto}
 .lzbox h2{font-size:26px}.lzbox h3{margin-top:4px}
@@ -157,6 +157,10 @@ input{font:inherit;font-size:16px;min-height:44px;border-radius:10px;border:2px 
 .lzq{display:flex;flex-direction:column;gap:8px}.lzq .btn{text-align:left}.lzbadb{border-color:#e53935!important;color:#ffb4b0}
 .lzfb{border-radius:12px;padding:10px 12px;font-weight:700}.lzfb.good{background:#2e7d3233}.lzfb.bad{background:#c6282833}
 .lznav{justify-content:flex-end}.lzend{text-align:center;align-items:center}
+.rvw{margin-top:12px;text-align:left;background:#0004;border-radius:12px;padding:8px 12px}.rvw summary{font-weight:700;cursor:pointer;color:var(--gold);min-height:32px}.rvw ul{padding-left:18px;margin:6px 0;display:flex;flex-direction:column;gap:8px}.rvw p{margin:6px 0}.rvc .card{--w:30px;display:inline-flex;vertical-align:middle}
+.rpg{display:grid;grid-template-columns:1fr 1fr;gap:8px;text-align:left;margin-top:8px}.rph{background:#0004;border-radius:10px;padding:6px 8px}.rpmini{display:flex;flex-wrap:wrap;gap:3px;margin-top:4px}.rpmini .card{--w:30px}
+.atl{list-style:none;padding:0;display:flex;flex-direction:column;gap:8px;text-align:left}.atl li{background:#0003;border-radius:10px;padding:8px 10px}.atl li.me{outline:2px solid var(--gold)}.atr{font-size:13px;font-weight:700;border-radius:8px;padding:1px 8px;margin-left:6px}.at-gut{background:#2e7d32}.at-geht{background:#558b2f}.at-riskant{background:#b26a00}.at-nein{background:#8e2424}.lztest{margin-top:8px}
+.tutbox.qz{text-align:left}
 .tutbox{display:flex;gap:10px;align-items:flex-start;background:#fff8e1;color:#3a2a00;border-radius:14px;padding:10px 12px;margin:8px 0;font-size:16px;line-height:1.4}
 .tutbox .btn{margin-top:6px;min-height:40px;padding:4px 14px}.tutbox .btn.alt{color:#3a2a00;border-color:#3a2a0066}.tuti{font-size:22px}
 .card.trmp{box-shadow:0 0 0 3px var(--gold),0 4px 10px #0006}.card.tipc{transform:translateY(-12px);box-shadow:0 0 0 4px #4caf50,0 6px 14px #0008}
@@ -586,7 +590,7 @@ function tick(){
     else if(k.phase==='hz'&&k.pl[k.hzAt].ai)timer=setTimeout(aiHz,900);
     else if(k.phase==='hzgive'&&k.pl[k.hzAcc].ai)timer=setTimeout(aiGive,900);
     else if(k.phase==='redeal')timer=setTimeout(kNext,2200);
-    else if(k.phase==='play'){if(k.full){if(!k.tut)timer=setTimeout(kCollect,1400)}else if(k.pl[k.cur].ai)timer=setTimeout(aiKCard,k.cards===0?2600:k.tut?1300:800)}
+    else if(k.phase==='play'){if(k.quiz)return;if(k.full){if(!k.tut)timer=setTimeout(kCollect,1400)}else if(k.pl[k.cur].ai)timer=setTimeout(aiKCard,k.cards===0?2600:k.tut?1300:800)}
     return;
   }
   const q=S.gg;
@@ -618,6 +622,7 @@ function menu(){
     <div class="row" style="justify-content:flex-start;margin-top:auto">${S.gg&&S.gg.phase!=='done'?'<button class="btn" data-act="gresume">Weiterspielen</button><button class="btn alt" data-act="gstart">Neues Spiel</button>':`<button class="btn" data-act="gstart">${S.gg?'Neues Spiel':'Spiel starten'}</button>`}</div></article>
    <article class="tile"><h2>Schafkopf</h2><p>Zu viert mit dem bayerischen Blatt, du gegen drei Computer. Sauspiel, Solo und Wenz, dazu nach Wahl Geier, Farbwenz und Hochzeit. Freies Spiel oder Turnier mit Plus-Minus-Liste.</p>
     ${kCfgUI(kcfg(),true)}
+    <label id="klvl">Computer spielen</label><div class="seg" role="group" aria-labelledby="klvl">${Object.entries(KLVS).map(([v,t])=>`<button data-act="klv" data-v="${v}" aria-pressed="${KLV===v}" style="padding:0 12px">${t}</button>`).join('')}</div>
     <div class="row" style="justify-content:flex-start;margin-top:auto">${S.sk&&!S.net?'<button class="btn" data-act="kresume">Weiterspielen</button><button class="btn alt" data-act="kstart">Neues Spiel</button>':'<button class="btn" data-act="kstart">Spiel starten</button>'}<button class="btn alt" data-act="lzo">Schafkopf lernen</button></div></article>
    <article class="tile"><h2>Chic</h2><p>Das Würfelspiel aus der Kneipe, nach Chicago: drei Würfel, bis zu drei Würfe, Bierfilze. Wer tief ist, kassiert einen Filz, beim Runterspielen legt ab, wer hoch ist. Wer zuletzt noch einen Filz hat, zahlt die Runde.</p>
     <label id="chl">Spielart</label><div class="seg" role="group" aria-labelledby="chl"><button data-act="chot" data-i="0" aria-pressed="${!S.chot}">Gegen Computer</button><button data-act="chot" data-i="1" aria-pressed="${!!S.chot}">Auf einem Gerät</button></div>
@@ -994,11 +999,11 @@ function kDeal(){
   const d=shuffle(kdeck(g.cfg)),n=kHS(g);
   g.hands=[0,1,2,3].map(i=>ksort(d.slice(i*n,i*n+n)));
   const order=[1,2,3,4].map(k=>(g.dealer+k)%4);
-  Object.assign(g,{phase:'bid',q:order,at:order[0],inBid:[true,true,true,true],best:null,said:{},game:null,trick:[],no:0,cards:0,won:[[],[],[],[]],tricks:[0,0,0,0],full:false,res:null,cur:null,kontra:null,re:null,kAt:0,hzQ:null,hzAt:null,hzAcc:null,orig:null,last:null,r2:false});
+  Object.assign(g,{phase:'bid',q:order,at:order[0],inBid:[true,true,true,true],best:null,said:{},game:null,trick:[],no:0,cards:0,won:[[],[],[],[]],tricks:[0,0,0,0],full:false,res:null,cur:null,kontra:null,re:null,kAt:0,hzQ:null,hzAt:null,hzAcc:null,orig:null,last:null,r2:false,tl:[],dev:[],quiz:null,qs:{ok:0,n:0}});S.krp=null;
   fx(g,'mischen');klog(`Spiel ${g.round}: ${kn(g.dealer)} gibt.`);render();
 }
 function kBid(p,code){
-  const g=KG();
+  const g=KG();if(!g.r2)kNoteBid(g,p,code);
   if(!code){g.inBid[p]=false;g.said[p]='weiter';klog(`${kn(p)} sagt weiter.`)}
   else{const G=kdec(code),hz=G.t==='hochzeit';g.best={...G,p};g.said[p]=hz?'Hochzeit':'will spielen';klog(hz?`${kn(p)} bietet eine Hochzeit an.`:`${kn(p)} will spielen.`)}
   g.q.shift();
@@ -1079,7 +1084,7 @@ function kWin(){
   return w;
 }
 function kPlay(p,c){
-  const g=KG(),G=g.game;g.hands[p].splice(g.hands[p].indexOf(c),1);g.trick.push({p,c});g.cards++;fx(g,'karte');
+  const g=KG(),G=g.game;kNoteCard(g,p,c);g.hands[p].splice(g.hands[p].indexOf(c),1);g.trick.push({p,c});g.cards++;fx(g,'karte');
   if(G.t==='sau'){
     if(c===G.s*9+8&&!G.known)G.known=true; // nur intern (Computer-Spieler), angezeigt wird es nicht
   }
@@ -1091,9 +1096,11 @@ function kCollect(){
   // Erst wenn der Stich fertig ist, gilt die gerufene Farbe als gesucht: der Partner muss die Sau in diesem Stich zugeben
   if(G.t==='sau'&&!G.gesucht&&cs(l0)===G.s&&!ktr(l0,G))G.gesucht=true;
   g.full=false;g.no++;g.tricks[w]++;g.won[w].push(...g.trick.map(t=>t.c));fx(g,'karten');
+  (g.tl=g.tl||[]).push({t:g.trick.slice(),w});
   g.last=g.trick.slice();g.lastW=w;g.trick=[];g.cur=w;
   klog(`${kn(w)} macht den ${g.no}. Stich.`);
   if(g.no===kHS(g))return kEnd();
+  if(!S.net&&KQZ&&g.no>=2&&g.no%2===0)g.quiz=kMkQuiz(g,M_());
   render();
 }
 function kLauf(G,g){
@@ -1176,14 +1183,14 @@ function aiBid(dry){
     if(G.t==='sau'){const r=kEval(h,SAUG);e=r.x;need=r.n>=Math.round(4*k)?8.5*k:99}
     else if(G.t==='hochzeit'){e=h.filter(c=>cr(c)===8).length>=2?7:0;need=6.5}
     else{const r=kEval(h,G);e=r.x;need=(G.t==='wenz'||G.t==='geier'?12.5:13.5)*k+(k<1?1.8:0);if(r.n<(G.t==='wenz'||G.t==='geier'?2:Math.round(5*k)))need=99;if(G.tout)need=need*1.45}
-    const m=e-need+(krank(G,g.cfg)-1)*.01+(G.t==='sau'?-h.filter(c=>cs(c)===G.s).length*.05:0);
+    const m=e-need-(dry!==true&&kLv(p)==='locker'?1.2*k:0)+(krank(G,g.cfg)-1)*.01+(G.t==='sau'?-h.filter(c=>cs(c)===G.s).length*.05:0);
     if(m>=0&&m+krank(G,g.cfg)>bv){bv=m+krank(G,g.cfg);best=code}}
   if(dry===true)return best;
   kBid(p,best);
 }
 function aiHz(){const g=KG(),p=g.hzAt;kHz(p,g.hands[p].filter(c=>ktr(c,SAUG)).length>=Math.round(4*kHS(g)/8)&&Math.random()<.8)}
 function aiGive(){const g=KG(),p=g.hzAcc,L=kGiveOk(p);kGive(p,L.reduce((a,b)=>aug(b)<aug(a)||(aug(b)===aug(a)&&cr(b)<cr(a))?b:a))}
-function aiKontra(p){const g=KG(),r=kEval(g.hands[p],g.game);return r.n>=Math.round(5*kHS(g)/8)&&r.x>=11*kHS(g)/8&&Math.random()<.7}
+function aiKontra(p){if(kLv(p)==='locker')return false;const g=KG(),r=kEval(g.hands[p],g.game);return r.n>=Math.round(5*kHS(g)/8)&&r.x>=11*kHS(g)/8&&Math.random()<.7}
 function aiRe(p){const g=KG(),r=kEval(g.hands[p],g.game);return r.x>=15*kHS(g)/8}
 function kFriends(p){
   const G=KG().game;if(!G||G.t==='ramsch')return [];if(G.t==='kreuz')return [(p+2)%4];
@@ -1208,6 +1215,7 @@ function aiKCard(dry){
   const hiP=a=>a.reduce((x,y)=>kpow(y,G)>kpow(x,G)?y:x),loP=a=>a.reduce((x,y)=>kpow(y,G)<kpow(x,G)?y:x);
   const outTr=kOut(G,g,p).filter(x=>ktr(x,G)).length;
   if(L.length===1)c=L[0];
+  else if(dry!==true&&g.pl[p].ai&&kLv(p)==='locker'&&Math.random()<.3)c=L[Math.random()*L.length|0];
   else if(G.t==='ramsch'){
     if(!g.trick.length)c=loP(L);
     else{const safe=L.filter(x=>{g.trick.push({p,c:x});const ww=kWin().p!==p;g.trick.pop();return ww});
@@ -1226,7 +1234,8 @@ function aiKCard(dry){
     }else{
       const called=G.t==='sau'&&!G.gesucht?nt.filter(x=>cs(x)===G.s):[];
       // Gegner: gerufene Farbe anspielen, dann Asse, sonst klein
-      c=called.length?lowV(called):aces.length?aces[0]:nt.length?lowV(nt):loP(L);
+      const sl=(dry===true||kLv(p)==='stark')&&!called.length&&!aces.length?kStarkLead(G,g,p,nt):null;
+      c=called.length?lowV(called):aces.length?aces[0]:sl!=null?sl:nt.length?lowV(nt):loP(L);
     }
   }else{
     const w=kWin(),fr=kFriends(p),last=g.trick.length===3,pts=augs(g.trick.map(t=>t.c));
@@ -1544,19 +1553,23 @@ STUFEN[3].d='Alleinspiel, Abwehr gegen Soli, Kniffe, Wahrscheinlichkeiten und di
 (()=>{const by={};LEKT.forEach(L=>by[L.id]=L);const a=[];STUFEN.forEach((S0,v)=>S0.ids.forEach(id=>{by[id].lv=v;a.push(by[id])}));LEKT.splice(0,LEKT.length,...a)})();
 let LZDONE=(()=>{try{const a=JSON.parse(localStorage.getItem('kr-lern2')||'[]');return Array.isArray(a)?a:[]}catch(e){return []}})();
 const lzDone=i=>LZDONE.includes(LEKT[i].id);
-function lzStep(){const T=S.tut;return LEKT[T.les].s[T.st]}
-function lzReset(){Object.assign(S.tut,{sel:[],seq:[],ok:false,fb:'',bad:0,pick:null})}
+function lzStep(){const T=S.tut;return lzL().s[T.st]}
+function lzReset(){Object.assign(S.tut,{shown:false,sel:[],seq:[],ok:false,fb:'',bad:0,pick:null})}
 function lzScr(){
   const T=S.tut;
+  if(T.at)return atScr();
   if(T.les==null){
     const nx=LEKT.findIndex((L,i)=>!lzDone(i));
     return topBar('Schafkopf','Kurs')+`<div class="lzbox"><p>Ein Kurs in vier Stufen: Jedes Kapitel bringt einen kurzen Input und danach Spielsituationen zum Ausprobieren. Du kannst bei jedem Kapitel einsteigen und alles beliebig oft wiederholen.</p>
       ${nx>=0?`<button class="btn" data-act="lzl" data-i="${nx}">${LZDONE.length?'Weitermachen':'Kurs starten'}: ${esc(LEKT[nx].t)}</button>`:'<p class="lzfb good">Alle Kapitel geschafft. Respekt!</p>'}
       ${STUFEN.map((St,v)=>{const ix=LEKT.map((L,i)=>L.lv===v?i:-1).filter(i=>i>=0),d=ix.filter(lzDone).length;
-        return `<section class="lzst"><h3><span class="lzlv">Stufe ${v+1}</span> ${St.t} <small>${d}/${ix.length}</small></h3><p class="sub">${St.d}</p><ol class="lzlist">${ix.map(i=>`<li><button class="btn ${lzDone(i)?'alt':''}" data-act="lzl" data-i="${i}"><span>${i+1}. ${esc(LEKT[i].t)}</span>${lzDone(i)?'<span class="lzok" aria-label="geschafft">✓</span>':''}</button></li>`).join('')}</ol></section>`}).join('')}
-      <div class="lzpr"><h3>Übungsspiel</h3><p class="sub">Gegen drei Computer mit Hilfen: Trümpfe markiert, Tipp auf Knopfdruck, Erklärung nach jedem Stich und Mitzählhilfe.</p><div class="row" style="justify-content:flex-start"><button class="btn" data-act="lzp" data-i="0">Lange Karte</button><button class="btn alt" data-act="lzp" data-i="1">Kurze Karte</button></div></div></div>`;
+        return `<section class="lzst"><h3><span class="lzlv">Stufe ${v+1}</span> ${St.t} ${LZB.includes(v)?'<span title="Abschlusstest bestanden" aria-label="Abschlusstest bestanden">🏅</span> ':''}<small>${d}/${ix.length}</small></h3><p class="sub">${St.d}</p><ol class="lzlist">${ix.map(i=>`<li><button class="btn ${lzDone(i)?'alt':''}" data-act="lzl" data-i="${i}"><span>${i+1}. ${esc(LEKT[i].t)}</span>${lzDone(i)?'<span class="lzok" aria-label="geschafft">✓</span>':''}</button></li>`).join('')}</ol><button class="btn alt lztest" data-act="lzt" data-i="${v}">Abschlusstest Stufe ${v+1}${LZB.includes(v)?' (bestanden)':''}</button></section>`}).join('')}
+      <div class="lzpr"><h3>Training</h3><p class="sub"><b>Ansage-Trainer:</b> Du bekommst ein Blatt und entscheidest, was du spielst. Danach siehst du, wie die Faustregeln das Blatt bewerten.</p><div class="row" style="justify-content:flex-start"><button class="btn" data-act="lza" data-i="0">Ansage lange Karte</button><button class="btn alt" data-act="lza" data-i="1">Ansage kurze Karte</button></div>
+      <p class="sub"><b>Fehlerkiste:</b> Aufgaben, die nicht auf Anhieb geklappt haben, sammeln sich hier, bis du sie richtig löst.</p><div class="row" style="justify-content:flex-start"><button class="btn alt" data-act="lzf"${LZF.length?'':' disabled'}>Fehlerkiste (${LZF.length})</button></div></div>
+      <div class="lzpr"><h3>Übungsspiel</h3><p class="sub">Gegen drei Computer mit Hilfen: Trümpfe markiert, Tipp auf Knopfdruck, Erklärung nach jedem Stich, Mitzählhilfe und Zählfragen. Nach dem Spiel gibt es einen Rückblick und du kannst das Spiel Stich für Stich nachspielen.</p><div class="row" style="justify-content:flex-start"><button class="btn" data-act="lzp" data-i="0">Lange Karte</button><button class="btn alt" data-act="lzp" data-i="1">Kurze Karte</button></div></div></div>`;
   }
-  const L=LEKT[T.les],st=lzStep(),n=L.s.length;
+  const L=lzL(),st=lzStep(),n=L.s.length;
+  if(T.st>=n&&T.virt)return topBar('Schafkopf','Kurs')+`<div class="lzbox lzend">${lzVirtEnd(T)}</div>`;
   if(T.st>=n){
     const nxt=LEKT[T.les+1],stufe=!nxt||nxt.lv!==L.lv;
     return topBar('Schafkopf','Kurs')+`<div class="lzbox lzend"><h2>${stufe?`Stufe ${L.lv+1} „${STUFEN[L.lv].t}“ geschafft!`:'Kapitel geschafft!'}</h2><p>„${esc(L.t)}“ hast du durch.${stufe&&nxt?` Weiter geht es mit Stufe ${nxt.lv+1}: <b>${STUFEN[nxt.lv].t}</b>.`:''}${stufe?' Probier das Gelernte doch gleich im Übungsspiel aus.':''}</p><div class="row">${nxt?`<button class="btn" data-act="lzl" data-i="${T.les+1}">Nächstes Kapitel: ${esc(nxt.t)}</button>`:''}${stufe?`<button class="btn${nxt?' alt':''}" data-act="lzp" data-i="0">Übungsspiel</button>`:''}<button class="btn alt" data-act="lzo">Übersicht</button></div></div>`;
@@ -1573,20 +1586,28 @@ function lzScr(){
   const quiz=st.k==='quiz'?`<div class="lzq">${st.o.map((o,i)=>`<button class="btn ${T.ok&&i===st.a?'':'alt'}${T.pick===i&&!T.ok?' lzbadb':''}" data-act="lzq" data-i="${i}"${T.ok?' disabled':''}>${esc(o)}</button>`).join('')}</div>`:'';
   const fb=T.fb?`<p class="lzfb ${T.ok?'good':'bad'}" role="status">${T.fb}</p>`:'';
   const ctl=`<div class="row lznav">${T.st>0?'<button class="btn alt" data-act="lzb">Zurück</button>':''}${st.k==='all'&&!T.ok?`<button class="btn" data-act="lzk"${T.sel.length?'':' disabled'}>Prüfen</button>`:''}${ask&&!T.ok&&T.bad>=2?'<button class="btn alt" data-act="lzs">Lösung zeigen</button>':''}${solved?`<button class="btn" data-act="lzn">${T.st+1<n?'Weiter':'Fertig'}</button>`:''}</div>`;
-  return topBar('Schafkopf','Kurs')+`<div class="lzbox"><p class="lzkap">Stufe ${L.lv+1} · ${STUFEN[L.lv].t}</p><h2>${esc(L.t)}</h2><div class="lzbar"><i style="width:${Math.round(T.st/n*100)}%"></i></div>
+  return topBar('Schafkopf','Kurs')+`<div class="lzbox"><p class="lzkap">${T.virt?`${esc(T.virt.kap)} · Aufgabe ${T.st+1} von ${n}${st._from?' · aus „'+esc(st._from)+'“':''}`:`Stufe ${L.lv+1} · ${STUFEN[L.lv].t}`}</p><h2>${esc(L.t)}</h2><div class="lzbar"><i style="width:${Math.round(T.st/n*100)}%"></i></div>
     ${st.sit?`<p class="lzsit">${st.sit}</p>`:''}<p class="lztxt">${st.t}</p>${table}${st.c?`<div class="lzcards${st.big?' lzbig':''}">${cards}</div>`:''}${quiz}${fb}${ctl}</div>`;
 }
-function lzSolve(){const T=S.tut,st=lzStep();T.ok=true;T.fb='👍 '+st.x;if(st.k==='all')T.sel=st.ok.slice();if(st.k==='seq')T.seq=st.ok.slice()}
+function lzSolve(shown){if(shown)S.tut.shown=true;const T=S.tut,st=lzStep();T.ok=true;T.fb='👍 '+st.x;if(st.k==='all')T.sel=st.ok.slice();if(st.k==='seq')T.seq=st.ok.slice()}
 function lzAct(a,i){
+  if(a==='lza'||a==='lzab'||a==='lzan')return atAct(a,i);
+  if(a==='lzf'){const s=shuffle(lzKiste()).slice(0,10);if(!s.length)return render();return lzStartVirt({t:'Fehlerkiste',kap:'Fehlerkiste',s,kiste:1,got:{}})}
+  if(a==='lzt'&&STUFEN[i]){const s=shuffle(lzPool(L=>L.lv===i)).slice(0,10);return lzStartVirt({t:`Abschlusstest: ${STUFEN[i].t}`,kap:`Abschlusstest Stufe ${i+1}`,s,test:i,got:{}})}
+  const T=S.tut,b0=T&&T.bad,st0=T&&T.les!=null&&!T.at?lzStep():null;
+  lzAct0(a,i);
+  if(st0&&S.tut===T&&(T.bad>b0||(a==='lzs'&&T.ok))&&st0.k!=='info')lzMiss(st0);
+}
+function lzAct0(a,i){
   const T=S.tut;
   if(a==='lzo'){S.scr='lern';S.tut={les:null};lzReset();return render()}
   if(a==='lzl'){S.tut={les:i,st:0};lzReset();return render()}
-  if(a==='lzp'){kStart(localRoster(3),{...KDEF,karte:i===1?'kurz':'lang'});S.sk.tut=true;S.kZ=true;klog('Übungsspiel: Hilfen sind an.');return render()}
-  if(T.les==null)return;
+  if(a==='lzp'){kStart(localRoster(3),{...KDEF,karte:i===1?'kurz':'lang'});S.sk.tut=true;S.kZ=true;KQZ=true;klog('Übungsspiel: Hilfen sind an.');return render()}
+  if(T.les==null||T.at)return;
   const st=lzStep();if(!st)return;
-  if(a==='lzn'){if(T.ok||st.k==='info'){T.st++;lzReset();if(T.st>=LEKT[T.les].s.length&&!lzDone(T.les)){LZDONE.push(LEKT[T.les].id);try{localStorage.setItem('kr-lern2',JSON.stringify(LZDONE))}catch(e){}}}return render()}
+  if(a==='lzn'){if(T.ok||st.k==='info'){const V=T.virt;if(V&&T.ok&&!T.bad&&!T.shown){V.got[T.st]=1;if(V.kiste){LZF=LZF.filter(k=>k!==st._key);lzSave()}}T.st++;lzReset();if(!V&&T.st>=LEKT[T.les].s.length&&!lzDone(T.les)){LZDONE.push(LEKT[T.les].id);try{localStorage.setItem('kr-lern2',JSON.stringify(LZDONE))}catch(e){}}}return render()}
   if(a==='lzb'){if(T.st>0){T.st--;lzReset()}return render()}
-  if(a==='lzs'){lzSolve();return render()}
+  if(a==='lzs'){lzSolve(true);return render()}
   if(T.ok)return;
   if(a==='lzq'&&st.k==='quiz'){T.pick=i;if(i===st.a)lzSolve();else{T.bad++;T.fb='Nicht ganz. Versuch es nochmal.'}return render()}
   if(a==='lzc'){
@@ -1626,7 +1647,7 @@ function kTutBox(g,M){
   const G=g.game;let t='';
   if(g.phase==='bid'){
     if(g.at===M){const h=g.hands[M],n=h.filter(c=>ktr(c,SAUG)).length,ou=h.filter(c=>cr(c)>=5&&cr(c)<=6).length;
-      const best=kTipBid(M);t=`Du hast <b>${n} Trümpfe</b> fürs Sauspiel, davon ${ou} Ober oder Unter. ${g.cfg.karte==='kurz'?'Faustregel kurze Karte: ab 3 guten Trümpfen (Eichel- und Gras-Ober plus einer) mit zwei Säuen oder Sau und Zehner, leichter ab 4, sehr gut mit 5.':'Faustregel lange Karte: ab 4 Trümpfen, richtig gut ab 5.'} <b>Tipp:</b> ${best?esc(kshort(kdec(best))):'Weiter sagen'}.`}
+      const best=kTipBid(M);t=`Du hast <b>${n} Trümpfe</b> fürs Sauspiel, davon ${ou} Ober oder Unter. ${g.cfg.karte==='kurz'?'Faustregel kurze Karte: ab 3 guten Trümpfen (Eichel- und Gras-Ober plus einer) mit zwei Säuen oder Sau und Zehner, leichter ab 4, sehr gut mit 5.':'Faustregel lange Karte: ab 4 Trümpfen, richtig gut ab 5.'} <b>Tipp:</b> ${best?esc(kshort(kdec(best)))+'. '+esc(kRateFor(g,M)[best].why):'Weiter sagen. Kein Spiel passt gut zu deinem Blatt.'}`}
     else t='Reihum sagt jeder an, ob er spielen will. Danach geht es los.';
   }else if(g.phase==='hz'||g.phase==='hzgive')t='Hochzeit: Wer genau einen Trumpf hat, bietet ihn an. Wer annimmt, spielt mit ihm zusammen.';
   else if(g.phase==='play'&&G){
@@ -1639,7 +1660,7 @@ function kTutBox(g,M){
   }else if(g.phase==='done')t='Das Spiel ist aus. Unter „Abrechnung“ siehst du, wie gezählt wurde.';
   return t?`<div class="tutbox"><span class="tuti" aria-hidden="true">💡</span><div>${t}</div></div>`:'';
 }
-function kTipBid(p){const g=KG();return g.at===p?aiBid(true):null}
+function kTipBid(p){const g=KG();return g.at===p?kBest(kRateFor(g,p)):null}
 
 
 /* Mitzählhilfe: Trümpfe und Augen (nur offline, nur sichtbare Informationen) */
@@ -1661,6 +1682,249 @@ function kZaehl(g,M){
     <p>Trümpfe: <b>${all.length}</b> im Spiel · <b>${gone.length}</b> gefallen · <b>${mine.length}</b> bei dir · <b>${rest.length}</b> bei den anderen</p>
     ${rest.length?`<div class="zmini" aria-label="Trümpfe bei den anderen">${ksort(rest.slice(),G).map(c=>card(c)).join('')}</div>`:'<p class="sub">Die anderen haben keinen Trumpf mehr.</p>'}
     <p>Augen in den Stichen: ${[0,1,2,3].map(i=>`${who(i)} <b>${A[i]}</b>`).join(' · ')}</p>${partyTxt}</div>`;
+}
+/* ===== Schafkopf: Training und Auswertung ===== */
+// Spielstärke der Computer (nur Spiele auf diesem Gerät)
+const KLVS={locker:'Locker',normal:'Normal',stark:'Stark'};
+let KLV=(()=>{try{const v=localStorage.getItem('kr-klv');return v in KLVS?v:'normal'}catch(e){return 'normal'}})();
+function kLv(p){const g=KG(),q=g&&g.pl[p];return q&&q.lv?q.lv:S.net?'normal':KLV}
+// Starke Computer und Tipps: Ausspiel als Gegner nach den Faustregeln
+function kStarkLead(G,g,p,nt){
+  if(!nt.length)return null;
+  const val=x=>aug(x)*3+kpow(x,G)/40,low=a=>a.reduce((x,y)=>val(y)<val(x)?y:x);
+  const by=[0,1,2,3].map(s=>nt.filter(x=>cs(x)===s)).filter(a=>a.length);
+  if(G.t==='sau'&&!G.gesucht){const ok=by.filter(a=>!a.some(x=>cr(x)===8));return ok.length?low(ok.reduce((x,y)=>y.length>x.length?y:x)):null} // Rufarbe frei: Farbe ohne eigene Sau
+  if(G.t==='solo'||G.t==='fwenz'){const d=(G.p-p+4)%4;
+    if(d===1)return low(by.reduce((x,y)=>y.length>x.length?y:x));                                   // kurzer Weg: lange Farbe
+    if(d===3){const ok=by.filter(a=>!a.some(x=>cr(x)===8));if(ok.length)return low(ok.reduce((x,y)=>y.length<x.length?y:x))} // langer Weg: kurze Farbe, keine Sau
+  }
+  return null;
+}
+
+/* Ansage bewerten (Faustregeln für lange und kurze Karte) */
+const RSC={gut:3,geht:2,riskant:1,nein:0},RTX={gut:'gut',geht:'spielbar',riskant:'riskant',nein:'zu schwach'};
+const fmtN=x=>String(x).replace('.',',');
+function kRunTop(h,G,karte){const T=kdeck({karte}).filter(c=>ktr(c,G)).sort((a,b)=>kpow(b,G)-kpow(a,G));let n=0;for(const c of T){if(!h.includes(c))break;n++}return n}
+// Wie viele Stiche gibt der Alleinspieler voraussichtlich ab? (Trumpf ziehen gegen gleichmäßig verteilte Trümpfe, dann die Farben)
+function kLos(h,G,karte){
+  const deck=kdeck({karte}),T=deck.filter(c=>ktr(c,G)).sort((a,b)=>kpow(b,G)-kpow(a,G));
+  const my=T.filter(c=>h.includes(c)),opp=[[],[]];T.filter(c=>!h.includes(c)).forEach((c,i)=>opp[i%2].push(c)); // vorsichtig: Trümpfe der Gegner bei nur zwei Spielern
+  let tl=0;
+  while(my.length&&opp.some(o=>o.length)){
+    const m=my.shift();let b=-1;
+    opp.forEach((o,i)=>{if(o.length&&kpow(o[0],G)>kpow(m,G)&&(b<0||kpow(o[0],G)>kpow(opp[b][0],G)))b=i});
+    opp.forEach((o,i)=>{if(o.length){if(i===b)o.shift();else o.pop()}});if(b>=0)tl++;
+  }
+  const left=opp.reduce((x,o)=>x+o.length,0);let sl=0,win=0;
+  for(const s of [0,1,2,3]){
+    const all=deck.filter(c=>cs(c)===s&&!ktr(c,G)).sort((a,b)=>kpow(b,G)-kpow(a,G)),f=all.filter(c=>h.includes(c)),n=f.length;if(!n)continue;
+    const A=f.includes(all[0]),Z=f.includes(all[1]),K=f.includes(all[2]);
+    const l=A&&Z?0:A?(n===1?0:.5):Z?(n===1||K?1:1.5):(n===1?1:n>=4?2:1.5);
+    sl+=l;win+=Math.max(0,n-l);
+  }
+  const cut=Math.min(left,Math.floor(win));
+  return {trump:tl,side:sl+cut,total:tl+sl+cut};
+}
+function kRate(h,karte,pos){
+  const kurz=karte==='kurz',R={},has=x=>h.includes(kc(x));
+  const fehl=G=>h.filter(c=>!ktr(c,G)),saus=G=>fehl(G).filter(c=>cr(c)===8).length;
+  const s10=G=>{const f=fehl(G);return [0,1,2,3].some(s=>f.includes(s*9+8)&&f.includes(s*9+4))};
+  const trS=h.filter(c=>ktr(c,SAUG)),nS=trS.length,pl=n=>n===1?'einen Trumpf':n+' Trümpfe';
+  // Sauspiel
+  const callsN=kCalls(h,{unbek:false}),callsU=kCalls(h,{unbek:true});
+  if(callsU.length){
+    let r,why;const sa=saus(SAUG),fOK=sa>=2||s10(SAUG);
+    if(kurz){
+      const g3=has('EO')&&has('GO')&&(has('HO')||has('SO')||has('EU')),a3=has('EO')&&has('HO')&&has('SO');
+      if(nS>=5){r='gut';why=`${nS} Trümpfe: Damit bist du sehr gut dabei.`}
+      else if(nS===4){r='gut';why='Vier Trümpfe reichen bei der kurzen Karte gut für ein Sauspiel.'}
+      else if(nS===3){
+        if(g3&&fOK){r='geht';why='Drei gute Trümpfe und gute Fehlkarten (zwei Säue oder Sau und Zehner): Das reicht.'}
+        else if(a3&&fOK){r='riskant';why='Eichel-, Herz- und Schellen-Ober mit guten Fehlkarten geht, ist aber riskant.'}
+        else{r='nein';why=!fOK?'Drei Trümpfe reichen nur mit guten Fehlkarten: zwei Säue oder Sau und Zehner einer Farbe.':'Drei Trümpfe reichen nur, wenn es gute sind: Eichel- und Gras-Ober plus Herz-Ober, Schellen-Ober oder Eichel-Unter.'}}
+      else{r='nein';why=`Nur ${pl(nS)}: zu wenig für ein Sauspiel.`}
+    }else{
+      const hiO=has('EO')||has('GO')||has('HO'),U=trS.some(c=>cr(c)===5),free=[0,1,3].some(s=>!fehl(SAUG).some(c=>cs(c)===s));
+      if(nS>=5){r='gut';why=nS>=6?`${nS} Trümpfe: ein starkes Sauspiel. Schau, ob es sogar für ein Solo reicht.`:'Fünf Trümpfe: ein richtig gutes Sauspiel.'}
+      else if(nS===4){
+        if(hiO&&U&&sa>=2){r='gut';why='Vier Trümpfe mit hohem Ober und Unter, dazu zwei Säue.'}
+        else if(hiO&&U&&(sa||free)){r='geht';why='Vier Trümpfe mit hohem Ober und Unter, dazu eine Sau oder eine freie Farbe: spielbar.'}
+        else{r='riskant';why='Vier Trümpfe, aber ohne hohen Ober, Unter und Säue ist das knapp.'}}
+      else{r='nein';why=`Nur ${pl(nS)}: Bei der langen Karte brauchst du mindestens vier.`}
+    }
+    const cnt=s=>fehl(SAUG).filter(c=>cs(c)===s),top=s=>Math.max(0,...cnt(s).map(c=>NTO[cr(c)]));
+    const best=callsU.slice().sort((a,b)=>(cnt(a).length||9)-(cnt(b).length||9)||top(b)-top(a))[0];
+    for(const s of callsU){
+      let w=why,rr=r;const alt=RSC[r]>=2&&s!==best&&callsN.includes(best)&&callsN.includes(s);
+      if(!callsN.includes(s))w+=' Weil du gesperrt bist, geht nur ein unbekanntes Sauspiel.';
+      else if(alt){w+=` Ruf aber lieber die ${SN[best]}-Sau: ${cnt(best).length<cnt(s).length?'Von der Farbe hast du weniger Karten, da wirst du schneller frei.':'Gleich viele Karten, aber dort ist deine Karte höher.'}`;if(RSC[rr]>2)rr='geht'}
+      R[10+s]={r:rr,why:w,alt:alt?10+best:null};
+    }
+  }
+  // Hochzeit
+  if(nS===1){const sa=saus(SAUG);R[20]=sa>=2?{r:'gut',why:`Nur ein Trumpf, aber ${sa} Säue: eine gute Hochzeit.`}:sa?{r:'geht',why:'Nur ein Trumpf: Du kannst ihn als Hochzeit anbieten. Mit mehr Säuen wäre sie stärker.'}:{r:'riskant',why:'Nur ein Trumpf und keine Sau: Als Hochzeit bist du ein schwacher Partner.'}}
+  // Farbsolo
+  for(const s of [0,1,2,3]){
+    const G={t:'solo',s},tr=h.filter(c=>ktr(c,G)),n=tr.length,O=tr.filter(c=>cr(c)===6).length,run=kRunTop(h,G,karte),fs=saus(G),L=kLos(h,G,karte);let r,why;
+    if(kurz){
+      if(n>=6){r='gut';why='Nur Trümpfe auf der Hand. Vielleicht sogar ein Tout.'}
+      else if(n===5){
+        if(O>=2&&run>=2&&fs){r='geht';why='Fünf Trümpfe mit zwei laufenden Obern und einer Sau. Ein Solo mit fünf Trümpfen ist aber immer etwas riskant.'}
+        else if(O>=1){r='riskant';why='Fünf Trümpfe: Das ist schon eher riskant. Wie gut sind die Trümpfe, wo sitzt du?'}
+        else{r='nein';why='Fünf Trümpfe ohne Ober: zu schwach.'}}
+      else if(n===4){
+        const l3=has('EO')&&has('GO')&&has('HO'),al=has('EO')&&has('GO')&&has('SO'),fok=fs>=2||s10(G);
+        if((l3||al)&&fok){
+          if(pos===0){r=l3?'geht':'riskant';why=l3?'Freches Solo: drei Laufende und gute Fehlkarten. Das geht, weil du ausspielst.':'Eichel-, Gras- und Schellen-Ober mit guten Fehlkarten: äußerst riskant, höchstens weil du ausspielst.'}
+          else if(pos===3){r=l3?'riskant':'nein';why=l3?'Freches Solo von ganz hinten: Da brauchst du Glück mit der Verteilung.':'Mit Eichel-, Gras- und Schellen-Ober von ganz hinten: zu riskant.'}
+          else{r='nein';why='Ein Solo mit vier Trümpfen spielst du nur, wenn du ausspielst, oder mit Glück ganz hinten.'}}
+        else{r='nein';why='Mit vier Trümpfen geht ein Solo nur mit drei Laufenden (oder Eichel-, Gras- und Schellen-Ober) und zwei Säuen oder Sau und Zehner.'}}
+      else{r='nein';why=`Nur ${pl(n)}: zu wenig für ein Solo.`}
+    }else{
+      if(n>=7){r=O?'gut':'riskant';why=O?`${n} Trümpfe: ein starkes Solo.`:`${n} Trümpfe, aber kein Ober: Die Ober der Gegner tun weh.`}
+      else if(n===6){
+        if(O>=2){r=run>=2&&fs?'gut':'geht';why='Sechs Trümpfe mit zwei Obern: Da gehen auch zwei schwächere Fehlkarten.'}
+        else if(O===1){r='riskant';why='Sechs Trümpfe, aber nur ein Ober: knapp.'}
+        else{r='nein';why='Sechs Trümpfe ohne Ober: zu schwach.'}}
+      else if(n===5){
+        if(fs>=2&&run>=3){r='geht';why='Fünf Trümpfe mit drei Laufenden und Säuen: Das kann gehen.'}
+        else if(fs>=2&&O>=2){r='riskant';why='Fünf Trümpfe sind ein schwaches Solo. Mit zwei Obern und Säuen ist es riskant, aber möglich.'}
+        else{r='nein';why='Mit fünf Trümpfen brauchst du gute Fehlkarten, also Säue.'}}
+      else{r='nein';why=`Nur ${pl(n)}: Bei der langen Karte brauchst du für ein Solo mindestens fünf.`}
+    }
+    if(n>=4)why+=` Voraussichtlich gibst du etwa ${fmtN(L.total)} Stich${L.total===1?'':'e'} ab.`;
+    R[30+s]={r,why,los:L.total};
+  }
+  // Wenz, Geier, Farbwenz: abgegebene Stiche zählen
+  const byLos=(code,G)=>{
+    const nt=h.filter(c=>ktr(c,G)).length,min=G.t==='fwenz'?(kurz?3:4):2;
+    if(nt<min){R[code]={r:'nein',los:9,why:`Nur ${pl(nt)}: Dafür brauchst du mindestens ${min}.`};return}
+    const L=kLos(h,G,karte),t=L.total,lim=kurz?[1,1.5,2]:[1.5,2.5,3];
+    let r=t<=lim[0]?'gut':t<=lim[1]?'geht':t<=lim[2]?'riskant':'nein';const mid=r==='riskant'&&(pos===1||pos===2);if(mid)r='nein';
+    R[code]={r,los:t,why:`Voraussichtlich gibst du etwa ${fmtN(t)} Stich${t===1?'':'e'} ab (Trumpf ${fmtN(L.trump)}, Farben ${fmtN(L.side)}). ${r==='gut'?'Ein gutes Spiel.':r==='geht'?'Das kann gehen.':r==='riskant'?'Knapp: geht nur, weil du vorne oder ganz hinten sitzt.':mid?'Knapp, und in der Mitte ist das zu gefährlich.':kurz?'Bei der kurzen Karte sind mehr als zwei zu viel.':'Mehr als drei sind zu viel.'}`};
+  };
+  byLos(40,{t:'wenz'});byLos(60,{t:'geier'});for(const s of [0,1,2,3])byLos(50+s,{t:'fwenz',s});
+  return R;
+}
+const KRK=c=>c>=30?3:c===20?2:c>=10?1:0;
+const kOptName=c=>c?kshort(kdec(c)):'Weiter';
+function kBest(R){const c=Object.keys(R).map(Number).filter(c=>c&&RSC[R[c].r]>=2);
+  return c.length?c.sort((a,b)=>RSC[R[b].r]-RSC[R[a].r]||KRK(b)-KRK(a)||(R[a].los??9)-(R[b].los??9)||a-b)[0]:0}
+function kJudge(R,pick){
+  const best=kBest(R),top=Math.max(0,...Object.keys(R).map(Number).filter(Boolean).map(c=>RSC[R[c].r]));
+  if(!pick)return best?{ok:false,head:'Da war mehr drin.',txt:`${kOptName(best)} wäre gegangen: ${R[best].why}`}:{ok:true,head:'Richtig: weiter.',txt:top===1?'Ein Spiel wäre höchstens riskant gewesen. Weiter sagen ist hier vernünftig.':'Kein Spiel passt zu diesem Blatt.'};
+  const r=R[pick];if(!r)return {ok:false,head:'Das geht nicht.',txt:''};
+  const sc=RSC[r.r],sug=best?` Besser: ${kOptName(best)}. ${R[best].why}`:' Hier sagst du besser weiter.';
+  if(pick===best)return {ok:true,head:'Richtig!',txt:r.why};
+  if(sc>=2)return r.alt?{ok:false,head:'Fast.',txt:r.why}:{ok:true,head:'Geht auch.',txt:`${r.why}${best&&RSC[R[best].r]>sc||best&&KRK(best)>KRK(pick)?` Noch besser wäre ${kOptName(best)}: ${R[best].why}`:''}`};
+  if(sc===1)return {ok:false,head:'Mutig.',txt:r.why+sug};
+  return {ok:false,head:'Zu schwach.',txt:r.why+sug};
+}
+function kRateFor(g,p){const R=kRate(g.hands[p],g.cfg.karte,kpos(g,p)),o=kOptions(p),F={};for(const c of o)if(c&&R[c%100])F[c%100]=R[c%100];return F}
+
+/* Rückblick: Wo hätte der Tipp anders gespielt? */
+function kWinsWith(g,p,c){g.trick.push({p,c});const w=kWin().p===p;g.trick.pop();return w}
+function kSame(g,p,a,b){const G=g.game;if(keff(a,G)!==keff(b,G)||aug(a)!==aug(b))return false;return !g.trick.length||kWinsWith(g,p,a)===kWinsWith(g,p,b)}
+function kStake(g,p,a,b){const G=g.game;let s=Math.abs(aug(a)-aug(b));if(g.trick.length&&kWinsWith(g,p,a)!==kWinsWith(g,p,b))s+=augs(g.trick.map(t=>t.c))+5;if(ktr(a,G)!==ktr(b,G))s+=3;return s}
+function kNoteCard(g,p,c){
+  if(S.net||g.pl[p].ai||g.cur!==p||g.full||g.quiz)return;
+  if(kLegal(p).length<2)return;
+  const t=kTipCard(p);if(!t||t.c===c||kSame(g,p,c,t.c))return;
+  (g.dev=g.dev||[]).push({no:g.no+1,c,tip:t.c,why:t.why,stake:kStake(g,p,c,t.c)});
+}
+function kNoteBid(g,p,code){
+  if(S.net||g.pl[p].ai||g.phase!=='bid'||g.at!==p)return;
+  const F=kRateFor(g,p),j=kJudge(F,code%100);if(j.ok)return;
+  (g.dev=g.dev||[]).push({bid:1,why:`Du hast ${code?kOptName(code%100)+' angesagt':'weiter gesagt'}. ${j.head} ${j.txt}`,stake:40});
+}
+function kReview(g,M){
+  if(S.net||!g.res)return '';
+  const lost=g.res.d[M]<0,D=(g.dev||[]).slice().sort((a,b)=>b.stake-a.stake).slice(0,3).sort((a,b)=>(a.bid?0:a.no)-(b.bid?0:b.no));
+  const it=d=>d.bid?`<li><b>Ansage:</b> ${esc(d.why)}</li>`:`<li><b>Stich ${d.no}:</b> Du hast <span class="rvc">${card(d.c)}</span> gespielt, der Tipp war <span class="rvc">${card(d.tip)}</span>. ${esc(d.why)}</li>`;
+  const qs=g.qs&&g.qs.n?`<p>Zählfragen: <b>${g.qs.ok} von ${g.qs.n}</b> richtig.</p>`:'';
+  return `<details class="rvw"${g.tut?' open':''}><summary>Rückblick</summary>${D.length?`<ul>${D.map(it).join('')}</ul><p class="sub">Oft gibt es mehr als eine gute Karte. Das sind die wichtigsten Stellen, an denen der Tipp anders gewesen wäre.</p>`:'<p>Du hast so gespielt, wie es die Tipps empfehlen. Sauber!</p>'}${qs}${lost?'<p><b>Fünf Fragen nach einem verlorenen Spiel:</b> War die Ansage richtig? Hast du die Trümpfe gezählt? Passte dein Ausspiel zu deiner Rolle? Hast du zur richtigen Zeit geschmiert oder abgespatzt? Hättest du den Schneider verhindern können?</p>':''}</details>`;
+}
+
+/* Zählfragen während des Spiels */
+let KQZ=(()=>{try{return localStorage.getItem('kr-kqz')==='1'}catch(e){return false}})();
+function kMkQuiz(g,M){
+  const G=g.game,played=g.won.flat();let q,ans,x,d;
+  if((g.no/2)%2){
+    const all=kdeck(g.cfg).filter(c=>ktr(c,G)),gone=all.filter(c=>played.includes(c)).length,mine=g.hands[M].filter(c=>ktr(c,G)).length;
+    ans=all.length-gone-mine;q='Wie viele Trümpfe haben die anderen noch?';
+    x=`${all.length} Trümpfe gibt es, ${gone} sind gefallen, ${mine} hast du: ${all.length} − ${gone} − ${mine} = ${ans}.`;d=[1,2,3,-1,-2,-3];
+  }else{
+    const side=G.t==='ramsch'?null:kSide(g,M);
+    if(side&&side.length>1){const v=side.map(i=>augs(g.won[i]));ans=v.reduce((a,b)=>a+b,0);
+      q=`Wie viele Augen hat deine Partei (${side.map(i=>i===M?'du':kn(i)).join(' und ')}) schon?`;
+      const need=side.includes(G.p)||G.t==='kreuz'?61:60;x=`${side.map((i,k)=>`${i===M?'Du':kn(i)} ${v[k]}`).join(' + ')} = ${ans} Augen.${ans<need?` Bis ${need} fehlen noch ${need-ans}.`:' Das reicht schon zum Sieg!'}`}
+    else{ans=augs(g.won[M]);q='Wie viele Augen hast du schon in deinen Stichen?';x=`In deinen Stichen liegen ${ans} Augen.`}
+    d=[3,4,7,10,-3,-4,-7,-10];
+  }
+  const o=[ans];for(const k of shuffle(d.slice())){const v=ans+k;if(v>=0&&!o.includes(v))o.push(v);if(o.length===3)break}
+  return {q,ans,x,o:shuffle(o),a:null};
+}
+function kQuizBox(g){
+  const Q=g.quiz;if(!Q)return '';
+  return `<div class="tutbox qz"><span class="tuti" aria-hidden="true">🧮</span><div><b>Zählfrage:</b> ${esc(Q.q)}<div class="row" style="justify-content:flex-start;margin-top:6px">${Q.o.map(v=>`<button class="btn ${Q.a!=null&&v===Q.ans?'':'alt'}" data-act="kqa" data-i="${v}"${Q.a!=null?' disabled':''}>${v}</button>`).join('')}</div>${Q.a!=null?`<p class="lzfb ${Q.a===Q.ans?'good':'bad'}" role="status">${Q.a===Q.ans?'👍 Richtig! ':'Nicht ganz. '}${esc(Q.x)}</p><button class="btn" data-act="kqn">Weiter</button>`:''}</div></div>`;
+}
+
+/* Spiel nachspielen */
+function kReplay(g,M){
+  if(S.krp==null||S.net||!g.orig||!g.tl||!g.res)return '';
+  const n=g.tl.length,i=Math.max(0,Math.min(S.krp,n)),G=g.game,nm=p=>p===M?'Du':esc(kn(p));
+  const done=g.tl.slice(0,i),played=new Set(done.flatMap(x=>x.t.map(t=>t.c)));
+  const A=[0,1,2,3].map(p=>augs(done.filter(x=>x.w===p).flatMap(x=>x.t.map(t=>t.c))));
+  const hands=[0,1,2,3].map(p=>`<div class="rph"><div><b>${nm(p)}</b>${G.p===p&&G.t!=='ramsch'&&G.t!=='kreuz'?' <span class="tag">Spieler</span>':''}${G.partner===p?' <span class="tag">Partner</span>':''} <span class="sub">${A[p]} Augen</span></div><div class="rpmini">${ksort(g.orig[p].filter(c=>!played.has(c)),G).map(c=>card(c)).join('')||'<span class="sub">keine Karten mehr</span>'}</div></div>`).join('');
+  const cur=i?g.tl[i-1]:null;
+  const head=cur?`<div class="lztr">${cur.t.map(t=>`<span class="lzc${t.p===cur.w?' lzgood':''}"><span class="lzlab">${nm(t.p)}</span>${card(t.c)}</span>`).join('')}</div><p>${esc(du(`${cur.w===M?'Du machst':kn(cur.w)+' macht'} den ${i}. Stich: ${augs(cur.t.map(t=>t.c))} Augen.`))}</p>`
+    :`<p>${esc(du(G.t==='ramsch'?'Ramsch: Jeder spielt für sich.':G.t==='kreuz'?'Kreuzspiel.':`${kn(G.p)} spielt ${kname(G)}${G.partner!=null?' mit '+kn(G.partner):''}.`))} So waren die Karten am Anfang verteilt.</p>`;
+  return `<div class="pop" role="dialog" aria-modal="true" aria-labelledby="rph"><div class="pbox wide"><h2 id="rph">Spiel nachspielen · ${i?`Stich ${i} von ${n}`:'Start'}</h2>${head}<div class="rpg">${hands}</div>
+    <div class="row" style="margin-top:12px"><button class="btn alt" data-act="krp" data-i="${i-1}"${i?'':' disabled'}>Zurück</button><button class="btn" data-act="krp" data-i="${i+1}"${i<n?'':' disabled'}>Weiter</button><button class="btn alt" data-act="krpx">Schließen</button></div></div></div>`;
+}
+
+/* Ansage-Trainer */
+const POSN=['Du spielst aus (1. Stelle)','2. Stelle','3. Stelle','Ganz hinten (4. Stelle)'];
+function atDeal(A){const d=shuffle(kdeck({karte:A.karte}));A.h=ksort(d.slice(0,A.karte==='kurz'?6:8));A.pos=Math.random()*4|0;A.pick=null;A.res=null;A.R=kRate(A.h,A.karte,A.pos)}
+function atScr(){
+  const A=S.tut.at,R=A.R,o=[0,...Object.keys(R).map(Number)];
+  let h='';
+  if(A.pick==null){
+    h+='<div class="kopts">';
+    for(const [ty,lab,ss,f] of KCODES){const b=ss.map(s=>{const c=ty*10+s;return o.includes(c)?`<button class="btn alt" data-act="lzab" data-i="${c}">${f(s)}${ty===1&&!kCalls(A.h,{unbek:false}).includes(s)?' (unbekannt)':''}</button>`:''}).join('');if(b)h+=`<div class="krow"><span>${lab}</span>${b}</div>`}
+    h+='<div class="row"><button class="btn alt" data-act="lzab" data-i="0">Weiter</button></div></div><div class="row"><button class="btn alt" data-act="lzo">Zurück zur Übersicht</button></div>';
+  }else{
+    const j=A.res,L=Object.keys(R).map(Number).filter(c=>RSC[R[c].r]>=1||c===A.pick).sort((a,b)=>RSC[R[b].r]-RSC[R[a].r]||KRK(b)-KRK(a)||(R[a].los??9)-(R[b].los??9));
+    h+=`<p class="lzfb ${j.ok?'good':'bad'}" role="status"><b>${j.ok?'👍 ':''}${esc(j.head)}</b> ${esc(j.txt)}</p>
+      <h3>Alle Möglichkeiten</h3><ul class="atl">${L.map(c=>`<li class="${c===A.pick?'me':''}"><b>${esc(kOptName(c))}</b> <span class="atr at-${R[c].r}">${RTX[R[c].r]}</span><br><span class="sub">${esc(R[c].why)}</span></li>`).join('')}<li><span class="sub">${L.length?'Alle anderen Spiele: zu schwach.':'Kein Spiel ist hier spielbar.'}</span></li></ul>
+      <div class="row"><button class="btn" data-act="lzan">Nächstes Blatt</button><button class="btn alt" data-act="lzo">Übersicht</button></div>`;
+  }
+  return topBar('Schafkopf','Ansage')+`<div class="lzbox"><p class="lzkap">Ansage-Trainer · ${A.karte==='kurz'?'Kurze Karte':'Lange Karte'}</p><h2>Was spielst du?</h2>
+    <p class="lzsit">${POSN[A.pos]}. Vor dir hat noch keiner angesagt.${A.n?` · Bisher ${A.ok} von ${A.n} richtig`:''}</p>
+    <div class="lzcards lzbig">${A.h.map(c=>`<span class="lzc">${card(c)}</span>`).join('')}</div>${h}</div>`;
+}
+function atAct(a,i){
+  const T=S.tut;
+  if(a==='lza'){S.tut={les:null,at:{karte:i===1?'kurz':'lang',n:0,ok:0}};atDeal(S.tut.at);return render()}
+  const A=T&&T.at;if(!A)return;
+  if(a==='lzab'&&A.pick==null&&(i===0||A.R[i])){A.pick=i;A.res=kJudge(A.R,i);A.n++;if(A.res.ok)A.ok++;return render()}
+  if(a==='lzan'){atDeal(A);return render()}
+}
+
+/* Fehlerkiste und Abschlusstests */
+let LZF=(()=>{try{const a=JSON.parse(localStorage.getItem('kr-lzf')||'[]');return Array.isArray(a)?a:[]}catch(e){return []}})();
+let LZB=(()=>{try{const a=JSON.parse(localStorage.getItem('kr-lzb')||'[]');return Array.isArray(a)?a:[]}catch(e){return []}})();
+const lzSave=()=>{try{localStorage.setItem('kr-lzf',JSON.stringify(LZF));localStorage.setItem('kr-lzb',JSON.stringify(LZB))}catch(e){}};
+const lzL=()=>S.tut.virt||LEKT[S.tut.les];
+function lzPool(f,all){const out=[];LEKT.forEach((L,li)=>L.s.forEach((st,si)=>{const key=L.id+':'+si;if(st.k!=='info'&&(all||(!/^(Und\b|Auf diesen)/.test(st.t)&&!/^Gleich/.test(st.sit||'')))&&f(L,key))out.push({...st,_key:key,_from:L.t})}));return out}
+const lzKiste=()=>lzPool((L,k)=>LZF.includes(k),true);
+function lzMiss(st){const T=S.tut,k=st._key||LEKT[T.les].id+':'+T.st;if(!LZF.includes(k)){LZF.push(k);lzSave()}}
+function lzStartVirt(v){S.tut={les:-1,st:0,virt:v};lzReset();render()}
+function lzVirtEnd(T){
+  const V=T.virt,got=Object.keys(V.got).length,n=V.s.length;
+  if(V.test!=null){const pass=got>=Math.ceil(n*.8);if(pass&&!LZB.includes(V.test)){LZB.push(V.test);lzSave()}
+    return `<h2>${pass?`🏅 Stufe ${V.test+1} bestanden!`:'Noch nicht ganz.'}</h2><p>${got} von ${n} Aufgaben auf Anhieb richtig. ${pass?`Du hast das Abzeichen „${STUFEN[V.test].t}“.`:`Ab ${Math.ceil(n*.8)} ist bestanden.`}${LZF.length?' Was danebenging, liegt in der Fehlerkiste.':''}</p><div class="row"><button class="btn" data-act="lzt" data-i="${V.test}">Neuer Test</button>${LZF.length?'<button class="btn alt" data-act="lzf">Fehlerkiste</button>':''}<button class="btn alt" data-act="lzo">Übersicht</button></div>`}
+  return `<h2>Fehlerkiste durch</h2><p>${got} von ${n} saßen auf Anhieb und sind raus aus der Kiste. ${LZF.length?`Noch ${LZF.length} ${LZF.length===1?'Aufgabe':'Aufgaben'} drin.`:'Die Kiste ist leer. Super!'}</p><div class="row">${LZF.length?'<button class="btn" data-act="lzf">Nochmal</button>':''}<button class="btn alt" data-act="lzo">Übersicht</button></div>`;
 }
 /* Darstellung Schafkopf */
 function kCfgUI(cfg,edit){
@@ -1688,12 +1952,12 @@ function kBidUI(M){
   return h+'</div>';
 }
 function kPop(g,M){
-  if(g.phase!=='done'||S.kHide===g.gid+g.round)return '';
+  if(g.phase!=='done'||S.kHide===g.gid+g.round||S.krp!=null)return '';
   const r=g.res,rows=g.pl.map((q,i)=>`<tr><td>${esc(q.n)}</td><td class="${r.d[i]>0?'pos':r.d[i]<0?'neg':''}">${r.d[i]>0?'+':''}${r.d[i]}</td><td><b>${q.pts}</b></td></tr>`).join('');
   return `<div class="pop" role="dialog" aria-modal="true" aria-labelledby="poph"><div class="pbox">${g.cfg.t?`<p class="sub" style="margin:0 0 4px">Spiel ${r.no} von ${g.cfg.t}</p>`:''}<h2 id="poph">${esc(r.title)}</h2><p class="sub">${esc(r.augTxt)}</p>
    <table class="calc">${r.lines.map(([a,b],i)=>`<tr${i===r.lines.length-1?' class="sum"':''}><td>${esc(a)}</td><td>${esc(b)}</td></tr>`).join('')}</table>
    <table class="score"><tr><th>Spieler</th><th>Spiel</th><th>Gesamt</th></tr>${rows}</table>
-   <div class="row" style="margin-top:12px">${isHost()?`<button class="btn" data-act="knext">${g.over?'Endwertung':'Nächstes Spiel'}</button>`:''}<button class="btn alt" data-act="klist">Liste</button><button class="btn alt" data-act="kpop">Tisch ansehen</button></div>${isHost()?'':waitHost()}</div></div>`;
+   <div class="row" style="margin-top:12px">${isHost()?`<button class="btn" data-act="knext">${g.over?'Endwertung':'Nächstes Spiel'}</button>`:''}<button class="btn alt" data-act="klist">Liste</button><button class="btn alt" data-act="kpop">Tisch ansehen</button>${S.net?'':'<button class="btn alt" data-act="krp" data-i="0">Spiel nachspielen</button>'}</div>${kReview(g,M)}${isHost()?'':waitHost()}</div></div>`;
 }
 const pm=x=>x>0?'+'+x:x<0?'−'+(-x):'0';
 function kList(g){
@@ -1718,7 +1982,7 @@ function kFinal(g,M){
     <div class="row" style="margin-top:12px">${isHost()?'<button class="btn" data-act="kagain">Neues Turnier</button>':''}<button class="btn alt" data-act="klist">Liste</button><button class="btn alt" data-act="kfin">Tisch ansehen</button></div>${isHost()?'':waitHost()}</div></div>`;
 }
 function kopf(){
-  const g=KG(),M=M_(),my=g.phase==='play'&&!g.full&&g.cur===M,G=g.game;
+  const g=KG(),M=M_(),my=g.phase==='play'&&!g.full&&!g.quiz&&g.cur===M,G=g.game;
   const T=g.cfg.t,top=topBar('Schafkopf',T?`Turnier ${Math.min(g.hist.length+(g.phase==='done'||g.phase==='final'?0:1),T)}/${T}`:'Spiel '+g.round);
   const kv=S.net&&!S.net.host?(g.kv||{}):{k:kCanK(M),r:kCanRe(M)};
   const open=G&&(G.t==='hochzeit'||g.phase==='done'||g.phase==='final');
@@ -1746,9 +2010,9 @@ function kopf(){
       ${pile(show,M,g.full||done?w:null,'K'+g.gid+g.round+'-'+(g.trick.length?g.no:g.no-1))}<p class="tcount">Stich ${Math.min(g.no+(done?0:1),kHS(g))}/${kHS(g)} ${lastBtn(g)}</p>
       <p class="sub">${du(G.t==='ramsch'?'Ramsch: Wer die meisten Augen hat, verliert.':G.t==='kreuz'?`Kreuzspiel: ${esc(kn(0))} und ${esc(kn(2))} gegen ${esc(kn(1))} und ${esc(kn(3))}.`:esc(kn(G.p))+' spielt '+esc(kname(G))+(open&&G.partner!=null?' mit '+(G.partner===M?'dir':esc(kn(G.partner))):'')+'.')}${g.kontra!=null?' Kontra'+(g.re!=null?' und Re':'')+'.':''}</p>
       ${kbtn?`<div class="row">${kbtn}</div>`:''}
-      ${g.phase==='done'?`<div class="row">${isHost()?`<button class="btn" data-act="knext">${g.over?'Endwertung':'Nächstes Spiel'}</button>`:''}<button class="btn alt" data-act="kpopo">Abrechnung</button></div>`:''}
+      ${g.phase==='done'?`<div class="row">${isHost()?`<button class="btn" data-act="knext">${g.over?'Endwertung':'Nächstes Spiel'}</button>`:''}<button class="btn alt" data-act="kpopo">Abrechnung</button>${S.net?'':'<button class="btn alt" data-act="krp" data-i="0">Nachspielen</button>'}</div>`:''}
       ${g.phase==='final'?`<div class="row">${isHost()?'<button class="btn" data-act="kagain">Neues Turnier</button>':''}<button class="btn alt" data-act="kfino">Endwertung</button></div>`:''}
-      <div class="row"><button class="btn alt" data-act="klist">Liste</button>${S.net?'':`<button class="btn alt" data-act="kz" aria-pressed="${!!S.kZ}">Mitzählen</button>`}</div>${!S.net&&S.kZ?kZaehl(g,M):''}`;
+      ${S.net?'':kQuizBox(g)}<div class="row"><button class="btn alt" data-act="klist">Liste</button>${S.net?'':`<button class="btn alt" data-act="kz" aria-pressed="${!!S.kZ}">Mitzählen</button><button class="btn alt" data-act="kqz" aria-pressed="${KQZ}">Zählfragen</button>`}</div>${!S.net&&S.kZ&&!g.quiz?kZaehl(g,M):''}`;
   }
   const L=my?kLegal(M):[];
   const hint=my?(L.length<g.hands[M].length?'Hell markierte Karten sind erlaubt.':'Tippe eine Karte an, um sie zu spielen.'):'';
@@ -1757,7 +2021,7 @@ function kopf(){
   const hand=g.hands[M].map(c=>card(c,my?{act:'kc',i:c,dis:!L.includes(c),cls:tcl(c)}:give.length?{act:'kgive',i:c,dis:!give.includes(c),cls:tcl(c)}:{cls:tcl(c)})).join('');
   const me=`<div class="me${on(M)?' on':''}">${bub(g.pl[M].n)}<div><b>${esc(g.pl[M].n)}</b>${tags(M)} · <b>${g.pl[M].pts}</b> Punkte · ${g.tricks[M]} Stiche${g.said[M]?' · '+esc(g.said[M]):''}</div>
     <div class="hand8">${hand}</div><p class="hint">${hint}</p></div>`;
-  return top+`<div class="opps opps3">${[1,2,3].map(k=>box((M+k)%4)).join('')}</div>${g.tut?kTutBox(g,M):''}<div class="mid">${center}</div>`+me+`<ul class="log" aria-live="polite">${g.log.map(t=>`<li>${esc(t)}</li>`).join('')}</ul>`+kPop(g,M)+kFinal(g,M)+kList(g)+lastPop(g.last,g.lastW,M,kn);
+  return top+`<div class="opps opps3">${[1,2,3].map(k=>box((M+k)%4)).join('')}</div>${g.tut?kTutBox(g,M):''}<div class="mid">${center}</div>`+me+`<ul class="log" aria-live="polite">${g.log.map(t=>`<li>${esc(t)}</li>`).join('')}</ul>`+kPop(g,M)+kReplay(g,M)+kFinal(g,M)+kList(g)+lastPop(g.last,g.lastW,M,kn);
 }
 
 /* ===== Chic (Würfelspiel, nach Chicago) ===== */
@@ -3239,7 +3503,7 @@ function apply(s,a,i){
     if(a==='kb'&&k.phase==='bid'&&k.at===s&&kOptions(s).includes(n))kBid(s,n);
     else if(a==='khz'&&k.phase==='hz'&&k.hzAt===s)kHz(s,!!n);
     else if(a==='kgive'&&k.phase==='hzgive'&&k.hzAcc===s&&kGiveOk(s).includes(n))kGive(s,n);
-    else if(a==='kc'&&k.phase==='play'&&!k.full&&k.cur===s&&kLegal(s).includes(n))kPlay(s,n);
+    else if(a==='kc'&&k.phase==='play'&&!k.full&&!k.quiz&&k.cur===s&&kLegal(s).includes(n))kPlay(s,n);
     else if(a==='kk'&&kCanK(s)){kKontra(s);render()}
     else if(a==='kr'&&kCanRe(s)){kRe(s);render()}
     else if(a==='knext'&&host&&k.phase==='done'){S.kHide=null;if(k.over){k.phase='final';klog('Endwertung.');render()}else kNext()}
@@ -3314,6 +3578,12 @@ document.addEventListener('click',async e=>{
   else if(a==='bunl'&&S.bf){const ac=bActive();S.bUnl=S.bf.gid+':'+S.bf.open+':'+ac;S.hv=ac;render()}
   else if(a==='cresume'){S.scr='chic';render()}
   else if(a.startsWith('lz')){if(a==='lzo'||S.tut)lzAct(a,i)}
+  else if(a==='klv'&&!S.net){const v=b.dataset.v;if(v in KLVS){KLV=v;try{localStorage.setItem('kr-klv',v)}catch(e){}}render()}
+  else if(a==='kqz'&&!S.net){KQZ=!KQZ;try{localStorage.setItem('kr-kqz',KQZ?'1':'0')}catch(e){}if(!KQZ&&S.sk)S.sk.quiz=null;render()}
+  else if(a==='kqa'&&!S.net&&S.sk&&S.sk.quiz&&S.sk.quiz.a==null){const g=S.sk;g.quiz.a=i;g.qs.n++;if(i===g.quiz.ans)g.qs.ok++;render()}
+  else if(a==='kqn'&&!S.net&&S.sk&&S.sk.quiz){S.sk.quiz=null;render()}
+  else if(a==='krp'&&!S.net&&S.sk&&S.sk.phase!=='play'){S.krp=Math.max(0,i);render()}
+  else if(a==='krpx'){S.krp=null;render()}
   else if(a==='kz'&&!S.net){S.kZ=!S.kZ;try{localStorage.setItem('kr-kz',S.kZ?'1':'0')}catch(e){}render()}
   else if(a==='ktip'&&S.sk&&S.sk.tut){const g=S.sk;S.kTip=g.gid+g.round+'-'+g.cards;render()}
   else if(a==='kcol'&&S.sk&&S.sk.tut&&S.sk.full&&!S.net){kCollect()}
@@ -3376,7 +3646,7 @@ window.addEventListener('pagehide',()=>{try{if(S.net&&!S.net.host&&S.net.via==='
 window.addEventListener('hashchange',()=>{const m=/^#tisch-([a-z0-9]{6})$/i.exec(location.hash);if(m&&!S.net){S.joinCode=m[1].toLowerCase();S.scr='join';render()}});
 
 for(let c=0;c<36;c++)new Image().src=`karten/c${c}.webp`;
-if(/[?&]debug\b/.test(location.search))window.__kr={S:()=>S,score,myVoices,kLegal,kOptions,kpow,kEnd};
+if(/[?&]debug\b/.test(location.search))window.__kr={S:()=>S,score,myVoices,kLegal,kOptions,kpow,kEnd,kRate,kBest,kJudge,kLos,render};
 function start(d){if(d&&d.scr)S=d;const m=/^#tisch-([a-z0-9]{6})$/i.exec(location.hash);if(m){S.joinCode=m[1].toLowerCase();S.scr='join'}render()}
 const hot=window.claude?.hot;
 hot?.snapshot?.(()=>S.net?{...S,net:null,scr:'menu'}:S);

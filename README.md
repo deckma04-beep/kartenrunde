@@ -65,6 +65,15 @@ Geschaffte Kapitel bekommen einen Haken, der im Browser gespeichert bleibt. Dana
 
 **Mitzählen:** In jedem Schafkopf-Spiel auf diesem Gerät gibt es neben „Liste“ den Knopf „Mitzählen“. Er zeigt, wie viele Trümpfe schon gefallen sind und welche die anderen noch haben, die Augen jedes Spielers und wie viel der eigenen Partei noch zu 61 (oder 60) fehlt. Im Online-Spiel gibt es ihn nicht, weil die Mitspieler-Geräte die alten Stiche nicht bekommen.
 
+**Training (nur auf diesem Gerät):**
+- **Ansage-Trainer** (lange oder kurze Karte): Ein zufälliges Blatt und eine Sitzposition; du wählst Sauspiel, Hochzeit, Solo, Wenz, Farbwenz, Geier oder Weiter. Die App bewertet jede Möglichkeit nach den Faustregeln des Kurses (gut, spielbar, riskant, zu schwach) mit Begründung und schätzt, wie viele Stiche du abgibst.
+- **Fehlerkiste:** Aufgaben aus dem Kurs, die nicht auf Anhieb klappen, landen in der Kiste und kommen wieder, bis sie sitzen.
+- **Abschlusstest je Stufe:** 10 gemischte Aufgaben aus der Stufe; ab 8 auf Anhieb richtig gibt es das Abzeichen 🏅.
+- **Zählfragen:** Alle zwei Stiche fragt die App, wie viele Trümpfe die anderen noch haben oder wie viele Augen deine Partei hat, und löst dann auf. Im Übungsspiel an, sonst über den Knopf „Zählfragen“.
+- **Rückblick:** Nach jedem Spiel zeigt die Abrechnung bis zu drei Stellen, an denen du anders als der Tipp gespielt oder angesagt hast, mit Begründung, und nach einem verlorenen Spiel fünf Fragen zur Fehlersuche.
+- **Spiel nachspielen:** Ein fertiges Spiel Stich für Stich durchgehen, mit den Karten aller Spieler und den Augen.
+- **Spielstärke der Computer:** Locker, Normal oder Stark (auf der Schafkopf-Kachel). Locker spielt öfter mal eine beliebige Karte, reizt vorsichtiger und gibt kein Kontra; Stark spielt als Gegner gezielter aus (kurzer Weg, langer Weg, Rufarbe frei).
+
 ## Chic (Würfelspiel)
 
 Nach Chicago, mit drei Würfeln und Bierfilzen.
