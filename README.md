@@ -49,26 +49,19 @@ Tarif: Sauspiel 5, Solo 10, Hochzeit 20, Schneider +5, Schwarz +10, jeder Laufen
 Nach jedem Spiel zeigt ein Fenster die Abrechnung.
 
 ## Schafkopf lernen
-Auf der Schafkopf-Kachel startet „Schafkopf lernen“. Die Lektionen sind in zwei Gruppen geteilt.
+Auf der Schafkopf-Kachel startet „Schafkopf lernen“, ein geführter Kurs in vier Stufen. Jedes Kapitel bringt einen kurzen Input und danach einfache Spielsituationen („Welche Karte spielst du?“). Man kann bei jedem Kapitel einsteigen; „Weitermachen“ springt zum ersten offenen Kapitel.
 
-**Regeln**
-1. Grundlagen in Kürze
-2. Karten und Augen
-3. Trümpfe im Sauspiel
-4. Bedienen und Stechen
-5. Sauspiel: Ansagen und Partner
-6. Solo, Wenz und Co.
-7. Hochzeit, Ramsch, Kontra
-8. Zählen und Abrechnen
+**Stufe 1: Anfänger.** Grundlagen in Kürze, Karten und Augen, Trümpfe im Sauspiel, Bedienen und Stechen, Sauspiel: Ansagen und Partner, Erste Spielzüge.
 
-**Tipps und Tricks** (sinngemäß nach den Strategie-Seiten von sauspiel.de, lange und kurze Karte)
+**Stufe 2: Amateur.** Zählen und Abrechnen, Solo/Wenz und Co., Hochzeit/Ramsch/Kontra, Wann spielst du ein Sauspiel?, Richtig ausspielen, Als Partner mitspielen, Als Gegner im Sauspiel.
 
-9. Wann spielst du ein Sauspiel? (Trumpfzahl, welche Sau rufen)
-10. Ausspielen im Sauspiel (Spieler spielt Trumpf, Nichtspieler Farbe, Schmieren)
-11. Solo, Wenz und Geier (wann reicht das Blatt, wie spielt man es)
-12. Mitzählen und Ruhe bewahren
+**Stufe 3: Fortgeschrittene.** Klug ansagen und rufen, Zusammenspiel und Zeichen, Feinheiten in der Abwehr, Solo/Wenz/Geier spielen, Mitzählen und Ruhe bewahren.
 
-Geschaffte Lektionen bekommen einen Haken, der im Browser gespeichert bleibt. Danach kommt das **Übungsspiel** mit langer oder kurzer Karte gegen drei Computer mit Hilfen: Trümpfe in der Hand sind gold umrandet, ein Hinweiskasten erklärt, was gerade passiert, beim Ansagen gibt es eine Empfehlung, „Tipp zeigen“ schlägt eine Karte mit Begründung vor, und nach jedem Stich steht da, wer ihn warum gewinnt. Weiter geht es erst, wenn man „Weiter“ drückt.
+**Stufe 4: Profis.** Alleinspiel für Profis, Gegen das Solo, Kniffe im Sauspiel, Kopf/Tisch/Nerven.
+
+Die Tipps sind sinngemäß und in eigenen Worten nach den Strategie-Seiten von sauspiel.de und den Grundsätzen aus „Schafkopf – Mit Taktik zum Erfolg“ (Stefan Dillig) zusammengefasst; die Spielsituationen sind selbst ausgedacht.
+
+Geschaffte Kapitel bekommen einen Haken, der im Browser gespeichert bleibt. Danach kommt das **Übungsspiel** mit langer oder kurzer Karte gegen drei Computer mit Hilfen: Trümpfe in der Hand sind gold umrandet, ein Hinweiskasten erklärt, was gerade passiert, beim Ansagen gibt es eine Empfehlung, „Tipp zeigen“ schlägt eine Karte mit Begründung vor, und nach jedem Stich steht da, wer ihn warum gewinnt. Weiter geht es erst, wenn man „Weiter“ drückt.
 
 **Mitzählen:** In jedem Schafkopf-Spiel auf diesem Gerät gibt es neben „Liste“ den Knopf „Mitzählen“. Er zeigt, wie viele Trümpfe schon gefallen sind und welche die anderen noch haben, die Augen jedes Spielers und wie viel der eigenen Partei noch zu 61 (oder 60) fehlt. Im Online-Spiel gibt es ihn nicht, weil die Mitspieler-Geräte die alten Stiche nicht bekommen.
 
