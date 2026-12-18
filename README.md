@@ -61,7 +61,7 @@ Nach Chicago, mit drei Würfeln und Bierfilzen.
 - Verteilen: Wer tief ist, nimmt einen Bierfilz aus dem Topf (Spieler + 1) und legt vor. Runterspielen: Wer hoch ist, legt einen ab. Wer zuletzt Filze hat, zahlt die Runde.
 - Würfeln: Eine Hand hält Lederbecher und Bierfilzl zusammen, schüttelt, dreht um und hebt den Becher ab. Die Würfel liegen dann auf dem Bierfilzl (`bilder/bierfilzl.webp`), liegen gelassene Würfel daneben.
 - Eigene Kurzrufe nur am Chic-Tisch: „Chic ihr fotzen!“, „Wer hat denn dir as würfln glernt!“, „Lo steh!“, „Fischyyyy!“, „Des is zweng!“.
-- Einblendungen: „107 is gspiem!“, „108 die lacht!“, Fisch, Fischerrunde (Fisch auf 1 vom Vorleger) und Chic.
+- Einblendungen: „107 is gspiem!“, „108 die lacht!“, Fisch, Fischerrunde (der Vorleger legt einen Fisch auf 1, 2 oder 3 vor; dazu zieht zufällig ein Angler die Fische an Land oder der Becher geht auf und darunter liegen 1, 2 oder 3 Fische, vorgelesen nur bei Fisch auf 1) und Chic.
 
 ## Auf einem Gerät
 

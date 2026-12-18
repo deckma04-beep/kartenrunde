@@ -171,6 +171,26 @@ body.chatting #app{padding-bottom:90px}
 #toast{position:fixed;left:50%;top:38%;transform:translate(-50%,-50%);z-index:30;pointer-events:none;text-align:center;width:max-content;max-width:92vw}
 #toast div{font-family:Alegreya,Georgia,serif;font-weight:800;font-size:clamp(34px,9vw,64px);line-height:1.05;padding:18px 28px;border-radius:22px;box-shadow:0 14px 40px #000b;animation:toast 2.8s ease-out forwards}
 #toast .win{background:var(--gold);color:#2a1d00}
+#toast div.long{animation-duration:4.3s}
+#toast .fanim{display:block;line-height:0;margin:-4px auto 6px}
+.angl{width:clamp(200px,58vw,300px);height:auto;overflow:visible}
+.angl .rod{transform-origin:60px 98px;animation:rod 4.2s ease-in-out both}
+.angl .hang{animation:hang 4.2s ease-in-out both}
+@keyframes rod{0%,14%{transform:rotate(0)}22%{transform:rotate(4deg)}50%{transform:rotate(-66deg)}66%{transform:rotate(-84deg)}74%,100%{transform:rotate(-78deg)}}
+@keyframes hang{0%,14%{transform:rotate(0)}22%{transform:rotate(-4deg)}50%{transform:rotate(78deg)}66%{transform:rotate(70deg)}74%{transform:rotate(90deg)}82%,100%{transform:rotate(78deg)}}
+.angl .wig{animation:wig .35s ease-in-out 1.6s infinite alternate}.angl .f1{animation-delay:1.75s}.angl .f2{animation-delay:1.9s}
+@keyframes wig{from{transform:rotate(-14deg)}to{transform:rotate(14deg)}}
+.angl .splash{opacity:0;animation:splash 4.2s both}
+@keyframes splash{0%,24%{opacity:0;transform:translateY(0)}32%{opacity:1}48%{opacity:0;transform:translateY(-14px)}100%{opacity:0}}
+.becherA{position:relative;display:block;width:clamp(190px,54vw,280px);margin:0 auto}
+.bfish{width:100%;height:auto;display:block;overflow:visible}
+.bfish .flop{transform-box:fill-box;transform-origin:center;opacity:0;animation:fpop .3s ease-out 1.1s forwards,flop .32s ease-in-out 1.4s infinite alternate}
+.bfish .f1{animation-delay:1.2s,1.5s}.bfish .f2{animation-delay:1.3s,1.6s}
+@keyframes fpop{from{opacity:0;transform:scale(.4)}to{opacity:1;transform:scale(1)}}
+@keyframes flop{from{opacity:1;transform:rotate(-12deg) translateY(0)}to{opacity:1;transform:rotate(12deg) translateY(-6px)}}
+.bcup{position:absolute;left:50%;bottom:2%;width:40%;line-height:0;transform-origin:50% 50%;animation:bcup 4.2s ease-in-out both;z-index:1}
+@keyframes bcup{0%{transform:translateX(-50%) translateY(30%) rotate(180deg)}8%{transform:translateX(-50%) translateY(30%) rotate(185deg)}14%{transform:translateX(-50%) translateY(30%) rotate(175deg)}22%{transform:translateX(-50%) translateY(30%) rotate(180deg)}40%,100%{transform:translateX(-118%) translateY(-38%) rotate(205deg)}}
+@media(prefers-reduced-motion:reduce){.angl *,.becherA *{animation-duration:.01s!important;animation-iteration-count:1!important;animation-delay:0s!important}}
 #toast .fish{display:block;line-height:0;margin:-6px auto 4px;animation:swim 1.4s ease-in-out infinite alternate}#toast .fish svg{width:clamp(120px,30vw,190px);height:auto}
 @keyframes swim{from{transform:translateX(-14px) rotate(-4deg)}to{transform:translateX(14px) rotate(4deg)}}
 .dice{display:flex;gap:clamp(12px,4vw,22px);justify-content:center;margin:16px 0 10px;min-height:96px;align-items:center}
@@ -1362,7 +1382,7 @@ function cStop(){
   if(!g.tief||v<=g.tief.v)g.tief={p,v,t:g.t};   // „Mit is schid": wer nur gleichzieht, ist tief
   if(!g.hoch||v>g.hoch.v)g.hoch={p,v,t:g.t};
   clog(`${cnm(p)}: ${cLab(r)}.`);
-  if(v===0)g.big={n:g.rollN,k:g.ti===0&&g.t===1?'fischer':'fisch',p};
+  if(v===0)g.big=g.ti===0?{n:g.rollN,k:'fischer',p,t:g.t,a:Math.random()<.5?'angel':'becher'}:{n:g.rollN,k:'fisch',p};
   else if(v===107||v===108)g.big={n:g.rollN,k:'v'+v,p};
   const same=g.order.slice(0,g.ti).find(q=>q!==p&&g.res[q]&&!g.res[q].chic1&&g.res[q].v===v);
   if(same!=null){g.big={n:g.rollN,k:'mit',p,q:same};clog('Mit is schid!')}
@@ -1549,16 +1569,36 @@ function throwsHTML(g,ast){
 }
 /* Einblendungen: 107, 108, Fisch, Chic */
 let chicSeen='';
+/* Fischerrunde: Angler zieht 1-3 Fische an Land, oder der Becher geht auf und darunter liegen 1-3 Fische */
+const fishG=(x,y,sc,rot,c='')=>`<g transform="translate(${x} ${y}) rotate(${rot}) scale(${sc})"><g class="${c}"><path d="M-27 0c18-26 58-30 82-8l18-14v44L55 8C31 30-9 26-27 0z" fill="#5fb3e6" stroke="#0d3b66" stroke-width="4"/><path d="M5-15c6 9 6 21 0 30" fill="none" stroke="#0d3b66" stroke-width="4"/><circle cx="-11" cy="-4" r="5" fill="#0d3b66"/></g></g>`;
+function fishAnim(k,a){
+  k=Math.max(1,Math.min(3,k|0));
+  if(a==='becher'){
+    const pos=[[[100,112]],[[74,112],[126,114]],[[62,116],[138,116],[100,98]]][k-1];
+    return `<span class="becherA"><svg class="bfish" viewBox="0 0 200 140" aria-hidden="true"><ellipse cx="100" cy="122" rx="92" ry="14" fill="#0002"/>${pos.map(([x,y],i)=>fishG(x,y,.42,i%2?-8:8,'flop f'+i)).join('')}</svg><span class="bcup">${CUPSVG(false,false)}</span></span>`;
+  }
+  let fish='';for(let i=0;i<k;i++)fish+=fishG(0,26+i*24,.27,90,'wig f'+i);
+  return `<svg class="angl" viewBox="0 0 240 170" aria-hidden="true">
+<path d="M0 124Q58 112 120 122L128 170H0Z" fill="#5c9a3f"/><path d="M0 140Q60 132 124 140L128 170H0Z" fill="#7a5a32"/>
+<g stroke="#3b2a1a" stroke-width="4" stroke-linecap="round"><line x1="37" y1="124" x2="41" y2="102"/><line x1="49" y1="124" x2="45" y2="102"/></g>
+<path d="M34 100h20l-2-20H36z" fill="#7a4a1e"/><path d="M35 82h18l-1-14H36z" fill="#fff"/><path d="M38 70l6 12 6-12" fill="none" stroke="#2e6b3a" stroke-width="2.5"/>
+<circle cx="44" cy="60" r="8" fill="#f3c7a3"/><path d="M33 56h22l-4-9H37z" fill="#2e6b3a"/><path d="M50 49q8-10 4-18" fill="none" stroke="#c9a227" stroke-width="2"/>
+<line x1="48" y1="76" x2="60" y2="96" stroke="#f3c7a3" stroke-width="4" stroke-linecap="round"/>
+<g class="rod"><line x1="60" y1="98" x2="152" y2="100" stroke="#6b4423" stroke-width="3.5" stroke-linecap="round"/>
+<g transform="translate(152 100)"><g class="hang"><line x1="0" y1="0" x2="0" y2="${14+k*24}" stroke="#222" stroke-width="1.2"/>${fish}</g></g></g>
+<g class="splash"><circle cx="146" cy="118" r="3" fill="#bfe3ff"/><circle cx="158" cy="114" r="2.5" fill="#bfe3ff"/><circle cx="152" cy="110" r="2" fill="#bfe3ff"/></g>
+<path d="M116 122q8-5 16 0t16 0t16 0t16 0t16 0t16 0t16 0t16 0V170H116Z" fill="#2f7fc1" opacity=".8"/></svg>`;
+}
 const FISH='<svg viewBox="0 0 120 70" width="180" height="105" aria-hidden="true"><path d="M8 35c18-26 58-30 82-8l18-14v44L90 43C66 65 26 61 8 35z" fill="#5fb3e6" stroke="#0d3b66" stroke-width="3"/><path d="M40 20c6 9 6 21 0 30" fill="none" stroke="#0d3b66" stroke-width="3"/><circle cx="24" cy="31" r="4" fill="#0d3b66"/><path d="M14 41c4 3 8 3 11 1" fill="none" stroke="#0d3b66" stroke-width="2.5"/></svg>';
 function chicToast(){
   const g=S.ch;if(S.scr!=='chic'||!g)return;
   const B=g.big;let key='',m=null;
   if(B&&B.n===g.rollN){key='B'+g.gid+B.n+B.k;const who=isMe(B.p)?'Du':cnm(B.p);
-    m=B.k==='v107'?['107 is gspiem!','win',du(`${who}: ${cLab(g.res[B.p])}`)]:B.k==='v108'?['108 die lacht!','win',du(`${who}: ${cLab(g.res[B.p])}`)]:B.k==='chic'?['Chic!','win',du(`${who} ${isMe(B.p)?'bist':'ist'} sofort raus!`)]:B.k==='mit'?['Mit is schid!','info',du(`${who} ${isMe(B.p)?'hast':'hat'} gleich viel wie ${isMe(B.q)?'du':cnm(B.q)}. ${isMe(B.q)?'Du warst':cnm(B.q)+' war'} zuerst dran.`)]:B.k==='fischer'?['Fischerrunde!','info',du(`${who} leg${isMe(B.p)?'st':'t'} einen Fisch auf 1 vor.`),FISH]:['Fisch!','info',du(`${who} ha${isMe(B.p)?'st':'t'} an Fisch.`),FISH]}
+    m=B.k==='v107'?['107 is gspiem!','win',du(`${who}: ${cLab(g.res[B.p])}`)]:B.k==='v108'?['108 die lacht!','win',du(`${who}: ${cLab(g.res[B.p])}`)]:B.k==='chic'?['Chic!','win',du(`${who} ${isMe(B.p)?'bist':'ist'} sofort raus!`)]:B.k==='mit'?['Mit is schid!','info',du(`${who} ${isMe(B.p)?'hast':'hat'} gleich viel wie ${isMe(B.q)?'du':cnm(B.q)}. ${isMe(B.q)?'Du warst':cnm(B.q)+' war'} zuerst dran.`)]:B.k==='fischer'?['Fischerrunde!','info long',du(`${who} leg${isMe(B.p)?'st':'t'} einen Fisch auf ${B.t||1} vor.`),fishAnim(B.t||1,B.a),1]:['Fisch!','info',du(`${who} ha${isMe(B.p)?'st':'t'} an Fisch.`),FISH]}
   if(key&&key!==chicSeen){chicSeen=key;const wait=Math.max(0,animEnd-Date.now());
     setTimeout(()=>{const t=document.getElementById('toast');if(!t)return;
-    t.innerHTML=`<div class="${m[1]}">${m[3]?`<span class="fish">${m[3]}</span>`:''}${esc(m[0])}${m[2]?`<small>${esc(m[2])}</small>`:''}</div>`;clearTimeout(toastT);toastT=setTimeout(()=>{t.innerHTML=''},2900);
-    const sk={v107:'v107',v108:'v108',mit:'mit',fischer:'fischerrunde'}[B.k];if(sk)sayPop(sk);},wait)}
+    t.innerHTML=`<div class="${m[1]}">${m[3]?`<span class="${m[4]?'fanim':'fish'}">${m[3]}</span>`:''}${esc(m[0])}${m[2]?`<small>${esc(m[2])}</small>`:''}</div>`;clearTimeout(toastT);toastT=setTimeout(()=>{t.innerHTML=''},m[4]?4400:2900);
+    const sk={v107:'v107',v108:'v108',mit:'mit',fischer:(B.t||1)===1?'fischerrunde':null}[B.k];if(sk)sayPop(sk);},wait)}
 }
 
 /* ===== Online-Spiel (PeerJS) ===== */
