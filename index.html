@@ -3358,7 +3358,7 @@ function deckelWert(){const N=S.net;if(!N)return null;
   if(N.game==='luing'){const g=S.lu;if(!g)return null;const v=g.res&&g.res.real!=null?g.res.real:g.lastReal;return v==null?null:lName(v)}
   return null}
 const qText=i=>i===QDYN?(deckelWert()!=null?deckelWert()+' an Deckel greing!':null):QUICK[i];
-const QSND=['schneller','ageh','gruzefix','danksche','bastard','hosnobi','papi','gabelstapler','haesslich','chicfotzen','wuerfln','losteh','fischy','laemmi','decker','wenigerwienix','zweng'].map(n=>'sounds/rufe/'+n+'.mp3');
+const QSND=['schneller','ageh','gruzefix','danksche','bastard','hosnobi','papi2','gabelstapler','haesslich','chicfotzen','wuerfln','losteh','fischy','laemmi','decker','wenigerwienix','zweng'].map(n=>'sounds/rufe/'+n+'.mp3');
 const sayPop=k=>playData('sounds/rufe/'+k+'.mp3'); // eingesprochene Pop-ups // fest eingebaute Aufnahmen (Standard, solange der Gastgeber den Ruf nicht selbst eingesprochen hat)
 const qShow=i=>(!QONLY[i]||!!(S.net&&[].concat(QONLY[i]).includes(S.net.game)))&&!!qText(i);
 const chatOn=()=>!!(S.net&&(S.net.host?S.net.status==='open':['lobby','game'].includes(S.net.status)));
