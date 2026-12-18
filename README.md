@@ -61,7 +61,7 @@ Nach Chicago, mit drei Würfeln und Bierfilzen.
 - Verteilen: Wer tief ist, nimmt einen Bierfilz aus dem Topf (Spieler + 1) und legt vor. Runterspielen: Wer hoch ist, legt einen ab. Wer zuletzt Filze hat, zahlt die Runde.
 - Würfeln: Eine Hand hält Lederbecher und Bierfilzl zusammen, schüttelt, dreht um und hebt den Becher ab. Die Würfel liegen dann auf dem Bierfilzl (`bilder/bierfilzl.webp`), liegen gelassene Würfel daneben.
 - Eigene Kurzrufe nur am Chic-Tisch: „Chic ihr fotzen!“, „Wer hat denn dir as würfln glernt!“, „Lo steh!“, „Fischyyyy!“, „Des is zweng!“.
-- Einblendungen: „107 is gspiem!“, „108 die lacht!“, Fisch, Fischerrunde (der Vorleger legt einen Fisch auf 1, 2 oder 3 vor; dazu zieht zufällig ein Angler die Fische an Land oder der Becher geht auf und darunter liegen 1, 2 oder 3 Fische, vorgelesen nur bei Fisch auf 1) und Chic.
+- Einblendungen: „107 is gspiem!“, „108 die lacht!“, „Mit is schid!“, Chic und Fisch. Bei jedem Fisch (auf 1, 2 oder 3) kommt zufällig eine von drei Animationen: Ein Angler zieht die Fische an Land, der Becher geht auf und darunter liegen 1 bis 3 Fische, oder einer schaut einer Frau im Dirndl unter den Rock und findet einen Fisch („Fisch! Hier riecht's nach Fisch!“). Legt der Vorleger den Fisch vor, heißt es „Fischerrunde!“, vorgelesen nur bei Fisch auf 1.
 
 ## Auf einem Gerät
 
@@ -109,6 +109,7 @@ Verliert jemand die Verbindung, spielt der Computer für ihn weiter, bis er wied
 - Die Aufnahmen liegen nur im Browser, in dem sie eingesprochen wurden. Mit „Aufnahmen sichern“ speichert man sie als Datei, mit „Aufnahmen laden“ holt man sie in einem anderen Browser oder auf einem neuen Handy zurück.
 - Über das Zahnrad (Einstellungen) stellt jeder auf seinem Gerät drei Bereiche getrennt ein, jeweils mit Schalter und Lautstärkeregler: **Zwischenrufe** (Kurzrufe und Ansagen), **Spielsounds** (Karten, Mischen, Klopfen, Würfeln) und **Musik**.
 - Alle Kurzrufe haben eine feste Aufnahme in `sounds/rufe/`. Sie läuft, solange der Gastgeber den Ruf nicht selbst eingesprochen hat.
+- Bei Chic und Luing gibt es zusätzlich den Ruf „… an Deckel greing!“. Er nennt automatisch den aktuellen Wert: bei Chic den schlechtesten Wurf der Runde (z. B. „162 an Deckel greing!“), bei Luing den zuletzt aufgedeckten Wurf. Die Computerstimme liest ihn vor, aufnehmen lässt er sich nicht.
 - Auch einige Pop-ups werden vorgelesen: bei Chic „107 is gspiem!“, „108 die lacht!“, „Mit is schid!“ und „Fischerrunde!“, bei Luing „Moia!“ und „Gelogen!“, beim Busfahrer „Prost!“ und „Sauf!“. Sie hängen an Schalter und Lautstärke der Zwischenrufe.
 
 ## Geräusche

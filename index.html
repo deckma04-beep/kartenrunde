@@ -172,6 +172,21 @@ body.chatting #app{padding-bottom:90px}
 #toast div{font-family:Alegreya,Georgia,serif;font-weight:800;font-size:clamp(34px,9vw,64px);line-height:1.05;padding:18px 28px;border-radius:22px;box-shadow:0 14px 40px #000b;animation:toast 2.8s ease-out forwards}
 #toast .win{background:var(--gold);color:#2a1d00}
 #toast div.long{animation-duration:4.3s}
+.rock{width:clamp(200px,58vw,300px);height:auto;overflow:visible}
+.rock .peek{transform-box:view-box;transform-origin:100px 120px;animation:peek 4.2s ease-in-out both}
+@keyframes peek{0%,8%{transform:translateY(0) rotate(0)}34%,50%{transform:translateY(12px) rotate(76deg)}60%{transform:translateY(0) rotate(-14deg)}66%,100%{transform:translateY(0) rotate(-8deg)}}
+.rock .mlegs{transform-box:view-box;transform-origin:100px 150px;animation:crouch 4.2s ease-in-out both}
+@keyframes crouch{0%,8%{transform:scaleY(1)}34%,50%{transform:scaleY(.6)}60%,100%{transform:scaleY(1)}}
+.rock .skirt{transform-box:view-box;transform-origin:166px 86px;animation:skirt 1s ease-in-out infinite alternate}
+@keyframes skirt{from{transform:skewX(-2deg)}to{transform:skewX(2deg)}}
+.rock .rfish{opacity:0;animation:rfish 4.2s ease-out both}
+@keyframes rfish{0%,30%{opacity:0;transform:translateY(6px)}38%,100%{opacity:1;transform:translateY(0)}}
+.rock .wig{animation:wig .3s ease-in-out 1.6s infinite alternate}
+.rock .stink path{opacity:0;animation:stink 1.4s ease-out infinite}.rock .stink .s1{animation-delay:.4s}.rock .stink .s2{animation-delay:.8s}
+.rock .stink{opacity:0;animation:fpop .2s 1.5s forwards}
+@keyframes stink{0%{opacity:0;transform:translateY(0)}30%{opacity:1}100%{opacity:0;transform:translateY(-22px)}}
+@media(prefers-reduced-motion:reduce){.rock *{animation-duration:.01s!important;animation-iteration-count:1!important;animation-delay:0s!important}}
+
 #toast .fanim{display:block;line-height:0;margin:-4px auto 6px}
 .angl{width:clamp(200px,58vw,300px);height:auto;overflow:visible}
 .angl .rod{transform-origin:60px 98px;animation:rod 4.2s ease-in-out both}
@@ -1319,6 +1334,7 @@ function cRound(lead){
   const g=CQ(),A=cActive(g);g.round++;
   if(!A.includes(lead))lead=A.find(i=>i>lead)??A[0];
   const k=A.indexOf(lead);g.order=A.slice(k).concat(A.slice(0,k));
+  if(g.tief&&g.res&&g.res[g.tief.p])g.prevTief=cZahl(g.res[g.tief.p]);
   Object.assign(g,{stage:'roll',ti:0,limit:null,res:{},hoch:null,tief:null,end:null});
   cTurn();
 }
@@ -1382,7 +1398,7 @@ function cStop(){
   if(!g.tief||v<=g.tief.v)g.tief={p,v,t:g.t};   // „Mit is schid": wer nur gleichzieht, ist tief
   if(!g.hoch||v>g.hoch.v)g.hoch={p,v,t:g.t};
   clog(`${cnm(p)}: ${cLab(r)}.`);
-  if(v===0)g.big=g.ti===0?{n:g.rollN,k:'fischer',p,t:g.t,a:Math.random()<.5?'angel':'becher'}:{n:g.rollN,k:'fisch',p};
+  if(v===0)g.big={n:g.rollN,k:g.ti===0?'fischer':'fisch',p,t:g.t,a:['angel','becher','rock'][Math.random()*3|0]};
   else if(v===107||v===108)g.big={n:g.rollN,k:'v'+v,p};
   const same=g.order.slice(0,g.ti).find(q=>q!==p&&g.res[q]&&!g.res[q].chic1&&g.res[q].v===v);
   if(same!=null){g.big={n:g.rollN,k:'mit',p,q:same};clog('Mit is schid!')}
@@ -1589,16 +1605,38 @@ function fishAnim(k,a){
 <g class="splash"><circle cx="146" cy="118" r="3" fill="#bfe3ff"/><circle cx="158" cy="114" r="2.5" fill="#bfe3ff"/><circle cx="152" cy="110" r="2" fill="#bfe3ff"/></g>
 <path d="M116 122q8-5 16 0t16 0t16 0t16 0t16 0t16 0t16 0t16 0V170H116Z" fill="#2f7fc1" opacity=".8"/></svg>`;
 }
+function rockAnim(){
+  return `<svg class="rock" viewBox="0 0 240 170" aria-hidden="true">
+<ellipse cx="130" cy="152" rx="110" ry="8" fill="#0002"/>
+<g class="frau"><g stroke="#f3e6d0" stroke-width="5" stroke-linecap="round"><line x1="159" y1="128" x2="158" y2="148"/><line x1="173" y1="128" x2="174" y2="148"/></g>
+<ellipse cx="156" cy="150" rx="7" ry="3.5" fill="#2b1a10"/><ellipse cx="176" cy="150" rx="7" ry="3.5" fill="#2b1a10"/>
+<g class="skirt"><path d="M138 133Q166 140 194 133L180 86H152Z" fill="#b8262d"/><path d="M138 133Q166 140 194 133l-1-5Q166 135 139 128Z" fill="#fff" opacity=".85"/>
+<path d="M156 88h20l6 40Q166 133 151 128Z" fill="#f3efe2"/><path d="M156 88h20" stroke="#3c7a46" stroke-width="3"/></g>
+<path d="M153 62h26l-2 26h-22z" fill="#2e5e38"/><path d="M158 66l8 16 8-16" fill="none" stroke="#e8c45a" stroke-width="1.6"/>
+<ellipse cx="150" cy="68" rx="7" ry="6" fill="#fff"/><ellipse cx="182" cy="68" rx="7" ry="6" fill="#fff"/>
+<path d="M146 72q-4 10 8 16M186 72q4 10-8 16" fill="none" stroke="#f3c7a3" stroke-width="4" stroke-linecap="round"/>
+<circle cx="166" cy="48" r="10" fill="#f3c7a3"/><path d="M156 46q2-14 10-14t10 14q-4-6-10-6t-10 6z" fill="#7a4a1e"/><circle cx="166" cy="32" r="5" fill="#7a4a1e"/>
+<circle cx="162" cy="48" r="1.3" fill="#333"/><circle cx="170" cy="48" r="1.3" fill="#333"/><path class="mund" d="M162 53q4 3 8 0" fill="none" stroke="#a33" stroke-width="1.4"/></g>
+<g class="rfish">${fishG(166,144,.3,0,'wig')}</g>
+<g class="stink" fill="none" stroke="#7cb342" stroke-width="2.2" stroke-linecap="round"><path class="s0" d="M152 136q-4-6 0-12t0-12"/><path class="s1" d="M166 134q-4-6 0-12t0-12"/><path class="s2" d="M180 136q-4-6 0-12t0-12"/></g>
+<g class="mlegs"><g stroke="#3b2a1a" stroke-width="5" stroke-linecap="round"><line x1="94" y1="120" x2="88" y2="148"/><line x1="104" y1="120" x2="110" y2="148"/></g>
+<path d="M86 136h8v12h-8zM106 136h8v12h-8z" fill="#fff"/></g><ellipse cx="87" cy="150" rx="7" ry="3.5" fill="#2b1a10"/><ellipse cx="111" cy="150" rx="7" ry="3.5" fill="#2b1a10"/>
+<g class="peek"><path d="M88 102h24l2 22H86z" fill="#7a4a1e"/><path d="M90 78h20l2 26H88z" fill="#fff"/><path d="M92 78l4 26M108 78l-4 26" stroke="#5a3514" stroke-width="2.5"/>
+<line x1="108" y1="84" x2="120" y2="100" stroke="#f3c7a3" stroke-width="4" stroke-linecap="round"/>
+<circle cx="100" cy="68" r="9" fill="#f3c7a3"/><path d="M89 64h22l-4-9H93z" fill="#2e6b3a"/><path d="M106 55q8-10 4-18" fill="none" stroke="#c9a227" stroke-width="2"/>
+<circle cx="104" cy="68" r="1.4" fill="#333"/><ellipse class="nase" cx="109" cy="70" rx="2.2" ry="1.8" fill="#e8a888"/></g>
+</svg>`;
+}
 const FISH='<svg viewBox="0 0 120 70" width="180" height="105" aria-hidden="true"><path d="M8 35c18-26 58-30 82-8l18-14v44L90 43C66 65 26 61 8 35z" fill="#5fb3e6" stroke="#0d3b66" stroke-width="3"/><path d="M40 20c6 9 6 21 0 30" fill="none" stroke="#0d3b66" stroke-width="3"/><circle cx="24" cy="31" r="4" fill="#0d3b66"/><path d="M14 41c4 3 8 3 11 1" fill="none" stroke="#0d3b66" stroke-width="2.5"/></svg>';
 function chicToast(){
   const g=S.ch;if(S.scr!=='chic'||!g)return;
   const B=g.big;let key='',m=null;
   if(B&&B.n===g.rollN){key='B'+g.gid+B.n+B.k;const who=isMe(B.p)?'Du':cnm(B.p);
-    m=B.k==='v107'?['107 is gspiem!','win',du(`${who}: ${cLab(g.res[B.p])}`)]:B.k==='v108'?['108 die lacht!','win',du(`${who}: ${cLab(g.res[B.p])}`)]:B.k==='chic'?['Chic!','win',du(`${who} ${isMe(B.p)?'bist':'ist'} sofort raus!`)]:B.k==='mit'?['Mit is schid!','info',du(`${who} ${isMe(B.p)?'hast':'hat'} gleich viel wie ${isMe(B.q)?'du':cnm(B.q)}. ${isMe(B.q)?'Du warst':cnm(B.q)+' war'} zuerst dran.`)]:B.k==='fischer'?['Fischerrunde!','info long',du(`${who} leg${isMe(B.p)?'st':'t'} einen Fisch auf ${B.t||1} vor.`),fishAnim(B.t||1,B.a),1]:['Fisch!','info',du(`${who} ha${isMe(B.p)?'st':'t'} an Fisch.`),FISH]}
+    m=B.k==='v107'?['107 is gspiem!','win',du(`${who}: ${cLab(g.res[B.p])}`)]:B.k==='v108'?['108 die lacht!','win',du(`${who}: ${cLab(g.res[B.p])}`)]:B.k==='chic'?['Chic!','win',du(`${who} ${isMe(B.p)?'bist':'ist'} sofort raus!`)]:B.k==='mit'?['Mit is schid!','info',du(`${who} ${isMe(B.p)?'hast':'hat'} gleich viel wie ${isMe(B.q)?'du':cnm(B.q)}. ${isMe(B.q)?'Du warst':cnm(B.q)+' war'} zuerst dran.`)]:B.a==='rock'?['Fisch!','info long',"Hier riecht's nach Fisch!",rockAnim(),1]:B.k==='fischer'?['Fischerrunde!','info long',du(`${who} leg${isMe(B.p)?'st':'t'} einen Fisch auf ${B.t||1} vor.`),fishAnim(B.t||1,B.a),1]:['Fisch!','info long',du(`${who} ha${isMe(B.p)?'st':'t'} an Fisch auf ${B.t||1}.`),fishAnim(B.t||1,B.a),1]}
   if(key&&key!==chicSeen){chicSeen=key;const wait=Math.max(0,animEnd-Date.now());
     setTimeout(()=>{const t=document.getElementById('toast');if(!t)return;
     t.innerHTML=`<div class="${m[1]}">${m[3]?`<span class="${m[4]?'fanim':'fish'}">${m[3]}</span>`:''}${esc(m[0])}${m[2]?`<small>${esc(m[2])}</small>`:''}</div>`;clearTimeout(toastT);toastT=setTimeout(()=>{t.innerHTML=''},m[4]?4400:2900);
-    const sk={v107:'v107',v108:'v108',mit:'mit',fischer:(B.t||1)===1?'fischerrunde':null}[B.k];if(sk)sayPop(sk);},wait)}
+    const sk={v107:'v107',v108:'v108',mit:'mit',fischer:(B.t||1)===1&&B.a!=='rock'?'fischerrunde':null}[B.k];if(sk)sayPop(sk);},wait)}
 }
 
 /* ===== Online-Spiel (PeerJS) ===== */
@@ -1862,7 +1900,7 @@ function lReveal(p,named){
   const real=lVal(g.dice),lie=!wrongName&&real<g.ann,los=wrongName?p:lie?g.annBy:p,n=g.ann===LMAX?2:1;
   const q=g.pl[los];q.deckel+=n;const lim=g.cfg.lim;
   let st='';if(q.deckel>lim){q.out=true;st='tot'}else if(q.deckel===lim)st='swim';
-  g.res={real,lie,los,n,st,by:p,annBy:g.annBy,ann:g.ann,mit,named:mit?named:null,wrongName};g.phase='reveal';g.tn++;g.mit=false;fx(g,'karte');
+  g.lastReal=real;g.res={real,lie,los,n,st,by:p,annBy:g.annBy,ann:g.ann,mit,named:mit?named:null,wrongName};g.phase='reveal';g.tn++;g.mit=false;fx(g,'karte');
   if(wrongName)llog(`${lnm(p)} deckt auf und nennt ${lName(named)}, angesagt war aber ${lName(g.ann)}. ${lnm(p)} kriegt ${n===2?'zwei Bierdeckel':'einen Bierdeckel'}.`);
   else llog(`${lnm(p)} deckt auf: ${lName(real)}. ${lie?`${lnm(g.annBy)} hat gelogen`:'Es stimmt'}, ${lnm(los)} kriegt ${n===2?'zwei Bierdeckel':'einen Bierdeckel'}.`);
   if(st==='swim')llog(`${lnm(los)} schwimmt.`);if(st==='tot')llog(`${lnm(los)} ist tot.`);
@@ -2188,7 +2226,7 @@ function uniqueName(n){let x=n,k=2;const used=S.net.lobby.map(p=>p.n.toLowerCase
 function hostMsg(c,d){
   if(!S.net||!S.net.host||!d||typeof d!=='object'||d.t==='pong')return;
   if(d.t==='chat'){
-    const n=senderName(c),q=Number.isInteger(d.q)&&QUICK[d.q],x=q||cleanText(d.x),now=Date.now();
+    const n=senderName(c),q=Number.isInteger(d.q)&&QUICK[d.q]&&qShow(d.q)&&qText(d.q),x=q||cleanText(d.x),now=Date.now();
     if(!n||!x||now-(c._chat||0)<(q?1500:700))return;
     c._chat=now;hostChat(n,x,!!q,q?d.q:null);return;
   }
@@ -2458,9 +2496,9 @@ function recErr(t){const e=document.getElementById('rerr');if(!e)return;e.hidden
 function renderRec(){
   const l=document.getElementById('rlist');if(!l)return;
   const v=myVoices(),can=!!(navigator.mediaDevices&&navigator.mediaDevices.getUserMedia&&window.MediaRecorder);
-  l.innerHTML=QUICK.map((q,i)=>{
+  l.innerHTML=QUICK.map((q,i)=>{if(i===QDYN)return '';
     const on=recState.i===i;
-    return `<div class="rrow"><b>${esc(q)}</b>${QONLY[i]?' <span class="tag">nur '+esc(GNAME[QONLY[i]])+'</span>':''}${v[i]?'<span class="ok">aufgenommen</span>':''}
+    return `<div class="rrow"><b>${esc(q)}</b>${QONLY[i]?' <span class="tag">nur '+esc([].concat(QONLY[i]).map(k=>GNAME[k]).join(', '))+'</span>':''}${v[i]?'<span class="ok">aufgenommen</span>':''}
       <button class="btn ${on?'rec-on':'alt'}" data-act="rrec" data-i="${i}"${can&&(recState.i===null||on)?'':' disabled'}>${on?'Stopp':'Aufnehmen'}</button>
       ${v[i]?`<button class="btn alt" data-act="rplay" data-i="${i}">Anhören</button><button class="btn alt" data-act="rdel" data-i="${i}">Löschen</button>`:''}</div>`;
   }).join('');
@@ -2596,11 +2634,18 @@ function checkToast(){
 }
 
 /* Chat und Kurzrufe */
-const QUICK=['Schneller!','A geh weida!','Gruzefix!','Danksche!','I hab ned bastard gsagt du bastard!','Hosn obi!','Papi Pap Cruised!','Gabelstapler Wwwwww!','Bist du hässlich!','Chic ihr fotzen!','Wer hat denn dir as würfln glernt!','Lo steh!','Fischyyyy!','Lääämmiii!','Deckeeeeeeeer!','Das war weniger wie nix!','Des is zweng!'];
-const QONLY={9:'chic',10:'chic',11:'chic',12:'chic',16:'chic'}; // Kurzrufe nur für ein Spiel
+const QUICK=['Schneller!','A geh weida!','Gruzefix!','Danksche!','I hab ned bastard gsagt du bastard!','Hosn obi!','Papi Pap Cruised!','Gabelstapler Wwwwww!','Bist du hässlich!','Chic ihr fotzen!','Wer hat denn dir as würfln glernt!','Lo steh!','Fischyyyy!','Lääämmiii!','Deckeeeeeeeer!','Das war weniger wie nix!','Des is zweng!','… an Deckel greing!'];
+const QDYN=17; // Ruf mit dem aktuellen Wert: wer am schlechtesten liegt, kriegt an Deckel
+const QONLY={9:'chic',10:'chic',11:'chic',12:'chic',16:'chic',17:['chic','luing']}; // Kurzrufe nur für bestimmte Spiele
+const cZahl=r=>r.v===0?'Fisch':String(r.v); // nur die Zahl, ohne „auf 2“
+function deckelWert(){const N=S.net;if(!N)return null;
+  if(N.game==='chic'){const g=S.ch;if(!g)return null;return g.tief&&g.res&&g.res[g.tief.p]?cZahl(g.res[g.tief.p]):g.prevTief||null}
+  if(N.game==='luing'){const g=S.lu;if(!g)return null;const v=g.res&&g.res.real!=null?g.res.real:g.lastReal;return v==null?null:lName(v)}
+  return null}
+const qText=i=>i===QDYN?(deckelWert()!=null?deckelWert()+' an Deckel greing!':null):QUICK[i];
 const QSND=['schneller','ageh','gruzefix','danksche','bastard','hosnobi','papi','gabelstapler','haesslich','chicfotzen','wuerfln','losteh','fischy','laemmi','decker','wenigerwienix','zweng'].map(n=>'sounds/rufe/'+n+'.mp3');
 const sayPop=k=>playData('sounds/rufe/'+k+'.mp3'); // eingesprochene Pop-ups // fest eingebaute Aufnahmen (Standard, solange der Gastgeber den Ruf nicht selbst eingesprochen hat)
-const qShow=i=>!QONLY[i]||(S.net&&S.net.game===QONLY[i]);
+const qShow=i=>(!QONLY[i]||!!(S.net&&[].concat(QONLY[i]).includes(S.net.game)))&&!!qText(i);
 const chatOn=()=>!!(S.net&&(S.net.host?S.net.status==='open':['lobby','game'].includes(S.net.status)));
 function bub(n){const b=S.net&&S.net.bub&&S.net.bub[n];const age=b?Date.now()-b.ts:1e9;return age<5000?`<div class="bubble${age<300?' new':''}" role="status">${esc(b.x)}</div>`:''}
 function quickBar(){return ''}
@@ -2622,7 +2667,7 @@ function say(x){
 }
 function shout(i){
   if(!S.net||!QUICK[i])return;
-  if(S.net.host)hostChat(S.net.hostName,QUICK[i],true,i);
+  if(S.net.host){const x=qText(i);if(x)hostChat(S.net.hostName,x,true,i)}
   else{try{hostConn&&hostConn.open&&hostConn.send({t:'chat',q:i})}catch(e){}}
 }
 function hostChat(n,x,q,qi){
@@ -2642,7 +2687,7 @@ function renderChat(){
   document.getElementById('cbtn').hidden=!!N.chatOpen;
   badge.hidden=!N.unread;badge.textContent=N.unread||'';
   const rm=document.getElementById('rmenu');
-  const rg=N.game||'';if(rm.dataset.g!==rg){rm.dataset.g=rg;rm.innerHTML=QUICK.map((t,i)=>qShow(i)?`<button data-act="qc" data-i="${i}" type="button">${esc(t)}</button>`:'').join('')}
+  const rg=(N.game||'')+'|'+(qShow(QDYN)?qText(QDYN):'');if(rm.dataset.g!==rg){rm.dataset.g=rg;rm.innerHTML=QUICK.map((t,i)=>qShow(i)?`<button data-act="qc" data-i="${i}" type="button">${esc(qText(i))}</button>`:'').join('')}
   rm.hidden=!N.shoutOpen;document.getElementById('rbtn').setAttribute('aria-expanded',!!N.shoutOpen);
   list.replaceChildren(...(N.chat||[]).map(m=>{const li=document.createElement('li'),b=document.createElement('b');b.textContent=m.n+': ';li.append(b,m.x);li.className=(m.n===N.myName?'mine':'')+(m.q?' ruf':'');return li}));
   if(!(N.chat||[]).length){const li=document.createElement('li');li.textContent='Noch keine Nachrichten. Sag Servus!';li.style.color='var(--muted)';list.append(li)}
